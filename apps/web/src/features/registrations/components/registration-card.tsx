@@ -16,11 +16,9 @@ import {
   type DynamicFormValues,
 } from "@/components/dynamic-form/dynamic-form-renderer";
 import { Alert } from "@/components/feedback/alert";
-import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { ErrorState } from "@/components/feedback/error-state";
 import { DateTime } from "@/components/shared/date-time";
 import { Button } from "@/components/ui/button";
-import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
 import { useSession } from "@/features/auth/hooks";
 import { useEvent } from "@/features/catalog/hooks";
 import { ApiError } from "@/lib/api/errors";
@@ -136,8 +134,6 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     tone: "success" | "danger";
     message: string;
   } | null>(null);
-  const [cancelOpen, setCancelOpen] = useState(false);
-
   const event = eventQuery.data;
   const fields = event?.dynamicFormSchema ?? [];
   const fieldsKey = fields.map((field) => field.field).join("|");
@@ -146,7 +142,6 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     setValues(emptyDynamicFormValues(fields));
     setFieldErrors({});
     setFormError(null);
-    // `fieldsKey` mewakili isi skema; identitas array berubah tiap refetch.
   }, [eventId, fieldsKey]);
 
   if (eventQuery.isPending) {
@@ -281,31 +276,6 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     setFormError(error.message);
   }
 
-  async function handleCancel() {
-    if (state.kind !== "registered" && state.kind !== "pending") return;
-
-    try {
-      await cancel.mutateAsync(state.registration.id);
-      setNotice({ tone: "success", message: "Pendaftaran dibatalkan." });
-    } catch (error) {
-      setNotice({
-        tone: "danger",
-        message:
-          error instanceof ApiError
-            ? error.message
-            : "Gagal membatalkan pendaftaran. Coba lagi.",
-      });
-
-      if (
-        error instanceof ApiError &&
-        error.code === "REGISTRATION_NOT_CANCELLABLE"
-      ) {
-        void eventQuery.refetch();
-        void registrationQuery.refetch();
-      }
-    }
-  }
-
   let cta: Cta = null;
 
   // Solid category "from" color for "Dengan seleksi" button (persis design-stitch)
@@ -359,7 +329,20 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
       cta = {
         kind: "button",
         label: "Batalkan pengajuan",
-        onClick: () => setCancelOpen(true),
+        onClick: async () => {
+          try {
+            await cancel.mutateAsync(state.registration.id);
+            setNotice({ tone: "success", message: "Pendaftaran dibatalkan." });
+          } catch (error) {
+            setNotice({
+              tone: "danger",
+              message:
+                error instanceof ApiError
+                  ? error.message
+                  : "Gagal membatalkan pendaftaran. Coba lagi.",
+            });
+          }
+        },
       };
       break;
     case "quota_full":
@@ -392,7 +375,6 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     }
 
     if (cta.kind === "submit") {
-      // state.kind === "can_register" is guaranteed when cta.kind === "submit"
       const canRegisterState = state as Extract<CardState, { kind: "can_register" }>;
       return (
         <Button
@@ -419,7 +401,7 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     // button kind
     const isPending = state.kind === "pending";
     const isDisabled = cta.disabled ?? false;
-    
+
     if (isPending && !compact) {
       return (
         <Button
@@ -467,16 +449,31 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     );
   }
 
+  // Determine if this is the "simple" variant (no border, shadow-slate-900/5)
+  const isSimpleVariant =
+    state.kind === "can_register" &&
+    !hasForm &&
+    !state.reregister &&
+    state.mode !== "selection";
+
   return (
     <>
       <section
         aria-labelledby="registration-heading"
-        className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm"
+        className={cn(
+          "flex flex-col gap-6 rounded-xl shadow-sm",
+          isSimpleVariant
+            ? "bg-surface p-6 shadow-slate-900/5"
+            : "border border-border bg-surface p-6"
+        )}
       >
         <div className="flex items-start justify-between gap-3">
           <h2
             id="registration-heading"
-            className="font-h3 text-h3 text-text"
+            className={cn(
+              "font-h3 text-h3 text-text",
+              "md:font-h3 md:text-h3 font-h4 text-[16px] font-semibold"
+            )}
           >
             Pendaftaran
           </h2>
@@ -492,28 +489,38 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
 
         {state.kind !== "event_cancelled" ? (
           <>
-            {/* Quota Meter — persis design-stitch: track bg-slate-100 h-2.5, bar h-2.5, label layout */}
-            <div className="flex flex-col gap-2.5">
+            {/* Quota Meter — persis design-stitch */}
+            <div className="flex flex-col gap-2.5 md:gap-2.5 gap-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-body text-body font-medium text-text">
+                <span className={cn("font-body text-body font-medium text-text", "md:font-body md:text-body font-small text-small")}>
                   {event.currentRegistered} / {event.maxQuota} terisi
                 </span>
                 <span className="font-label text-label text-text-subtle">
                   {Math.round((event.currentRegistered / Math.max(1, event.maxQuota)) * 100)}%
                 </span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div
+                className={cn(
+                  "w-full rounded-full h-2.5 overflow-hidden",
+                  "md:bg-slate-100 md:h-2.5 bg-surface-container h-2"
+                )}
+              >
                 <div
-                  className="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out"
+                  className={cn(
+                    "bg-primary h-2.5 rounded-full transition-all duration-500 ease-out",
+                    "md:bg-primary md:h-2.5 bg-primary-container h-full"
+                  )}
                   style={{ width: `${Math.round((event.currentRegistered / Math.max(1, event.maxQuota)) * 100)}%` }}
                 />
               </div>
             </div>
-            
-            {/* Deadline — persis design-stitch: Material Symbols schedule 18px */}
-            <p className="flex items-center gap-2 text-text-muted">
-              <span className="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0" aria-hidden="true">schedule</span>
-              <span className="font-small text-small">
+
+            {/* Deadline — persis design-stitch */}
+            <p className={cn("flex items-center gap-2 text-text-muted", "md:text-text-muted text-small font-small text-text-muted")}>
+              <span className="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0" aria-hidden="true">
+                schedule
+              </span>
+              <span className={cn("font-small text-small", "md:font-small md:text-small")}>
                 Batas pendaftaran:{" "}
                 <DateTime value={event.registrationDeadline} mode="full" />
               </span>
@@ -545,9 +552,21 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
         ) : null}
 
         {state.kind === "event_cancelled" ? (
-          <Alert tone="danger" title="Acara dibatalkan">
-            {state.reason?.trim() || "Penyelenggara membatalkan kegiatan ini."}
-          </Alert>
+          <>
+            <div className="flex items-start gap-3 text-[#B91C1C]">
+              <span className="material-symbols-outlined text-[20px] select-none shrink-0 mt-0.5">
+                cancel
+              </span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="font-h4 text-sm font-semibold">
+                  Acara dibatalkan
+                </span>
+                <p className="font-small text-small leading-relaxed text-[#B91C1C]">
+                  {state.reason?.trim() || "Kegiatan ini dibatalkan oleh penyelenggara karena kendala operasional. (sample copy)"}
+                </p>
+              </div>
+            </div>
+          </>
         ) : null}
 
         {state.kind === "viewed_by_organizer" ? (
@@ -604,7 +623,16 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
         ) : null}
 
         {state.kind === "email_unverified" && session ? (
-          <EmailVerificationBanner email={session.email} />
+          <div className="rounded-xl bg-warning-bg border border-warning-border p-4 flex items-start gap-3 text-warning-ink">
+            <span className="material-symbols-outlined text-[20px] select-none shrink-0 mt-0.5">
+              warning
+            </span>
+            <div className="flex flex-col gap-1 min-w-0">
+              <p className="font-small text-small leading-relaxed text-warning-ink">
+                Verifikasi email Anda untuk mendaftar.
+              </p>
+            </div>
+          </div>
         ) : null}
 
         {state.kind === "can_register" ? (
@@ -653,32 +681,31 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
               <Button
                 variant="danger-outline"
                 className="w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center"
-                onClick={() => setCancelOpen(true)}
+                onClick={async () => {
+                  try {
+                    await cancel.mutateAsync(state.registration.id);
+                    setNotice({ tone: "success", message: "Pendaftaran dibatalkan." });
+                  } catch (error) {
+                    setNotice({
+                      tone: "danger",
+                      message:
+                        error instanceof ApiError
+                          ? error.message
+                          : "Gagal membatalkan pendaftaran. Coba lagi.",
+                    });
+                  }
+                }}
               >
                 Batalkan pendaftaran
               </Button>
             ) : null}
           </div>
         )}
-
-        <ConfirmDialog
-          open={cancelOpen}
-          title="Batalkan pendaftaran?"
-          description={
-            state.kind === "pending"
-              ? "Pengajuan seleksi akan dibatalkan dan tidak dapat dikembalikan."
-              : "Kursi Anda akan dilepas untuk peserta lain."
-          }
-          confirmLabel="Ya, batalkan"
-          tone="danger"
-          onConfirm={handleCancel}
-          onClose={() => setCancelOpen(false)}
-        />
       </section>
 
-      {/* Sticky Bottom Bar (mobile) — persis design-stitch: fixed bottom-0 h-14 border-t bg-surface shadow */}
+      {/* Sticky Bottom Bar (mobile) — persis design-stitch */}
       {cta && state.kind === "can_register" ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface h-14 flex items-center px-4 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] lg:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border h-14 flex items-center px-4 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] lg:hidden">
           <div className="mx-auto w-full max-w-[var(--content-max)]">
             {renderCta(true)}
           </div>
