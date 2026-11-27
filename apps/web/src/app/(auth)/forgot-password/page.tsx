@@ -10,6 +10,9 @@ export const metadata: Metadata = {
  * P-06 (FRONTEND 3.1): publik dan statis. Split layout seperti P-04/P-05:
  * - Panel kiri (lg:block): solid primary bg-[#2563EB], brand + headline
  * - Panel kanan: canvas bg-[#F8FAFC], card putih max-w-[420px] rounded-2xl
+ *
+ * Mobile: single column dengan fixed header (back arrow + logo + avatar),
+ * card styling ditangani di ForgotPasswordView (lg:hidden section).
  */
 export default function ForgotPasswordPage() {
   return (
@@ -45,22 +48,43 @@ export default function ForgotPasswordPage() {
 
       {/* RIGHT PANEL - Forgot Password Card */}
       <section className="flex-1 bg-[#F8FAFC] flex flex-col justify-center items-center p-6 md:p-12 lg:p-16 relative min-h-[100dvh]">
-        {/* Mobile Brand Header (Visible only on small viewports) */}
-        <div className="lg:hidden flex items-center gap-2.5 mb-8 self-center">
-          <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center shadow-sm">
-            <span className="font-display font-extrabold text-white text-lg leading-none">R</span>
+        {/* Mobile Fixed Header */}
+        <header className="lg:hidden fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe">
+          <div className="h-16 px-gutter flex items-center justify-between">
+            <div className="flex items-center gap-space-sm">
+              <button
+                aria-label="Kembali"
+                className="w-11 h-11 -ml-space-xs flex items-center justify-center text-text hover:text-primary transition-colors"
+                onClick={() => window.history.back()}
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[22px]">arrow_back</span>
+              </button>
+              <div className="flex items-center gap-space-sm">
+                <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+                  <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
+                </div>
+                <span className="font-h4 text-h4 font-bold text-text tracking-tight truncate max-w-[150px]">
+                  Ruang Tumbuh
+                </span>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            </div>
           </div>
-          <span className="font-display font-bold text-[#0F172A] text-xl tracking-tight">Ruang Tumbuh</span>
-        </div>
+        </header>
 
-        <ForgotPasswordView />
+        <main className="flex-1 flex flex-col w-full">
+          <ForgotPasswordView />
 
-        {/* Footer for small screens */}
-        <div className="lg:hidden mt-8 text-center">
-          <p className="font-body text-xs text-[#64748B]">
-            © Ruang Tumbuh. Platform kegiatan kampus terpadu.
-          </p>
-        </div>
+          {/* Footer for small screens */}
+          <div className="lg:hidden mt-8 text-center">
+            <p className="font-body text-xs text-[#64748B]">
+              © Ruang Tumbuh. Platform kegiatan kampus terpadu.
+            </p>
+          </div>
+        </main>
       </section>
     </main>
   );
