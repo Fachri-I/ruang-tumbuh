@@ -75,14 +75,22 @@ export function StudentSignupForm() {
     "Lainnya",
   ];
 
+  // Shared input classes matching design-stitch wide form
+  const inputClasses =
+    "h-[42px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors border-[#E2E8F0] focus:border-[#2563EB] focus:ring-[3px] focus:ring-[#2563EB]/15";
+  const inputErrorClasses =
+    "h-[42px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors border-[#B91C1C] focus:border-[#B91C1C] focus:ring-[3px] focus:ring-[#B91C1C]/20";
+  const selectClasses =
+    "h-[42px] w-full border rounded-[10px] bg-white px-[16px] pr-[42px] text-[14px] outline-none transition-colors appearance-none border-[#E2E8F0] focus:border-[#2563EB] focus:ring-[3px] focus:ring-[#2563EB]/15 bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_14px_center]";
+
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[14px]">
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
 
       {/* Row 1: Nama Lengkap + Email Kampus */}
       <div className="grid grid-cols-2 gap-[14px]">
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-full-name" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-full-name" className="text-[12.5px] font-semibold text-[#0F172A]">
             Nama Lengkap
           </label>
           <input
@@ -91,11 +99,7 @@ export function StudentSignupForm() {
             type="text"
             placeholder="Nama lengkap Anda"
             autoComplete="name"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.fullName
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
+            className={errors.fullName ? inputErrorClasses : inputClasses}
             aria-invalid={errors.fullName ? true : undefined}
           />
           {errors.fullName && (
@@ -105,8 +109,8 @@ export function StudentSignupForm() {
           )}
         </div>
 
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-email" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-email" className="text-[12.5px] font-semibold text-[#0F172A]">
             Email Kampus
           </label>
           <input
@@ -115,11 +119,7 @@ export function StudentSignupForm() {
             type="email"
             placeholder="nama@students.ac.id"
             autoComplete="email"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.email
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
+            className={errors.email ? inputErrorClasses : inputClasses}
             aria-invalid={errors.email ? true : undefined}
           />
           {errors.email && (
@@ -132,8 +132,8 @@ export function StudentSignupForm() {
 
       {/* Row 2: Kata Sandi + Konfirmasi Kata Sandi */}
       <div className="grid grid-cols-2 gap-[14px]">
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-password" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-password" className="text-[12.5px] font-semibold text-[#0F172A]">
             Kata Sandi
           </label>
           <input
@@ -142,11 +142,7 @@ export function StudentSignupForm() {
             type="password"
             placeholder="Minimal 8 karakter"
             autoComplete="new-password"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.password
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
+            className={errors.password ? inputErrorClasses : inputClasses}
             aria-invalid={errors.password ? true : undefined}
           />
           {errors.password && (
@@ -156,8 +152,8 @@ export function StudentSignupForm() {
           )}
         </div>
 
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-password-confirm" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-password-confirm" className="text-[12.5px] font-semibold text-[#0F172A]">
             Konfirmasi Kata Sandi
           </label>
           <input
@@ -166,11 +162,7 @@ export function StudentSignupForm() {
             type="password"
             placeholder="Ulangi kata sandi"
             autoComplete="new-password"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.passwordConfirm
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
+            className={errors.passwordConfirm ? inputErrorClasses : inputClasses}
             aria-invalid={errors.passwordConfirm ? true : undefined}
           />
           {errors.passwordConfirm && (
@@ -182,15 +174,15 @@ export function StudentSignupForm() {
       </div>
 
       {/* Asal Kampus (select full width) */}
-      <div className="flex flex-col gap-[8px]">
-        <label htmlFor="student-campus" className="text-[13.5px] font-semibold text-[#0F172A]">
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="student-campus" className="text-[12.5px] font-semibold text-[#0F172A]">
           Asal Kampus
         </label>
         <select
           value={campus}
           onChange={(e) => setCampus(e.target.value)}
           id="student-campus"
-          className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'16'%20height%3D'16'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%2364748b'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'm6%209%206%206%206-6'%2F%3E%3C%2Fsvg%3E")] bg-no-repeat bg-[right_14px_center] pr-[42px] border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15`}
+          className={selectClasses}
         >
           <option value="">Pilih asal kampus</option>
           {campusOptions.map((campusOption) => (
@@ -203,8 +195,8 @@ export function StudentSignupForm() {
 
       {/* Row 3: Fakultas + Program Studi */}
       <div className="grid grid-cols-2 gap-[14px]">
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-faculty" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-faculty" className="text-[12.5px] font-semibold text-[#0F172A]">
             Fakultas
           </label>
           <input
@@ -214,12 +206,12 @@ export function StudentSignupForm() {
             onChange={(e) => setFaculty(e.target.value)}
             placeholder="Contoh: Fakultas Teknik"
             autoComplete="off"
-            className="h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+            className={inputClasses}
           />
         </div>
 
-        <div className="flex flex-col gap-[8px]">
-          <label htmlFor="student-major" className="text-[13.5px] font-semibold text-[#0F172A]">
+        <div className="flex flex-col gap-[6px]">
+          <label htmlFor="student-major" className="text-[12.5px] font-semibold text-[#0F172A]">
             Program Studi
           </label>
           <input
@@ -229,12 +221,12 @@ export function StudentSignupForm() {
             onChange={(e) => setMajor(e.target.value)}
             placeholder="Contoh: Informatika"
             autoComplete="off"
-            className="h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+            className={inputClasses}
           />
         </div>
       </div>
 
-      {/* Submit Button */}
+      {/* Submit Button - design-stitch exact match: height 48px, radius 12px, blue bg, shadow, arrow icon */}
       <Button
         type="submit"
         className="h-[48px] w-full rounded-[12px] bg-[#2563EB] text-white text-[15px] font-semibold shadow-[0_6px_16px_rgba(37,99,235,0.28)] hover:bg-[#1D4ED8] active:translate-y-[1px] transition-colors flex items-center justify-center gap-2"

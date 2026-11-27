@@ -5,11 +5,9 @@ import {
   ForgotPasswordRequestSchema,
   type ForgotPasswordRequest,
 } from "@ruang-tumbuh/shared";
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert } from "@/components/feedback/alert";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
 import { applyServerErrors } from "@/lib/forms/apply-server-errors";
@@ -25,6 +23,12 @@ const RESEND_COOLDOWN_SECONDS = 60;
  * terdaftar dan tidak terdaftar (S-04), sehingga layar sukses tidak
  * menyimpulkan apa pun tentang keberadaan akun. Setelah sukses tombol kirim
  * ulang memakai hitung mundur; `429` memakai `Retry-After`.
+ *
+ * Desain mengikuti:
+ * - Desktop: `docs/design-stitch/mahasiswa/P-06_lupa-kata-sandi/desktop/index.html`
+ * - Mobile: `docs/design-stitch/mahasiswa/P-06_lupa-kata-sandi/mobile-375/index.html`
+ *
+ * Card: bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8 max-w-[420px]
  */
 export function ForgotPasswordView() {
   const mutation = useForgotPassword();
@@ -32,6 +36,7 @@ export function ForgotPasswordView() {
   const [sentMessage, setSentMessage] = useState<string | null>(null);
   const [sentEmail, setSentEmail] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [isRateLimited, setIsRateLimited] = useState(false);
   const {
     register,
     handleSubmit,
@@ -46,6 +51,7 @@ export function ForgotPasswordView() {
 
   async function send(email: string) {
     setFormError(null);
+    setIsRateLimited(false);
 
     try {
       const result = await mutation.mutateAsync({ email });
@@ -58,7 +64,7 @@ export function ForgotPasswordView() {
         setFormError(
           "Terlalu banyak permintaan. Coba lagi setelah hitung mundur selesai.",
         );
-
+        setIsRateLimited(true);
         return;
       }
 
@@ -73,37 +79,87 @@ export function ForgotPasswordView() {
   }
 
   const resendDisabled = cooldown > 0 || mutation.isPending;
+  const isSent = !!sentMessage;
+
+  // Button text logic per design-stitch:
+  // - Initial: "Kirim tautan"
+  // - Rate limited (429): "Kirim tautan dalam {countdown}" (disabled)
+  // - After success, cooldown: "Kirim ulang dalam {countdown}" (disabled)
+  // - After success, cooldown done: "Kirim ulang" (enabled)
+  const submitButtonText = isRateLimited && cooldown > 0
+    ? `Kirim tautan dalam ${formatCountdown(cooldown)}`
+    : isSent && cooldown > 0
+      ? `Kirim ulang dalam ${formatCountdown(cooldown)}`
+      : isSent
+        ? "Kirim ulang"
+        : "Kirim tautan";
 
   return (
-    <section className="rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-8)] shadow-sm">
-      <h1 className="mb-[var(--space-6)] text-h2 font-bold tracking-tight text-text">
+    <section
+      className="w-full max-w-[420px] bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8"
+      aria-labelledby="forgot-password-heading"
+    >
+      <h1
+        id="forgot-password-heading"
+        className="font-bold text-[#0F172A] text-[28px] leading-9 mb-6"
+      >
         Lupa kata sandi
       </h1>
 
-      {sentMessage ? (
-        <div className="flex flex-col gap-[var(--space-4)]">
-          <Alert tone="success">{sentMessage}</Alert>
+      {isSent ? (
+        <div className="flex flex-col gap-4">
+          {/* Success Alert - persis design-stitch: bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 */}
+          <div
+            className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 flex items-start gap-3"
+            role="status"
+          >
+            <svg className="w-5 h-5 flex-shrink-0 text-[#047857] mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} viewBox="0 0 24 24">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <p className="font-body text-[14px] text-[#047857] font-medium leading-relaxed">
+              {sentMessage}
+            </p>
+          </div>
 
+          {/* Resend Button */}
           <Button
-            className="w-full"
+            className={`
+              w-full min-h-[44px] rounded-lg font-semibold text-[14px] flex items-center justify-center transition-colors duration-200
+              ${resendDisabled
+                ? "bg-[#E2E8F0] text-[#64748B] cursor-not-allowed select-none"
+                : "bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white shadow-sm"
+              }
+            `}
             onClick={handleResend}
             disabled={resendDisabled}
             aria-busy={mutation.isPending}
           >
             {mutation.isPending ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 animate-spin"
-              />
-            ) : null}
-            {cooldown > 0
-              ? `Kirim ulang dalam ${formatCountdown(cooldown)}`
-              : "Kirim ulang tautan"}
+              <>
+                <svg
+                  aria-hidden="true"
+                  className="size-4 animate-spin mr-2"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                  <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                </svg>
+                Memproses...
+              </>
+            ) : (
+              submitButtonText
+            )}
           </Button>
 
           <Link
             href="/login"
-            className="text-center text-body font-semibold text-primary-ink underline-offset-2 hover:underline"
+            className="text-center text-sm font-semibold text-[#1D4ED8] hover:underline block"
           >
             Kembali ke halaman masuk
           </Link>
@@ -112,9 +168,21 @@ export function ForgotPasswordView() {
         <form
           noValidate
           onSubmit={onSubmit}
-          className="flex flex-col gap-[var(--space-4)]"
+          className="flex flex-col gap-4"
         >
-          {formError ? <Alert tone="warning">{formError}</Alert> : null}
+          {formError ? (
+            <div
+              className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 flex items-center gap-2.5"
+              role="alert"
+            >
+              <span className="material-symbols-outlined text-[#B45309] text-[20px] select-none">
+                warning
+              </span>
+              <span className="font-body text-sm font-medium text-[#B45309] leading-none">
+                {formError}
+              </span>
+            </div>
+          ) : null}
 
           <TextField
             id="forgot-password-email"
@@ -128,19 +196,30 @@ export function ForgotPasswordView() {
 
           <Button
             type="submit"
-            className="w-full"
+            className="w-full min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-[14px] flex items-center justify-center transition-colors shadow-sm"
             disabled={resendDisabled}
             aria-busy={isSubmitting}
           >
             {isSubmitting ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 animate-spin"
-              />
-            ) : null}
-            {cooldown > 0
-              ? `Kirim tautan dalam ${formatCountdown(cooldown)}`
-              : "Kirim tautan"}
+              <>
+                <svg
+                  aria-hidden="true"
+                  className="size-4 animate-spin mr-2"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                  <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                </svg>
+                Memproses...
+              </>
+            ) : (
+              submitButtonText
+            )}
           </Button>
         </form>
       )}

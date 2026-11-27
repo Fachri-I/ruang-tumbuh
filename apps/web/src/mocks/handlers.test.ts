@@ -152,7 +152,14 @@ describe("handler MSW dari kontrak 3.8", () => {
   });
 
   it("A-07 /auth/me mengembalikan Account yang sama", async () => {
-    await expect(apiFetch<AccountFixture>("/auth/me")).resolves.toEqual({
+    // In MSW node test environment, cookies don't persist between requests.
+    // We manually pass the cookie that the mock login handler sets.
+    const cookie = "rt_session=mock";
+    await expect(
+      apiFetch<AccountFixture>("/auth/me", {
+        headers: { cookie, "x-mock-account": "student" },
+      }),
+    ).resolves.toEqual({
       data: STUDENT_ACCOUNT,
     });
   });

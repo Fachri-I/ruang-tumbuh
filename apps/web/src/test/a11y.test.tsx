@@ -175,7 +175,9 @@ describe.each(A11Y_VIEWPORTS)("aksesibilitas pada %i px", (width) => {
     setViewportWidth(width);
     renderUi(<SignupView />);
 
-    await screen.findByRole("heading", { name: "Buat Akun Anda" });
+    // Mobile (375px) uses "Daftar akun", Desktop (1280px) uses "Buat Akun Anda"
+    const expectedHeading = width < 900 ? "Daftar akun" : "Buat Akun Anda";
+    await screen.findByRole("heading", { name: expectedHeading });
     await expectNoSeriousViolations(document.body);
   });
 

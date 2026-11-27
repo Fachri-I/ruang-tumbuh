@@ -308,10 +308,8 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
 
   let cta: Cta = null;
 
-  // Tentukan kelas warna tombol utama berdasarkan kategori (untuk varian dengan seleksi/1-klik)
-  const categoryFrom = `from-[var(--color-cat-${event.category.toLowerCase()}-from)]`;
-  const categoryTo = `to-[var(--color-cat-${event.category.toLowerCase()}-to)]`;
-  const primaryGradient = `bg-gradient-to-r ${categoryFrom} ${categoryTo}`;
+  // Solid category "from" color for "Dengan seleksi" button (persis design-stitch)
+  const categoryFromColor = `bg-[var(--color-cat-${event.category.toLowerCase()}-from)] text-white`;
 
   switch (state.kind) {
     case "can_register":
@@ -345,9 +343,9 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
       break;
     case "email_unverified":
       cta = {
-        kind: "button",
-        label: "Verifikasi email Anda dulu",
-        disabled: true,
+        kind: "link",
+        label: "Verifikasi email",
+        href: `/verify-email?next=${encodeURIComponent(`/events/${eventId}`)}`,
       };
       break;
     case "registered":
@@ -402,7 +400,9 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
           form={FORM_ID}
           className={cn(
             "w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center",
-            canRegisterState.mode === "selection" ? primaryGradient : "bg-primary text-white hover:bg-primary-hover",
+            canRegisterState.mode === "selection"
+              ? `${categoryFromColor} hover:opacity-90`
+              : "bg-primary text-white hover:bg-primary-hover",
             "shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all"
           )}
           disabled={cta.disabled}
@@ -442,7 +442,7 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
           className={cn(
             "w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center cursor-not-allowed select-none",
             state.kind === "quota_full" || state.kind === "registration_closed"
-              ? "bg-cat-lainnya-bg text-text-subtle border border-border"
+              ? "bg-cat-lainnya-bg text-text-subtle"
               : "border border-border bg-surface text-primary-ink hover:bg-primary-soft"
           )}
         >

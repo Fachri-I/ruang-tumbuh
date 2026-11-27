@@ -14,7 +14,7 @@ export default function MockBoot({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     void import("./browser")
-      .then(({ worker }) => worker.start({ onUnhandledFrame: "bypass" }))
+      .then(({ startMockWorker }) => startMockWorker())
       .catch((error: unknown) => {
         console.error("[msw] gagal menyalakan mock API", error);
       })

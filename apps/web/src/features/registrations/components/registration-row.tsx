@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Clock } from "lucide-react";
-import { Alert } from "@/components/feedback/alert";
+import { CalendarDays } from "lucide-react";
 import { CategoryBadge } from "@/components/shared/category-badge";
 import { DateTime } from "@/components/shared/date-time";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { StudentRegistration } from "@/lib/types/contracts";
 
 export interface RegistrationRowProps {
@@ -16,9 +15,14 @@ export interface RegistrationRowProps {
 }
 
 /**
- * Kartu pendaftaran P-08 (FRONTEND 5.3 `RegistrationRow`). Aksi mengikuti
- * status dan keadaan acara: Lihat tiket, Batalkan, atau Daftar lagi. Ditolak
- * hanya menampilkan catatan penyelenggara (UIUX P-08).
+ * Kartu pendaftaran P-08 (design-stitch exact match): grid card dengan
+ * aksi per status. Struktur:
+ * - Header: Category badge + Status badge (+ "Dengan seleksi" jika perlu)
+ * - Title & Organizer
+ * - Event Date (calendar icon) + Registered Date (small text)
+ * - Divider
+ * - Organizer note (REJECTED)
+ * - Action buttons (Lihat tiket, Batalkan, Daftar lagi)
  */
 export function RegistrationRow({
   registration,
@@ -40,83 +44,145 @@ export function RegistrationRow({
     registration.status === "CANCELLED" &&
     event.displayStatus === "OPEN";
 
+  // Status badge label for registration (design-stitch: "Menunggu", "Diterima", "Terdaftar", "Ditolak", "Dibatalkan")
+  const getRegistrationStatusLabel = (status: string, requiresSelection: boolean) => {
+    switch (status) {
+      case "PENDING":
+        return "Menunggu";
+      case "REGISTERED":
+        return requiresSelection ? "Diterima" : "Terdaftar";
+      case "REJECTED":
+        return "Ditolak";
+      case "ATTENDED":
+        return requiresSelection ? "Diterima" : "Terdaftar";
+      case "CANCELLED":
+        return "Dibatalkan";
+      default:
+        return status;
+    }
+  };
+
+  // Custom status badge classes matching design-stitch
+  const getStatusBadgeClass = (status: string, requiresSelection: boolean) => {
+    switch (status) {
+      case "PENDING":
+        return "bg-warning-bg border border-warning-border text-warning-ink";
+      case "REGISTERED":
+        return requiresSelection
+          ? "bg-success-bg border border-success-border text-success-ink"
+          : "bg-success-bg border border-success-border text-success-ink";
+      case "ATTENDED":
+        return requiresSelection
+          ? "bg-success-bg border border-success-border text-success-ink"
+          : "bg-success-bg border border-success-border text-success_ink";
+      case "REJECTED":
+        return "bg-danger-bg border border-danger-border text-danger";
+      case "CANCELLED":
+        return "bg-cat-lainnya-bg border border-border-strong text-cat-lainnya-ink";
+      default:
+        return "bg-surface-container-high text-text-muted border border-border";
+    }
+  };
+
+  const statusLabel = getRegistrationStatusLabel(registration.status, event.requiresSelection);
+  const statusBadgeClass = getStatusBadgeClass(registration.status, event.requiresSelection);
+
   return (
-    <article className="flex flex-col gap-[var(--space-4)] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-5)] shadow-sm">
-      <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-        <CategoryBadge category={event.category} />
-        {eventCancelled ? (
-          <StatusBadge kind="event" value="CANCELLED" />
-        ) : (
-          <StatusBadge
-            kind="registration"
-            value={registration.status}
-            requiresSelection={event.requiresSelection}
-          />
-        )}
+    <article
+      className={cn(
+        "bg-surface border border-border rounded-2xl shadow-sm p-6 flex flex-col justify-between gap-6 transition-all hover:border-border-strong",
+        eventCancelled && "opacity-60"
+      )}
+    >
+      <div className="flex flex-col gap-4">
+        {/* Header Badges */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <CategoryBadge category={event.category} />
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                "font-label text-label rounded-full px-2.5 py-0.5",
+                statusBadgeClass
+              )}
+            >
+              {statusLabel}
+            </span>
+            {event.requiresSelection && registration.status !== "CANCELLED" && (
+              <span className="bg-info-bg border border-info-border text-info-ink font-label text-label rounded-full px-2.5 py-0.5">
+                Dengan seleksi
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Title & Organizer */}
+        <div className="flex flex-col gap-1">
+          <h3 className="font-bold text-xl text-[#0F172A] leading-snug">
+            <Link
+              href={`/events/${event.id}`}
+              className="rounded-md hover:text-[#2563EB] hover:underline transition-colors"
+            >
+              {event.title}
+            </Link>
+          </h3>
+          <p className="font-body text-sm text-[#64748B]">{event.organizer.name}</p>
+        </div>
+
+        {/* Event Date & Registered Date */}
+        <div className="flex flex-col gap-2 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex items-center gap-2 text-[#64748B] font-body text-sm">
+            <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-[#94A3B8]" />
+            <span>Acara: <DateTime value={event.eventDate} mode="full" /></span>
+          </div>
+          <p className="font-small text-xs text-[#94A3B8]">
+            Didaftarkan: <DateTime value={registration.registrationDate} mode="date" />
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-[var(--space-1)]">
-        <h2 className="text-h3 font-bold tracking-tight text-text">
-          <Link
-            href={`/events/${event.id}`}
-            className="rounded-[var(--radius-sm)] hover:text-primary-ink hover:underline"
-          >
-            {event.title}
-          </Link>
-        </h2>
-        <p className="text-small text-text-muted">{event.organizer.name}</p>
-      </div>
-
-      <div className="flex flex-col gap-[var(--space-2)] text-small text-text-muted">
-        <p className="flex items-start gap-[var(--space-2)]">
-          <CalendarDays
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-text-subtle"
-          />
-          <span>
-            Acara: <DateTime value={event.eventDate} mode="full" />
-          </span>
-        </p>
-        <p className="flex items-start gap-[var(--space-2)]">
-          <Clock
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-text-subtle"
-          />
-          <span>
-            Didaftarkan:{" "}
-            <DateTime value={registration.registrationDate} mode="date" />
-          </span>
-        </p>
-      </div>
-
+      {/* Event Cancelled Alert */}
       {eventCancelled ? (
-        <Alert tone="danger" title="Acara dibatalkan">
-          {event.cancellationReason?.trim() ||
-            "Penyelenggara membatalkan kegiatan ini."}
-        </Alert>
+        <div
+          className="bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3 flex flex-col gap-1"
+          role="alert"
+        >
+          <p className="font-semibold text-sm text-[#B91C1C]">Acara dibatalkan</p>
+          <p className="text-sm text-[#B91C1C]">
+            {event.cancellationReason?.trim() || "Penyelenggara membatalkan kegiatan ini."}
+          </p>
+        </div>
       ) : null}
 
+      {/* Rejected - Organizer Note */}
       {!eventCancelled && registration.status === "REJECTED" ? (
-        <Alert tone="danger" title="Catatan penyelenggara">
-          {registration.decisionNote?.trim() ||
-            "Penyelenggara tidak menyertakan catatan."}
-        </Alert>
+        <div
+          className="bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] font-small text-xs p-3 rounded-lg"
+          role="note"
+        >
+          <p className="font-semibold">Catatan penyelenggara:</p>
+          <p>{registration.decisionNote?.trim() || "Penyelenggara tidak menyertakan catatan."}</p>
+        </div>
       ) : null}
 
+      {/* Cancelled Registration - No Reregister */}
       {!eventCancelled &&
       registration.status === "CANCELLED" &&
       !canReregister ? (
-        <p className="text-small text-text-muted">
+        <p className="font-small text-xs text-[#94A3B8]">
           Pendaftaran acara ini tidak dapat dilanjutkan saat ini.
         </p>
       ) : null}
 
-      {canViewTicket || canCancel || canReregister ? (
-        <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:justify-end">
+      {/* Action Buttons */}
+      {(!eventCancelled && (canViewTicket || canCancel || canReregister)) ? (
+        <div className="flex items-center gap-3 pt-2 flex-wrap">
           {canViewTicket ? (
             <Link
               href={`/student/registrations/${registration.id}`}
-              className={buttonVariants({ size: "sm" })}
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "h-[44px] px-5 rounded-xl font-semibold text-sm"
+              )}
             >
               Lihat tiket
             </Link>
@@ -125,7 +191,9 @@ export function RegistrationRow({
           {canReregister ? (
             <Link
               href={`/events/${event.id}`}
-              className={buttonVariants({ size: "sm" })}
+              className={cn(
+                "h-[44px] px-5 bg-surface text-[#0F172A] border border-[#CBD5E1] rounded-xl font-semibold text-sm hover:bg-[#F1F5F9] transition-colors flex items-center justify-center"
+              )}
             >
               Daftar lagi
             </Link>
@@ -133,14 +201,22 @@ export function RegistrationRow({
 
           {canCancel ? (
             <Button
-              variant="danger-outline"
               size="sm"
+              className={cn(
+                "h-[44px] px-5 bg-surface text-[#B91C1C] border border-[#B91C1C] rounded-xl font-semibold text-sm hover:bg-[#FEF2F2] transition-colors"
+              )}
               onClick={() => onCancel(registration)}
             >
               Batalkan
             </Button>
           ) : null}
         </div>
+      ) : eventCancelled ? (
+        // Event cancelled - no actions per design-stitch
+        null
+      ) : registration.status === "REJECTED" ? (
+        // Rejected - no actions per design-stitch
+        null
       ) : null}
     </article>
   );

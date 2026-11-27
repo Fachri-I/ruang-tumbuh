@@ -1,0 +1,37 @@
+- generic [active] [ref=f18e1]:
+  - generic [ref=f18e6] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f18e7]
+    - generic [ref=f18e11]:
+      - button "Open issues overlay" [ref=f18e12]:
+        - generic [ref=f18e13]:
+          - generic [aria-hidden] [ref=f18e14]: "-1"
+          - generic [ref=f18e15]: "0"
+      - button "Collapse issues badge" [ref=f18e16]
+  - alert [ref=f18e19]
+  - main [ref=f18e21]:
+    - complementary [ref=f18e22]:
+      - generic [ref=f18e24]:
+        - generic [ref=f18e25]:
+          - generic [ref=f18e26]: R
+          - generic [ref=f18e28]: Ruang Tumbuh
+        - heading "Tumbuh bersama kegiatan kampus" [level=2] [ref=f18e30]
+        - paragraph [ref=f18e32]: © Ruang Tumbuh. Platform kegiatan kampus terpadu.
+    - generic [ref=f18e77]:
+      - heading "Atur kata sandi baru" [level=1] [ref=f18e78]
+      - generic [ref=f18e79]:
+        - generic [ref=f18e80]:
+          - generic [ref=f18e81]: Kata sandi baru
+          - generic [ref=f18e82]:
+            - textbox "Kata sandi baru" [ref=f18e83]:
+              - /placeholder: ••••••••
+            - button "Tampilkan kata sandi" [ref=f18e84]:
+              - generic [ref=f18e85]: visibility_off
+          - paragraph [ref=f18e86]: Minimal 8 karakter, huruf dan angka.
+        - generic [ref=f18e87]:
+          - generic [ref=f18e88]: Konfirmasi kata sandi
+          - generic [ref=f18e89]:
+            - textbox "Konfirmasi kata sandi" [ref=f18e90]:
+              - /placeholder: ••••••••
+            - button "Tampilkan konfirmasi kata sandi" [ref=f18e91]:
+              - generic [ref=f18e92]: visibility_off
+        - button "Simpan kata sandi" [ref=f18e93]

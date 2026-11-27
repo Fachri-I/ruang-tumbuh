@@ -5,6 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "dev:mock": "node -e \"require('node:child_process').execSync('pnpm turbo run dev --filter=@ruang-tumbuh/web', { stdio: 'inherit', env: { ...process.env, NEXT_PUBLIC_API_MOCKING: 'enabled' } })\"",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

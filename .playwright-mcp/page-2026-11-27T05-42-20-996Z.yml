@@ -1,0 +1,27 @@
+- generic [active] [ref=f13e1]:
+  - generic [ref=f13e6] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f13e7]
+    - generic [ref=f13e11]:
+      - button "Open issues overlay" [ref=f13e12]:
+        - generic [ref=f13e13]:
+          - generic [aria-hidden] [ref=f13e14]: "0"
+          - generic [ref=f13e15]: "1"
+        - generic [ref=f13e16]: Issue
+      - button "Collapse issues badge" [ref=f13e17]
+  - alert [ref=f13e20]
+  - main [ref=f13e22]:
+    - complementary [ref=f13e23]:
+      - generic [ref=f13e25]:
+        - generic [ref=f13e26]:
+          - generic [ref=f13e27]: R
+          - generic [ref=f13e29]: Ruang Tumbuh
+        - heading "Tumbuh bersama kegiatan kampus" [level=1] [ref=f13e31]
+        - paragraph [ref=f13e33]: © Ruang Tumbuh. Platform kegiatan kampus terpadu.
+    - region "Lupa kata sandi" [ref=f13e36]:
+      - heading "Lupa kata sandi" [level=1] [ref=f13e37]
+      - generic [ref=f13e38]:
+        - generic [ref=f13e39]:
+          - generic [ref=f13e40]: Email
+          - textbox "Email" [ref=f13e41]:
+            - /placeholder: nama@email.com
+        - button "Kirim tautan" [ref=f13e42]

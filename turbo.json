@@ -15,6 +15,8 @@
       "dependsOn": ["^build"]
     },
     "dev": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["NEXT_PUBLIC_API_MOCKING"],
       "cache": false,
       "persistent": true
     },
