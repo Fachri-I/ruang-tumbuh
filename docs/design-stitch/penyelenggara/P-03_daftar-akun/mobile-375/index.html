@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daftar Akun - Penyelenggara | Ruang Tumbuh</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563EB',
+            'primary-hover': '#1D4ED8',
+            'primary-soft': '#EFF6FF',
+            'primary-ink': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            border: '#E2E8F0',
+            'border-strong': '#CBD5E1',
+            text: '#0F172A',
+            'text-muted': '#475569',
+            'text-subtle': '#64748B',
+            info: {
+              ink: '#0369A1',
+              bg: '#F0F9FF',
+              border: '#BAE6FD',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            lg: '12px',
+            xl: '16px',
+          },
+          boxShadow: {
+            sm: '0 1px 3px 0 rgba(15,23,42,.04), 0 1px 2px -1px rgba(15,23,42,.03)',
+            md: '0 10px 15px -3px rgba(15,23,42,.06), 0 4px 6px -4px rgba(15,23,42,.04)',
+            lg: '0 20px 25px -5px rgba(15,23,42,.10), 0 8px 10px -6px rgba(15,23,42,.06)',
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="h-full min-h-screen bg-canvas text-text flex flex-col antialiased selection:bg-primary-soft selection:text-primary-ink m-0 p-0">
+<!-- Desktop Brand Panel (Left, 100vh full height, w-1/2) -->
+<!-- Right Form Column (100% height, scrollable) -->
+<main class="w-full min-h-screen bg-[#F8FAFC] flex flex-col p-4">
+<!-- Mobile Brand Header at the top -->
+<div class="flex items-center gap-3 mb-6 w-full">
+<div class="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center font-bold text-white text-xl shrink-0">
+    R
+  </div>
+<span class="text-xl font-bold tracking-tight text-[#0F172A]">Ruang Tumbuh</span>
+</div>
+<!-- Inner Form Container -->
+<div class="w-full space-y-6">
+<!-- 1. Heading 'Buat akun' (24px, leading-8, bold) -->
+<h1 class="text-[24px] font-bold leading-[32px] tracking-[-0.02em] text-[#0F172A]">
+    Buat akun
+  </h1>
+<!-- 2. Segmented pill tabs -->
+<div aria-label="Tipe akun" class="bg-white border border-[#CBD5E1] p-1 rounded-full flex gap-1" role="tablist">
+<a aria-selected="false" class="flex-1 text-center py-2 px-4 rounded-full text-sm font-semibold text-[#475569] hover:text-[#0F172A] transition-colors" href="#" role="tab">
+      Saya mahasiswa
+    </a>
+<button aria-selected="true" class="flex-1 text-center py-2 px-4 rounded-full text-sm font-semibold bg-[#2563EB] text-[#FFFFFF] shadow-sm transition-colors cursor-default" role="tab">
+      Saya penyelenggara
+    </button>
+</div>
+<!-- 3. Form fields -->
+<form class="space-y-4" onsubmit="event.preventDefault();">
+<!-- Field 1: Nama organisasi -->
+<div>
+<label class="block text-[12px] font-semibold text-[#0F172A] mb-1.5" for="nama-organisasi">
+        Nama organisasi
+      </label>
+<input class="w-full min-h-[44px] h-[44px] rounded-[12px] border border-[#CBD5E1] bg-white px-3 text-[14px] text-[#0F172A] placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary transition" id="nama-organisasi" placeholder="Contoh: BEM Fakultas Teknik" type="text"/>
+</div>
+<!-- Field 2: Email resmi instansi -->
+<div>
+<label class="block text-[12px] font-semibold text-[#0F172A] mb-1.5" for="email-resmi">
+        Email resmi instansi
+      </label>
+<input class="w-full min-h-[44px] h-[44px] rounded-[12px] border border-[#CBD5E1] bg-white px-3 text-[14px] text-[#0F172A] placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary transition" id="email-resmi" placeholder="organisasi@kampus.ac.id" type="email"/>
+<p class="text-[13px] leading-[18px] text-[#64748B] mt-1">
+        Gunakan email dengan domain resmi instansi kampus.
+      </p>
+</div>
+<!-- Field 3: Kata sandi -->
+<div>
+<label class="block text-[12px] font-semibold text-[#0F172A] mb-1.5" for="kata-sandi">
+        Kata sandi
+      </label>
+<input class="w-full min-h-[44px] h-[44px] rounded-[12px] border border-[#CBD5E1] bg-white px-3 text-[14px] text-[#0F172A] placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary transition" id="kata-sandi" placeholder="••••••••" type="password"/>
+<p class="text-[13px] leading-[18px] text-[#64748B] mt-1">
+        Minimal 8 karakter, huruf dan angka.
+      </p>
+</div>
+<!-- Field 4: Konfirmasi kata sandi -->
+<div>
+<label class="block text-[12px] font-semibold text-[#0F172A] mb-1.5" for="konfirmasi-kata-sandi">
+        Konfirmasi kata sandi
+      </label>
+<input class="w-full min-h-[44px] h-[44px] rounded-[12px] border border-[#CBD5E1] bg-white px-3 text-[14px] text-[#0F172A] placeholder:text-text-subtle focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary transition" id="konfirmasi-kata-sandi" placeholder="••••••••" type="password"/>
+</div>
+<!-- 4. Info alert -->
+<div aria-label="Informasi verifikasi" class="rounded-[12px] bg-[#F0F9FF] border border-[#BAE6FD] p-3.5 flex items-start gap-2.5 my-4" role="region">
+<svg aria-hidden="true" class="w-5 h-5 text-[#0369A1] shrink-0 mt-0.5" fill="none" stroke="#0369A1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="16" y2="12"></line>
+<line x1="12" x2="12.01" y1="8" y2="8"></line>
+</svg>
+<p class="text-[13px] leading-snug text-[#0369A1]">
+        Setelah verifikasi email, Anda perlu mengunggah dokumen organisasi untuk ditinjau admin.
+      </p>
+</div>
+<!-- 5. Primary button 'Daftar' -->
+<button class="w-full h-[44px] min-h-[44px] bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFFFF] rounded-[12px] font-semibold text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors flex items-center justify-center shadow-sm" type="submit">
+      Daftar
+    </button>
+<!-- Link 'Sudah punya akun? Masuk' -->
+<p class="text-[14px] text-[#475569] text-center block mt-4">
+      Sudah punya akun?
+      <a class="font-semibold text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded" href="#">
+        Masuk
+      </a>
+</p>
+</form>
+</div>
+</main>
+</body></html>

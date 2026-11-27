@@ -1,0 +1,418 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "canvas": "#F8FAFC",
+            "surface": "#FFFFFF",
+            "border": "#E2E8F0",
+            "border-strong": "#CBD5E1",
+            "text": "#0F172A",
+            "text-muted": "#475569",
+            "text-subtle": "#64748B",
+            "primary": "#2563EB",
+            "primary-ink": "#1D4ED8",
+            "primary-soft": "#EFF6FF",
+            "cat-seminar-from": "#2563EB",
+            "cat-seminar-to": "#1E40AF",
+            "cat-seminar-bg": "#DBEAFE",
+            "cat-seminar-ink": "#1D4ED8",
+            "cat-workshop-from": "#9333EA",
+            "cat-workshop-to": "#6B21A8",
+            "cat-workshop-bg": "#F3E8FF",
+            "cat-workshop-ink": "#7E22CE",
+            "cat-kepanitiaan-from": "#C2410C",
+            "cat-kepanitiaan-to": "#9A3412",
+            "cat-kepanitiaan-bg": "#FFEDD5",
+            "cat-kepanitiaan-ink": "#C2410C",
+            "cat-lainnya-from": "#475569",
+            "cat-lainnya-to": "#1E293B",
+            "cat-lainnya-bg": "#E2E8F0",
+            "cat-lainnya-ink": "#334155",
+            "warning-bg": "#FFFBEB",
+            "warning-ink": "#B45309",
+            "warning-border": "#FDE68A"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-canvas font-sans text-text min-h-screen flex flex-col">
+<!-- Header: 64px height, bg #FFFFFF, border-b 1px #E2E8F0 -->
+<header class="fixed top-0 left-0 right-0 z-50 h-16 bg-surface border-b border-border shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+<div class="h-full max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 flex items-center justify-between">
+<!-- Logo -->
+<a class="flex items-center gap-3 select-none" data-path="jelajah" href="#">
+<div class="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          R
+        </div>
+<span class="text-lg md:text-xl font-bold text-[#0F172A] tracking-tight">Ruang Tumbuh</span>
+</a>
+<!-- Nav links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-sm font-medium text-text-muted hover:text-text transition-colors" data-path="jelajah" href="#">Jelajah</a>
+<a class="text-sm font-medium text-text-muted hover:text-text transition-colors" data-path="kegiatan" href="#">Kegiatan</a>
+<a class="text-sm font-medium text-text-muted hover:text-text transition-colors" data-path="tentang" href="#">Tentang Kami</a>
+</nav>
+<!-- Right buttons -->
+<div class="flex items-center gap-3">
+<a class="min-h-[44px] px-4 rounded-lg flex items-center justify-center text-sm font-semibold text-[#1D4ED8] hover:bg-primary-soft transition-colors" data-path="masuk" href="#">
+          Masuk
+        </a>
+<a class="min-h-[44px] px-5 rounded-lg flex items-center justify-center text-sm font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors shadow-sm" data-path="daftar" href="#">
+          Daftar
+        </a>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="w-full pt-16 bg-canvas flex-grow"><div class="flex flex-col w-full">
+<div class="max-w-[1200px] w-full mx-auto px-4 md:px-8 py-8">
+<!-- Top Navigation / Breadcrumb -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-2 font-h4 text-primary-ink hover:underline transition-all" data-path="kegiatan" href="#">
+<span class="material-symbols-outlined text-[20px] select-none">arrow_back</span>
+<span class="">Kembali ke katalog</span>
+</a>
+</div>
+<!-- Main Grid Structure: 2 Columns on Desktop -->
+<div class="flex flex-col lg:flex-row items-start gap-8">
+<!-- Left Column: Main Event Content (flex-1) -->
+<div class="flex-1 w-full flex flex-col gap-8 min-w-0">
+<!-- Event Hero Section -->
+<div class="flex flex-col gap-6">
+<!-- 16:9 Gradient Poster Tile -->
+<div class="w-full aspect-video rounded-xl bg-gradient-to-br from-cat-seminar-from to-cat-seminar-to flex items-center justify-center shadow-sm relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/10 pointer-events-none"></div>
+<div class="w-20 h-20 rounded-2xl bg-surface/10 backdrop-blur-sm flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[44px] select-none">menu_book</span>
+</div>
+</div>
+<!-- Category, Status, & Feature Pills Row -->
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="px-3 py-1 bg-cat-seminar-bg text-cat-seminar-ink font-label text-label rounded-full select-none">
+              Seminar
+            </span>
+<span class="px-3 py-1 bg-success-bg text-success-ink font-label text-label rounded-full shadow-[inset_0_0_0_1px] shadow-success-border select-none">
+              Dibuka
+            </span>
+<span class="px-3 py-1 bg-info-bg text-info-ink font-label text-label rounded-full shadow-[inset_0_0_0_1px] shadow-info-border select-none">
+              Dengan seleksi
+            </span>
+</div>
+<!-- Title -->
+<h1 class="font-h1 text-h1 text-text">
+            Seminar Karier Teknologi
+          </h1>
+</div>
+<!-- Info Card with Icon Rows -->
+<div class="bg-surface rounded-xl p-5 shadow-sm shadow-slate-900/5 flex flex-col gap-4">
+<!-- Icon Row 1: Waktu -->
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center text-text-subtle shrink-0">
+<span class="material-symbols-outlined text-[20px] select-none">calendar_today</span>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<span class="font-micro text-micro text-text-subtle uppercase tracking-wider">Waktu</span>
+<span class="font-body text-body text-text font-medium mt-0.5">Sabtu, 12 Des 2026, 09.00-12.00 WIB</span>
+</div>
+</div>
+<div class="h-px bg-canvas w-full"></div>
+<!-- Icon Row 2: Lokasi -->
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center text-text-subtle shrink-0">
+<span class="material-symbols-outlined text-[20px] select-none">location_on</span>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<span class="font-micro text-micro text-text-subtle uppercase tracking-wider">Lokasi</span>
+<span class="font-body text-body text-text font-medium mt-0.5">Aula Gedung A (sample copy)</span>
+</div>
+</div>
+<div class="h-px bg-canvas w-full"></div>
+<!-- Icon Row 3: Penyelenggara -->
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center text-text-subtle shrink-0">
+<span class="material-symbols-outlined text-[20px] select-none">corporate_fare</span>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<span class="font-micro text-micro text-text-subtle uppercase tracking-wider">Penyelenggara</span>
+<span class="font-body text-body text-text font-medium mt-0.5">BEM Fakultas Teknik</span>
+</div>
+</div>
+</div>
+<!-- Description Section -->
+<div class="flex flex-col gap-4 pt-2">
+<h2 class="font-h2 text-h2 text-text">
+            Tentang kegiatan
+          </h2>
+<div class="flex flex-col gap-4 font-body-lg text-body-lg text-text-muted leading-relaxed">
+<p class="">
+              Seminar Karier Teknologi diselenggarakan untuk memberikan wawasan mendalam seputar dinamika industri digital dan persiapan karier bagi mahasiswa. Melalui sesi berbagi pengalaman bersama praktisi teknologi terkemuka, peserta akan memahami keahlian teknis maupun interpersonal yang dibutuhkan dalam dunia kerja profesional. (sample copy)
+            </p>
+<p class="">
+              Kegiatan ini terbuka bagi seluruh mahasiswa aktif yang ingin mempersiapkan portofolio, strategi menghadapi wawancara kerja, dan memahami tren teknologi terkini. Pastikan data pendaftaran Anda telah lengkap sebelum mengajukan pendaftaran karena acara ini menerapkan tahap seleksi berkas. (sample copy)
+            </p>
+</div>
+</div>
+</div>
+<!-- Right Column: Sticky "Pendaftaran" Card -->
+<aside class="w-full lg:w-[360px] shrink-0 sticky top-24 space-y-6">
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 flex flex-col gap-6">
+<!-- Card Title -->
+<h3 class="font-h3 text-h3 text-text">
+            Pendaftaran
+          </h3>
+<!-- Quota Meter -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+<span class="font-label text-label text-text-subtle">72%</span>
+</div>
+<!-- Progress Bar Track -->
+<div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+<div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+</div>
+</div>
+<!-- Deadline Line -->
+<div class="flex items-center gap-2 text-text-muted">
+<span class="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0">schedule</span>
+<span class="font-small text-small">Batas pendaftaran: Jumat, 11 Des 2026, 23.59 WIB</span>
+</div>
+<!-- Action Button -->
+<button class="w-full h-11 px-5 rounded-lg bg-cat-seminar-from text-on-primary font-h4 text-body font-semibold flex items-center justify-center hover:bg-primary-hover active:bg-cat-seminar-to transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+            Ajukan pendaftaran
+          </button>
+</div>
+<!-- Variant 1: Tanpa seleksi -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-canvas text-text-subtle font-label text-micro rounded-full select-none border border-border">Tanpa seleksi</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 text-text-muted">
+    <span class="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0">schedule</span>
+    <span class="font-small text-small">Batas pendaftaran: Jumat, 11 Des 2026, 23.59 WIB</span>
+  </div>
+  <button class="w-full min-h-[44px] px-5 rounded-xl bg-primary text-white font-h4 text-body font-semibold flex items-center justify-center hover:bg-primary-hover transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+    Daftar sekarang
+  </button>
+</div>
+
+<!-- Variant 2: Belum login -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-canvas text-text-subtle font-label text-micro rounded-full select-none border border-border">Belum login</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 text-text-muted">
+    <span class="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0">schedule</span>
+    <span class="font-small text-small">Batas pendaftaran: Jumat, 11 Des 2026, 23.59 WIB</span>
+  </div>
+  <div class="flex flex-col gap-2">
+    <button class="w-full min-h-[44px] px-5 rounded-xl bg-primary text-white font-h4 text-body font-semibold flex items-center justify-center hover:bg-primary-hover transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+      Masuk untuk mendaftar
+    </button>
+    <p class="font-small text-small text-text-muted text-center">
+      Masuk dengan akun mahasiswa untuk mendaftar. (sample copy)
+    </p>
+  </div>
+</div><!-- Variant: Kuota penuh -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-warning-bg text-warning-ink font-label text-micro rounded-full select-none border border-warning-border">Kuota penuh</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">100 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">100%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 100%;"></div>
+    </div>
+  </div>
+  <p class="font-small text-small text-text-muted">Semua kursi sudah terisi.</p>
+  <button class="w-full min-h-[44px] px-5 rounded-xl bg-cat-lainnya-bg text-text-subtle font-h4 text-body font-semibold flex items-center justify-center cursor-not-allowed select-none" disabled="" type="button">
+    Kuota penuh
+  </button>
+</div>
+
+<!-- Variant: Pendaftaran ditutup -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-warning-bg text-warning-ink font-label text-micro rounded-full select-none border border-warning-border">Pendaftaran ditutup</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <p class="font-small text-small text-text-muted">Pendaftaran sudah ditutup.</p>
+  <button class="w-full min-h-[44px] px-5 rounded-xl bg-cat-lainnya-bg text-text-subtle font-h4 text-body font-semibold flex items-center justify-center cursor-not-allowed select-none" disabled="" type="button">
+    Pendaftaran ditutup
+  </button>
+</div>
+
+<!-- Variant: Acara dibatalkan -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-[#FEF2F2] text-[#B91C1C] font-label text-micro rounded-full select-none border border-[#FECACA]">Acara dibatalkan</span>
+  </div>
+  <div class="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-4 flex items-start gap-3 text-[#B91C1C]">
+    <span class="material-symbols-outlined text-[20px] select-none shrink-0 mt-0.5">cancel</span>
+    <div class="flex flex-col gap-1 min-w-0">
+      <span class="font-h4 text-sm font-semibold">Acara dibatalkan</span>
+      <p class="font-small text-small leading-relaxed text-[#B91C1C]">
+        Kegiatan ini dibatalkan oleh penyelenggara karena kendala operasional. (sample copy)
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Variant: Sudah terdaftar -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-success-bg text-success-ink font-label text-micro rounded-full select-none border border-success-border">Terdaftar</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <button class="w-full min-h-[44px] px-5 rounded-xl bg-primary text-white font-h4 text-body font-semibold flex items-center justify-center hover:bg-primary-hover transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+    Lihat tiket
+  </button>
+</div><!-- Variant: Email belum terverifikasi -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-warning-bg text-warning-ink font-label text-micro rounded-full select-none border border-warning-border">Email belum terverifikasi</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <div role="alert" class="rounded-xl bg-warning-bg border border-warning-border p-4 flex items-start gap-3 text-warning-ink">
+    <span class="material-symbols-outlined text-[20px] select-none shrink-0 mt-0.5">warning</span>
+    <div class="flex flex-col gap-1 min-w-0">
+      <p class="font-small text-small leading-relaxed text-warning-ink">
+        Verifikasi email Anda untuk mendaftar.
+      </p>
+    </div>
+  </div>
+  <button class="w-full min-h-[44px] px-5 rounded-lg border border-border bg-surface text-primary-ink font-h4 text-body font-semibold flex items-center justify-center hover:bg-primary-soft transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+    Verifikasi email
+  </button>
+</div>
+
+<!-- Variant: Dengan form tambahan -->
+<div class="bg-surface rounded-xl p-6 shadow-sm shadow-slate-900/5 border border-border flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <h3 class="font-h3 text-h3 text-text">Pendaftaran</h3>
+    <span class="px-2.5 py-0.5 bg-info-bg text-info-ink font-label text-micro rounded-full select-none shadow-[inset_0_0_0_1px] shadow-info-border">Dengan form tambahan</span>
+  </div>
+  <div class="flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-body text-body font-medium text-text">72 / 100 terisi</span>
+      <span class="font-label text-label text-text-subtle">72%</span>
+    </div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+      <div class="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 72%;"></div>
+    </div>
+  </div>
+  <form class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1.5">
+      <label class="font-label text-sm font-medium text-text" for="alasan-mengikuti">Alasan mengikuti</label>
+      <textarea id="alasan-mengikuti" rows="3" class="w-full min-h-[96px] p-3 text-body font-body text-text bg-surface border border-border-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Tulis alasan Anda mengikuti kegiatan ini... (sample copy)"></textarea>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="font-label text-sm font-medium text-text" for="ukuran-kaos">Ukuran kaos</label>
+      <select id="ukuran-kaos" class="w-full min-h-[44px] px-3 text-body font-body text-text bg-surface border border-border-strong rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+        <option value="">Pilih ukuran kaos (sample copy)</option>
+        <option value="S">S - Small (sample copy)</option>
+        <option value="M">M - Medium (sample copy)</option>
+        <option value="L">L - Large (sample copy)</option>
+        <option value="XL">XL - Extra Large (sample copy)</option>
+      </select>
+    </div>
+  </form>
+  <button class="w-full min-h-[44px] px-5 rounded-lg bg-[#2563EB] text-white font-h4 text-body font-semibold flex items-center justify-center hover:bg-[#1D4ED8] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+    Daftar sekarang
+  </button>
+</div></aside>
+</div>
+</div>
+</div></main>
+<!-- Footer -->
+<footer class="w-full bg-surface border-t border-border mt-auto">
+<div class="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-[#2563EB] flex items-center justify-center text-sm font-bold text-white shadow-sm">
+          R
+        </div>
+<span class="text-base font-bold text-text">Ruang Tumbuh</span>
+</div>
+<p class="text-xs md:text-sm text-text-muted">© 2025 Ruang Tumbuh. Platform Kolaborasi &amp; Pengembangan Diri.</p>
+</div>
+</footer>
+
+
+</body></html>

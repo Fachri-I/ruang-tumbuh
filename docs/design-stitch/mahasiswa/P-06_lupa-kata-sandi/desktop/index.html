@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_blank" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-ink": "#1D4ED8",
+            "on-primary-container": "#eeefff",
+            "cat-lainnya-bg": "#E2E8F0",
+            "on-primary": "#FFFFFF",
+            "cat-workshop-ink": "#7E22CE",
+            "surface-container": "#eaedff",
+            "border-strong": "#CBD5E1",
+            "warning-ink": "#B45309",
+            "info-border": "#BAE6FD",
+            "secondary-container": "#9b47ec",
+            "surface-bright": "#faf8ff",
+            "cat-lainnya-from": "#475569",
+            "cat-seminar-bg": "#DBEAFE",
+            "inverse-surface": "#283044",
+            "cat-workshop-to": "#6B21A8",
+            "cat-kepanitiaan-bg": "#FFEDD5",
+            "cat-seminar-from": "#2563EB",
+            "primary-soft": "#EFF6FF",
+            "secondary-fixed-dim": "#ddb8ff",
+            "canvas": "#F8FAFC",
+            "primary": "#004ac6",
+            "surface-tint": "#0053db",
+            "on-secondary-fixed": "#2c0051",
+            "danger-hover": "#991B1B",
+            "outline-variant": "#c3c6d7",
+            "text": "#0F172A",
+            "on-error-container": "#93000a",
+            "cat-lainnya-ink": "#334155",
+            "surface-container-highest": "#dae2fd",
+            "on-secondary-fixed-variant": "#6800b4",
+            "on-tertiary-container": "#ffede6",
+            "on-tertiary-fixed-variant": "#7d2d00",
+            "surface": "#FFFFFF",
+            "background": "#faf8ff",
+            "danger-bg": "#FEF2F2",
+            "surface-container-low": "#f2f3ff",
+            "text-subtle": "#64748B",
+            "primary-container": "#2563eb",
+            "on-primary-fixed-variant": "#003ea8",
+            "primary-hover": "#1D4ED8",
+            "tertiary-fixed-dim": "#ffb596",
+            "surface-container-high": "#e2e7ff",
+            "cat-lainnya-to": "#1E293B",
+            "on-error": "#ffffff",
+            "cat-workshop-bg": "#F3E8FF",
+            "success-ink": "#047857",
+            "surface-container-lowest": "#ffffff",
+            "success-bg": "#ECFDF5",
+            "on-primary-fixed": "#00174b",
+            "cat-seminar-ink": "#1D4ED8",
+            "secondary": "#8126d1",
+            "surface-dim": "#d2d9f4",
+            "error-container": "#ffdad6",
+            "border": "#E2E8F0",
+            "tertiary-fixed": "#ffdbcd",
+            "tertiary-container": "#bc4800",
+            "tertiary": "#943700",
+            "success-border": "#A7F3D0",
+            "cat-workshop-from": "#9333EA",
+            "inverse-on-surface": "#eef0ff",
+            "warning-border": "#FDE68A",
+            "text-muted": "#475569",
+            "error": "#ba1a1a",
+            "primary-fixed": "#dbe1ff",
+            "cat-seminar-to": "#1E40AF",
+            "outline": "#737686",
+            "secondary-fixed": "#f0dbff",
+            "on-secondary-container": "#fffbff",
+            "danger-border": "#FECACA",
+            "danger": "#B91C1C",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#360f00",
+            "on-secondary": "#ffffff",
+            "info-ink": "#0369A1",
+            "on-surface-variant": "#434655",
+            "cat-kepanitiaan-from": "#C2410C",
+            "warning-bg": "#FFFBEB",
+            "on-surface": "#131b2e",
+            "surface-variant": "#dae2fd",
+            "on-background": "#131b2e",
+            "cat-kepanitiaan-ink": "#C2410C",
+            "info-bg": "#F0F9FF",
+            "cat-kepanitiaan-to": "#9A3412",
+            "primary-fixed-dim": "#b4c5ff",
+            "inverse-primary": "#b4c5ff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          fontFamily: {
+            body: ["Plus Jakarta Sans", "sans-serif"],
+            display: ["Plus Jakarta Sans", "sans-serif"],
+            h1: ["Plus Jakarta Sans", "sans-serif"],
+            h2: ["Plus Jakarta Sans", "sans-serif"],
+            h3: ["Plus Jakarta Sans", "sans-serif"],
+            h4: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] font-body text-[#0F172A] antialiased">
+<main class="w-full min-h-screen">
+<div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen w-full">
+<!-- 1. LEFT COLUMN: Solid brand background #2563EB -->
+<aside class="hidden lg:flex flex-col justify-between w-full min-h-screen bg-[#2563EB] text-white p-12 lg:p-16 shrink-0 select-none">
+<!-- Top: Logo Ruang Tumbuh -->
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center shadow-sm">
+<span class="font-display font-extrabold text-[#2563EB] text-lg leading-none">R</span>
+</div>
+<span class="font-display font-bold text-white text-xl tracking-tight">Ruang Tumbuh</span>
+</div>
+<!-- Center: Headline display -->
+<div class="max-w-md my-auto py-12">
+<h1 class="font-display text-white text-[36px] leading-[44px] font-extrabold tracking-[-0.02em]">
+            Tumbuh bersama kegiatan kampus
+          </h1>
+</div>
+<!-- Bottom: Copyright text -->
+<div>
+<p class="font-body text-white/80 text-sm">
+            © Ruang Tumbuh. Platform kegiatan kampus terpadu.
+          </p>
+</div>
+</aside>
+<!-- 2. RIGHT COLUMN: Canvas background #F8FAFC -->
+<div class="bg-[#F8FAFC] min-h-screen flex flex-col items-center justify-center py-12 px-6 overflow-y-auto">
+<!-- Mobile Logo Header (Visible on smaller screens) -->
+<div class="flex lg:hidden items-center gap-3 w-full max-w-[420px] mb-8">
+<div class="w-8 h-8 rounded-lg bg-[#2563EB] text-white font-bold text-lg flex items-center justify-center select-none shadow-sm">
+            R
+          </div>
+<span class="font-display font-bold text-[#0F172A] text-xl tracking-tight">Ruang Tumbuh</span>
+</div>
+<div class="w-full max-w-[420px] flex flex-col">
+<!-- Kartu Utama (Default State) -->
+<section aria-labelledby="forgot-password-heading" class="w-full bg-[#FFFFFF] rounded-2xl border border-[#E2E8F0] shadow-sm p-8 mb-8">
+<h1 class="font-display text-[28px] font-bold text-[#0F172A] leading-9 mb-6" id="forgot-password-heading">
+              Lupa kata sandi
+            </h1>
+<form class="flex flex-col" onsubmit="event.preventDefault();">
+<!-- Field Email -->
+<div class="mb-6">
+<label class="block text-[14px] font-medium text-[#0F172A] mb-2" for="email">
+                  Email
+                </label>
+<input class="w-full min-h-[44px] rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[14px] text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB] transition-colors" id="email" name="email" placeholder="nama@email.com" required="" type="email"/>
+</div>
+<!-- Primary CTA -->
+<button class="w-full min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFFFF] font-semibold text-[14px] flex items-center justify-center transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2" type="submit">
+                Kirim tautan
+              </button>
+</form>
+</section>
+<!-- Varian Frame: Tautan terkirim / Success State -->
+<div class="w-full">
+<span class="inline-block bg-[#E2E8F0] text-[#334155] font-semibold text-[11px] px-2.5 py-0.5 rounded-full tracking-wider mb-3">
+              VARIAN: TAUTAN TERKIRIM
+            </span>
+<section aria-labelledby="variant-heading" class="w-full bg-[#FFFFFF] rounded-2xl border border-[#E2E8F0] shadow-sm p-8">
+<h1 class="font-display text-[28px] font-bold text-[#0F172A] leading-9 mb-4" id="variant-heading">
+                Lupa kata sandi
+              </h1>
+<div class="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 flex items-start gap-3" role="status">
+<svg class="w-5 h-5 flex-shrink-0 text-[#047857] mt-0.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+<polyline points="22 4 12 14.01 9 11.01"></polyline>
+</svg>
+<p class="font-body text-[14px] text-[#047857] font-medium leading-relaxed">
+                  Jika alamat itu terdaftar, kami telah mengirim tautan pengaturan ulang.
+                </p>
+</div>
+</section>
+</div>
+<!-- Mobile copyright -->
+<div class="lg:hidden mt-8 text-center">
+<p class="font-body text-xs text-[#64748B]">
+              © Ruang Tumbuh. Platform kegiatan kampus terpadu.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

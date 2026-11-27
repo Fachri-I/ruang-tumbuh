@@ -1,0 +1,67 @@
+- generic [active] [ref=f8e1]:
+  - generic [ref=f8e2]:
+    - link "Lewati ke konten utama" [ref=f8e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f8e4]:
+      - generic [ref=f8e5]:
+        - link "Ruang Tumbuh — beranda" [ref=f8e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f8e7]: R
+          - generic [ref=f8e8]: Ruang Tumbuh
+        - button "Menu akun HMJ Ekonomi Syariah UIN Walisongo" [ref=f8e61]: HW
+    - main [ref=f8e15]:
+      - generic [ref=f8e16]:
+        - generic [ref=f8e17]:
+          - heading "Halo, HMJ Ekonomi Syariah UIN Walisongo" [level=1] [ref=f8e62]
+          - paragraph [ref=f8e19]: Pantau acara, pendaftar, dan seleksi yang menunggu tindakan Anda.
+        - link "Buat acara" [ref=f8e20] [cursor=pointer]:
+          - /url: /organizer/events/new
+      - generic [ref=f8e63]:
+        - list [ref=f8e64]:
+          - listitem [ref=f8e65]:
+            - link "Total acara 1 Semua acara yang Anda kelola" [ref=f8e66] [cursor=pointer]:
+              - /url: /organizer/events
+              - generic [ref=f8e67]: Total acara
+              - generic [ref=f8e71]: "1"
+              - generic [ref=f8e72]: Semua acara yang Anda kelola
+          - listitem [ref=f8e73]:
+            - link "Acara dibuka 0 Termasuk yang kuotanya penuh" [ref=f8e74] [cursor=pointer]:
+              - /url: /organizer/events?tab=open
+              - generic [ref=f8e75]: Acara dibuka
+              - generic [ref=f8e80]: "0"
+              - generic [ref=f8e81]: Termasuk yang kuotanya penuh
+          - listitem [ref=f8e82]:
+            - link "Total terdaftar 0 Akumulasi peserta terdaftar" [ref=f8e83] [cursor=pointer]:
+              - /url: /organizer/events
+              - generic [ref=f8e84]: Total terdaftar
+              - generic [ref=f8e91]: "0"
+              - generic [ref=f8e92]: Akumulasi peserta terdaftar
+          - listitem [ref=f8e93]:
+            - link "Menunggu seleksi 0 Tinjau pendaftar acara dibuka · Tinjau" [ref=f8e94] [cursor=pointer]:
+              - /url: /organizer/events?tab=open
+              - generic [ref=f8e95]: Menunggu seleksi
+              - generic [ref=f8e100]: "0"
+              - generic [ref=f8e101]:
+                - text: Tinjau pendaftar acara dibuka
+                - generic [ref=f8e102]: · Tinjau
+        - region "Acara terbaru" [ref=f8e103]:
+          - generic [ref=f8e104]:
+            - heading "Acara terbaru" [level=2] [ref=f8e105]
+            - link "Lihat semua" [ref=f8e106] [cursor=pointer]:
+              - /url: /organizer/events
+          - list [ref=f8e107]:
+            - listitem [ref=f8e108]:
+              - generic [ref=f8e118]:
+                - generic [ref=f8e119]:
+                  - generic [ref=f8e120]: Kepanitiaan
+                  - generic [ref=f8e121]: Draf
+                - link "Buka Open Recruitment Panitia Literasi Digital" [ref=f8e123] [cursor=pointer]:
+                  - /url: /organizer/events/dddddddd-dddd-4ddd-8ddd-dddddddddddd/edit
+                  - text: Open Recruitment Panitia Literasi Digital
+                - time [ref=f8e124]: Selasa, 1 Jun 2027, 09.00 WIB
+              - generic [ref=f8e126]:
+                - progressbar "Kuota terisi" [ref=f8e127]
+                - generic [ref=f8e128]:
+                  - generic [ref=f8e129]: 0 / 25 terisi
+                  - generic [ref=f8e130]: 0%
+  - alert [ref=f8e59]

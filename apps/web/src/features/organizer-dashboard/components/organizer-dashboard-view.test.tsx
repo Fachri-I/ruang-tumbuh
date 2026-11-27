@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
+import type { ReactNode } from "react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { ORGANIZER_ACCOUNT, organizerEventFixture } from "@/mocks/fixtures";
+import {
+  clearMockOrganizerEvents,
+  resetMockOrganizerEvents,
+  seedMockOrganizerEvent,
+} from "@/mocks/handlers";
+import { server } from "@/mocks/server";
+import { qk } from "@/lib/api/query-keys";
+import { OrganizerDashboardView } from "./organizer-dashboard-view";
+
+const API = "*/api/v1";
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: ReactNode;
+  }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+function renderView() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  client.setQueryData(qk.session(), ORGANIZER_ACCOUNT);
+
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+  }
+
+  return render(<OrganizerDashboardView />, { wrapper: Wrapper });
+}
+
+function seedDashboardEvents() {
+  seedMockOrganizerEvent(
+    organizerEventFixture({
+      id: "11111111-1111-4111-8111-111111111111",
+      title: "Seminar Karier Teknologi",
+      status: "PUBLISHED",
+      displayStatus: "OPEN",
+      eventDate: "2030-06-01T02:00:00.000Z",
+      registrationDeadline: "2030-05-25T16:59:00.000Z",
+      maxQuota: 25,
+      currentRegistered: 9,
+      pendingCount: 2,
+      updatedAt: "2026-11-21T02:00:00.000Z",
+    }),
+  );
+  seedMockOrganizerEvent(
+    organizerEventFixture({
+      id: "22222222-2222-4222-8222-222222222222",
+      title: "Draf Kepanitiaan",
+      status: "DRAFT",
+      displayStatus: "DRAFT",
+      eventDate: null,
+      registrationDeadline: null,
+      maxQuota: null,
+      currentRegistered: 0,
+      pendingCount: 0,
+      updatedAt: "2026-11-20T02:00:00.000Z",
+    }),
+  );
+}
+
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeEach(() => clearMockOrganizerEvents());
+afterEach(() => {
+  resetMockOrganizerEvents();
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+
+describe("OrganizerDashboardView (P-19)", () => {
+  it("menampilkan sapaan, empat kartu, dan acara terbaru", async () => {
+    seedDashboardEvents();
+    renderView();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Halo, HMJ Ekonomi Syariah UIN Walisongo",
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText("Total acara")).toBeInTheDocument();
+    expect(screen.getByText("Total terdaftar")).toBeInTheDocument();
+    expect(screen.getByText("Menunggu seleksi")).toBeInTheDocument();
+    expect(screen.getAllByText("2").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByRole("link", { name: "Buka Seminar Karier Teknologi" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("9 / 25 terisi")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Buat acara/ })).toHaveAttribute(
+      "href",
+      "/organizer/events/new",
+    );
+  });
+
+  it("menampilkan keadaan kosong dengan ajakan membuat acara", async () => {
+    renderView();
+
+    expect(await screen.findByText("Belum ada acara")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Mulai publikasikan kegiatan kampus Anda dan jangkau lebih banyak mahasiswa.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: /Buat acara/ }).length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText("Acara terbaru")).toBeInTheDocument();
+  });
+
+  it("menampilkan galat muat dan tombol coba lagi", async () => {
+    server.use(
+      http.get(`${API}/organizer/dashboard`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "INTERNAL",
+              message: "Gagal memuat dasbor dari server.",
+              requestId: "req-500",
+            },
+          },
+          { status: 500 },
+        ),
+      ),
+    );
+
+    renderView();
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByText("Gagal memuat dasbor dari server."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Coba lagi/ }),
+    ).toBeInTheDocument();
+  });
+});

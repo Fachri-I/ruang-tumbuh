@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<title>Profil - Ruang Tumbuh</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "canvas": "#F8FAFC",
+            "surface": "#FFFFFF",
+            "border": "#E2E8F0",
+            "border-strong": "#CBD5E1",
+            "text": "#0F172A",
+            "text-muted": "#475569",
+            "text-subtle": "#64748B",
+            "primary": "#2563EB",
+            "primary-hover": "#1D4ED8",
+            "primary-ink": "#1D4ED8",
+            "primary-soft": "#EFF6FF",
+            "success-bg": "#ECFDF5",
+            "success-border": "#A7F3D0",
+            "success-ink": "#047857",
+            "danger": "#B91C1C",
+            "danger-bg": "#FEF2F2",
+            "danger-border": "#FECACA",
+            "surface-container-low": "#F1F5F9"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "12px",
+            "xl": "16px",
+            "full": "9999px"
+          },
+          fontFamily: {
+            body: ["'Plus Jakarta Sans'", "sans-serif"],
+            h1: ["'Plus Jakarta Sans'", "sans-serif"],
+            h2: ["'Plus Jakarta Sans'", "sans-serif"],
+            h3: ["'Plus Jakarta Sans'", "sans-serif"],
+            h4: ["'Plus Jakarta Sans'", "sans-serif"]
+          },
+          fontSize: {
+            "h1": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "h2": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "h3": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+            "h4": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+            "body": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "small": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+            "label": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "micro": ["11px", { lineHeight: "14px", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#F8FAFC] font-body text-[#0F172A] min-h-screen antialiased">
+<!-- Top Navigation Header (64px) -->
+<header class="fixed top-0 left-0 right-0 h-16 bg-[#FFFFFF] border-b border-[#E2E8F0] z-50 flex items-center justify-between px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white font-bold text-base select-none shadow-sm">
+        R
+      </div>
+<span class="font-bold text-[18px] text-[#0F172A] tracking-tight">Ruang Tumbuh</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="text-[13px] font-semibold text-[#0F172A] leading-tight">Mahasiswa</p>
+<p class="text-[11px] text-[#64748B] leading-tight">Ruang Tumbuh</p>
+</div>
+<div class="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-xs font-bold flex items-center justify-center border border-[#BAE6FD] select-none">
+        MA
+      </div>
+</div>
+</header>
+<!-- Sidebar (260px) -->
+<aside class="fixed left-0 top-16 bottom-0 w-[260px] bg-[#FFFFFF] border-r border-[#E2E8F0] z-40 flex flex-col justify-between py-6 px-4">
+<div class="flex flex-col gap-4">
+<div class="px-3">
+<span class="text-xs uppercase tracking-wider text-[#64748B] font-semibold">MENU MAHASISWA</span>
+</div>
+<nav class="flex flex-col gap-1.5">
+<!-- Pendaftaran Saya -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 stroke-[1.75]" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Pendaftaran Saya</span>
+</a>
+<!-- Katalog -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 stroke-[1.75]" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"></circle>
+<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke-linecap="round" stroke-linejoin="round"></polygon>
+</svg>
+<span>Katalog</span>
+</a>
+<!-- Profil (Active) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-semibold text-sm transition-colors" href="#">
+<svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Profil</span>
+</a>
+</nav>
+</div>
+<!-- Secondary info card -->
+<div class="px-1">
+<div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-2">
+<div class="flex items-center gap-2 text-[#1D4ED8]">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-5.25 6.557c0 1.035.84 1.875 1.875 1.875h6.75a1.875 1.875 0 0 0 1.875-1.875m0 0v-3.675A55.378 55.378 0 0 0 12 8.443m0 0v6.75" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-xs font-semibold">Portal Akademik</span>
+</div>
+<p class="text-[12px] text-[#475569] leading-relaxed">Akses integrasi kegiatan kampus dan bantuan kemahasiswaan.</p>
+<a class="inline-flex items-center gap-1 text-[12px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors" href="#">
+<span>Buka Layanan</span>
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="pl-[260px]">
+<main class="w-full min-h-screen pt-16 bg-[#F8FAFC] p-8"><div class="flex flex-col w-full relative">
+<!-- Profile Page View Under Scrim -->
+<div aria-hidden="true" class="flex flex-col w-full gap-6 select-none opacity-40 pointer-events-none">
+<div class="flex flex-col gap-1">
+<span class="font-h1 text-h1 text-text">Profil Mahasiswa</span>
+<span class="font-body text-body text-text-muted">Kelola informasi data pribadi dan keamanan akun Anda</span>
+</div>
+<!-- Stacked Cards Section -->
+<div class="flex flex-col gap-4 max-w-3xl">
+<!-- Card 1: Data Diri -->
+<div class="bg-surface rounded-xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-ink text-24">person</span>
+<span class="font-h3 text-h3 text-text">Data diri</span>
+</div>
+<span class="font-label text-label text-text-subtle">ID Mahasiswa: 2108561042</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Nama Lengkap</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text">
+              Muhammad Aditya Pratama
+            </div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Nomor Induk Mahasiswa</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text">
+              2108561042
+            </div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Program Studi</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text">
+              Teknologi Informasi
+            </div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Email Kampus</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text">
+              aditya.pratama@student.ac.id
+            </div>
+</div>
+</div>
+</div>
+<!-- Card 2: Ubah Kata Sandi -->
+<div class="bg-surface rounded-xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-ink text-24">lock</span>
+<span class="font-h3 text-h3 text-text">Ubah kata sandi</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Kata Sandi Saat Ini</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text-subtle">
+              ••••••••••••
+            </div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label text-label text-text-muted">Kata Sandi Baru</span>
+<div class="h-10 px-3 flex items-center bg-surface-container-low rounded-lg font-body text-body text-text-subtle">
+              ••••••••••••
+            </div>
+</div>
+</div>
+</div>
+<!-- Card 3: Keluar -->
+<div class="bg-surface rounded-xl p-6 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-danger text-24">logout</span>
+<div class="flex flex-col">
+<span class="font-h3 text-h3 text-text">Keluar</span>
+<span class="font-body text-body text-text-muted">Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.</span>
+</div>
+</div>
+<button class="bg-danger text-on-primary font-h4 text-h4 px-5 py-2.5 rounded-lg" type="button">
+          Keluar
+        </button>
+</div>
+</div>
+</div>
+<!-- Modal Dimmed Overlay / Scrim Backdrop -->
+<div class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" id="logout-modal-backdrop">
+<!-- Modal Dialog Window -->
+<div aria-labelledby="modal-title" aria-modal="true" class="w-full max-w-[480px] bg-surface rounded-xl p-6 shadow-[0_20px_25px_-5px_rgba(15,23,42,0.10),0_8px_10px_-6px_rgba(15,23,42,0.06)] flex flex-col gap-6" id="logout-modal" role="dialog">
+<!-- Title & Content -->
+<div class="flex flex-col gap-2">
+<h2 class="font-h2 text-h2 text-text font-bold" id="modal-title">
+          Keluar dari akun?
+        </h2>
+<p class="font-body text-body text-text-muted">
+          Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
+        </p>
+</div>
+<!-- Dialog Action Buttons -->
+<div class="flex items-center justify-end gap-3 pt-2">
+<button class="min-h-[44px] px-5 bg-surface text-text font-h4 text-h4 font-semibold rounded-lg shadow-sm hover:bg-canvas transition-colors duration-150 flex items-center justify-center" id="btn-modal-cancel" type="button">
+          Kembali
+        </button>
+<button class="min-h-[44px] px-5 bg-[#B91C1C] hover:bg-[#991B1B] text-on-primary font-h4 text-h4 font-semibold rounded-lg shadow-sm transition-colors duration-150 flex items-center justify-center" id="btn-modal-logout" type="button">
+          Keluar
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const cancelBtn = document.getElementById('btn-modal-cancel');
+    const backdrop = document.getElementById('logout-modal-backdrop');
+
+    if (cancelBtn && backdrop) {
+      cancelBtn.addEventListener('click', function() {
+        backdrop.style.display = 'none';
+      });
+    }
+  })();
+</script></main>
+</div>
+</body></html>

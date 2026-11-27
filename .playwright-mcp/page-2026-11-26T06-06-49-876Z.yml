@@ -1,0 +1,38 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - link "Lewati ke konten" [ref=f5e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f5e4]:
+      - generic [ref=f5e5]:
+        - link "Ruang Tumbuh" [ref=f5e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f5e7]: R
+        - generic [ref=f5e9]:
+          - generic [ref=f5e10]: Host admin
+          - generic [ref=f5e14]: Super Admin
+    - complementary [ref=f5e15]:
+      - navigation "Navigasi admin" [ref=f5e16]:
+        - link "Analitik" [ref=f5e17] [cursor=pointer]:
+          - /url: /
+        - link "Antrean Verifikasi" [ref=f5e21] [cursor=pointer]:
+          - /url: /verifications
+      - button "Keluar" [ref=f5e28]
+    - main [ref=f5e33]:
+      - generic [ref=f5e34]:
+        - generic [ref=f5e35]:
+          - heading "Antrean verifikasi" [level=1] [ref=f5e36]
+          - paragraph [ref=f5e37]: Kelola dan tinjau berkas legalitas pendaftaran organisasi mitra kampus.
+        - paragraph [ref=f5e38]:
+          - text: "SLA Target:"
+          - generic [ref=f5e42]: 2 Hari Kerja
+      - tablist "Filter status pengajuan verifikasi" [ref=f5e44]:
+        - tab "Menunggu" [selected] [ref=f5e45]
+        - tab "Perlu dokumen tambahan" [ref=f5e47]
+        - tab "Terverifikasi" [ref=f5e49]
+        - tab "Ditolak" [ref=f5e51]
+      - status [ref=f5e54]:
+        - generic [ref=f5e55]: Memuat antrean verifikasi…
+      - paragraph [ref=f5e76]:
+        - link "Kembali ke analitik" [ref=f5e77] [cursor=pointer]:
+          - /url: /
+  - alert [ref=f5e80]

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Akun Mahasiswa - RuangTumbuh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--blue-d:#1d4ed8;--blue-dd:#1e40af;--blue-50:#eff6ff;--blue-100:#dbeafe;--ink:#0f172a;--text:#1e293b;--muted:#64748b;--soft:#94a3b8;--line:#e2e8f0;--bg:#f1f5f9;--green:#84cc16;--amber:#a16207;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:var(--blue);text-decoration:none;font-weight:500}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{flex:none;vertical-align:middle}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.panel{position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#2f6df2 0%,#2563eb 55%,#1d62e8 100%);display:flex;flex-direction:column;padding:56px 64px 0}
+.panel::before,.panel::after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+.panel::before{width:520px;height:520px;top:-300px;right:-120px}
+.panel::after{width:760px;height:760px;bottom:-480px;left:-200px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:-.02em;position:relative;z-index:1}
+.logo .mark{width:40px;height:40px;border-radius:10px;background:#fff;color:var(--blue);display:grid;place-items:center}
+.hero{margin-top:auto;margin-bottom:auto;position:relative;z-index:1;max-width:460px;padding-top:80px}
+.eyebrow-w{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:14px}
+.hero h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-.035em;margin-bottom:22px}
+.hero p{font-size:17px;line-height:1.65;color:rgba(255,255,255,.9)}
+.pill{position:absolute;height:14px;border-radius:99px;background:rgba(255,255,255,.22);z-index:1}
+.pill.a{width:64px;left:110px;bottom:260px}.pill.b{width:56px;right:150px;bottom:280px}
+.building{position:relative;z-index:1;width:100%;max-width:440px;margin:0 auto;display:block;flex:none;height:auto;margin-top:auto}
+.form-side{display:flex;align-items:center;justify-content:center;padding:48px 56px;background:#fff}
+.form-wrap{width:100%;max-width:440px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h2.title{font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.15}
+.sub{color:var(--muted);font-size:15px;margin-top:10px;margin-bottom:28px}
+.field{margin-bottom:18px}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.label small{font-weight:400;color:var(--soft)}
+.input,.select{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 16px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input::placeholder{color:var(--soft)}
+.input:focus,.select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.iwrap{position:relative}
+.iwrap .input{padding-right:46px}
+.iwrap.lead .input{padding-left:44px}
+.iwrap .lead-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.iwrap .toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:var(--soft);cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.iwrap .toggle:hover{color:var(--blue)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28);transition:background .15s,transform .05s;text-decoration:none}
+.btn:hover{background:var(--blue-d);text-decoration:none}.btn:active{transform:translateY(1px)}
+.btn.sm{height:46px;border-radius:10px;font-size:14px;box-shadow:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.foot-text{text-align:center;font-size:14px;color:var(--text);margin-top:24px}
+.foot-text a{font-weight:600}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--blue)}
+@media (max-width:900px){
+ .split{grid-template-columns:1fr}
+ .panel{display:none}
+ .form-side{padding:32px 20px;min-height:100vh;align-items:flex-start}
+ .row{grid-template-columns:1fr}
+}
+
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.role{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.role:hover{text-decoration:none;border-color:#bfdbfe}
+.role .ri{width:40px;height:40px;border-radius:10px;background:var(--bg);color:var(--soft);display:grid;place-items:center}
+.role b{display:block;font-size:14px;font-weight:600;color:var(--ink)}.role span{font-size:12px;color:var(--soft)}
+.role.on{border:2px solid var(--blue);background:#f8fbff}
+.role.on .ri{background:var(--blue-100);color:var(--blue)}.role.on b{color:var(--blue)}
+.form-side.top{align-items:center}
+.form-wrap.wide{max-width:528px}
+.form-wrap.wide .label{font-size:12.5px;margin-bottom:6px}
+.form-wrap.wide .input,.form-wrap.wide .select{height:42px;font-size:14px}
+.form-wrap.wide .field{margin-bottom:14px}
+.hint{font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5}
+@media (max-width:560px){.roles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="split">
+<aside class="panel">
+  <div class="logo"><span class="mark"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span>RuangTumbuh</div>
+  <div class="hero">
+    <div class="eyebrow-w">Ruang Bertumbuh Mahasiswa</div>
+    <h1>Satu Ruang,<br>Banyak Peluang</h1>
+    <p>Temukan kegiatan terbaik, bangun pengalaman, dan siapkan karirmu bersama RuangTumbuh.</p>
+  </div>
+  <span class="pill a"></span><span class="pill b"></span>
+  <svg class="building" viewBox="0 0 440 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<rect x="36" y="150" width="8" height="90" rx="4" fill="#93c5fd"/><rect x="396" y="150" width="8" height="90" rx="4" fill="#93c5fd"/>
+<circle cx="58" cy="108" r="46" fill="#84cc16"/><circle cx="50" cy="100" r="34" fill="#a3e635"/>
+<circle cx="384" cy="108" r="46" fill="#84cc16"/><circle cx="392" cy="100" r="34" fill="#a3e635"/>
+<rect x="76" y="120" width="288" height="120" rx="8" fill="#eff6ff"/>
+<g fill="#93c5fd"><rect x="92" y="136" width="14" height="14" rx="2"/><rect x="116" y="136" width="14" height="14" rx="2"/><rect x="140" y="136" width="14" height="14" rx="2"/><rect x="92" y="164" width="14" height="14" rx="2"/><rect x="116" y="164" width="14" height="14" rx="2"/><rect x="140" y="164" width="14" height="14" rx="2"/><rect x="92" y="192" width="14" height="14" rx="2"/><rect x="116" y="192" width="14" height="14" rx="2"/><rect x="140" y="192" width="14" height="14" rx="2"/>
+<rect x="286" y="136" width="14" height="14" rx="2"/><rect x="310" y="136" width="14" height="14" rx="2"/><rect x="334" y="136" width="14" height="14" rx="2"/><rect x="286" y="164" width="14" height="14" rx="2"/><rect x="310" y="164" width="14" height="14" rx="2"/><rect x="334" y="164" width="14" height="14" rx="2"/><rect x="286" y="192" width="14" height="14" rx="2"/><rect x="310" y="192" width="14" height="14" rx="2"/><rect x="334" y="192" width="14" height="14" rx="2"/></g>
+<path d="M160 70 220 28l60 42v170H160z" fill="#fff"/><path d="M152 76 220 24l68 52" fill="none" stroke="#dbeafe" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="220" cy="84" r="22" fill="#1d4ed8"/><path d="M214 74v14h12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#60a5fa"><circle cx="180" cy="124" r="3.5"/><circle cx="192" cy="124" r="3.5"/><circle cx="204" cy="124" r="3.5"/><circle cx="216" cy="124" r="3.5"/><circle cx="228" cy="124" r="3.5"/><circle cx="240" cy="124" r="3.5"/><circle cx="252" cy="124" r="3.5"/><circle cx="264" cy="124" r="3.5"/></g>
+<path d="M198 240v-60a22 22 0 0 1 44 0v60z" fill="#1e40af"/><path d="M208 240v-56a12 12 0 0 1 24 0v56z" fill="#1e3a8a"/></svg>
+</aside>
+<section class="form-side"><div class="form-wrap wide">
+  <div class="eyebrow">Bergabung dengan RuangTumbuh</div>
+  <h2 class="title">Buat Akun Anda</h2>
+  <p class="sub" style="margin-bottom:22px">Lengkapi data berikut untuk mulai menjelajah.</p>
+  <div class="roles">
+    <a class="role on" href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/daftarmahasiswa/_/welcome"><span class="ri"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span><b>Saya Mahasiswa</b><span>Mencari kegiatan</span></span></a>
+    <a class="role" href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/daftarpenyelenggara/_/welcome"><span class="ri"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span><span><b>Saya Penyelenggara</b><span>Membuat kegiatan</span></span></a>
+  </div>
+  <form id="rt-form" action="#" method="post" onsubmit="return false">
+    <div class="row">
+      <div class="field"><div class="label"><label for="nama">Nama Lengkap</label></div><input class="input" id="nama" name="nama" placeholder="Nama lengkap Anda"></div>
+      <div class="field"><div class="label"><label for="email">Email Kampus</label></div><input class="input" id="email" name="email" type="email" placeholder="nama@students.ac.id"></div>
+    </div>
+    <div class="row">
+      <div class="field"><div class="label"><label for="pw">Kata Sandi</label></div><input class="input" id="pw" name="password" type="password" placeholder="Minimal 8 karakter"></div>
+      <div class="field"><div class="label"><label for="pw2">Konfirmasi Kata Sandi</label></div><input class="input" id="pw2" name="password2" type="password" placeholder="Ulangi kata sandi"></div>
+    </div>
+    <div class="field"><div class="label"><label for="kampus">Asal Kampus</label></div>
+      <select class="select" id="kampus" name="kampus"><option value="">Pilih asal kampus</option><option>Universitas Islam Negeri Walisongo</option><option>Universitas Diponegoro</option><option>Universitas Gadjah Mada</option><option>Institut Teknologi Bandung</option><option>Lainnya</option></select></div>
+    <div class="row">
+      <div class="field"><div class="label"><label for="fak">Fakultas</label></div><input class="input" id="fak" name="fakultas" placeholder="Contoh: Fakultas Teknik"></div>
+      <div class="field"><div class="label"><label for="prodi">Program Studi</label></div><input class="input" id="prodi" name="prodi" placeholder="Contoh: Informatika"></div>
+    </div>
+<button type="button" id="rt-kirim" class="btn" style="height:48px;margin-top:8px">
+  Daftar
+  <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:8px"><path d="m9 6 6 6-6 6"/></svg>
+</button>>
+  </form>
+  <iframe id="rt-joget" src="https://rii.on.joget.cloud/jw/web/embed/userview/ruangtumbuhnew/daftarmahasiswa/_/form_daftar" title="" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0"></iframe>
+  <p class="foot-text" style="margin-top:20px;font-size:13.5px">Sudah punya akun? <a href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/login/_/login">Masuk di sini</a></p>
+</div></section></main>
+
+ <script>
+(function () {
+  /* ===== PENGATURAN ===== */
+  var LOGIN_URL = 'https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/login/_/login';
+  var NIM_DEFAULT = '-';   /* dipakai karena desain tidak punya kolom NIM */
+
+  /* id elemen di HTML Stitch Anda */
+  var ID = { nama: 'nama', email: 'email', pass: 'pw', pass2: 'pw2', kampus: 'kampus', fakultas: 'fak', prodi: 'prodi',
+             kirim: 'rt-kirim', wadah: 'rt-form' };
+  /* nama field di form Joget */
+  var FIELD = { nama: 'nama_lengkap', email: 'email', pass: 'password', pass2: 'konfirmasi_password', username: 'username',
+                nim: 'nim', kampus: 'kampus', fakultas: 'fakultas', prodi: 'prodi' };
+  /* ======================= */
+
+  function deepAll(sel, root, out) {
+    var i, list, all, doc;
+    out = out || [];
+    root = root || document;
+    list = root.querySelectorAll(sel);
+    for (i = 0; i !== list.length; i += 1) { out.push(list[i]); }
+    all = root.querySelectorAll('*');
+    for (i = 0; i !== all.length; i += 1) {
+      if (all[i].shadowRoot) { deepAll(sel, all[i].shadowRoot, out); }
+      if (all[i].tagName === 'IFRAME') {
+        try { doc = all[i].contentDocument; if (doc) { deepAll(sel, doc, out); } } catch (x) {}
+      }
+    }
+    return out;
+  }
+  function wadah() { var r = deepAll('#' + ID.wadah); return r.length !== 0 ? r[0] : null; }
+  function sEl(key) { var w = wadah(); return w ? w.querySelector('#' + ID[key]) : null; }
+  function val(key) { var el = sEl(key); return el ? String(el.value).trim() : ''; }
+  function nativeField(name) {
+    var w = wadah(), list = deepAll('[name="' + name + '"],[name$="_' + name + '"]'), i;
+    for (i = 0; i !== list.length; i += 1) {
+      if (!w) { return list[i]; }
+      if (!w.contains(list[i])) { return list[i]; }
+    }
+    return null;
+  }
+  function setNative(name, v) {
+    var el = nativeField(name);
+    if (!el) { return false; }
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  function pesan(btn, teks) {
+    var box = deepAll('.rt-pesan')[0];
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'rt-pesan';
+      box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:12px;font-size:13px';
+      btn.parentNode.insertBefore(box, btn);
+    }
+    box.textContent = teks;
+    box.style.display = 'block';
+  }
+  function errorTexts(form) {
+    var list = form.querySelectorAll('[class*="error"]'), i, t, out = '';
+    for (i = 0; i !== list.length; i += 1) {
+      t = (list[i].textContent || '').trim();
+      if (t !== '') { if (out.indexOf(t) === -1) { out += (out === '' ? '' : ' ') + t; } }
+    }
+    return out;
+  }
+
+  function teksIframe() {
+    var f = deepAll('iframe'), i, t = '', d;
+    for (i = 0; i !== f.length; i += 1) {
+      try { d = f[i].contentDocument; if (d) { if (d.body) { t += ' ' + (d.body.innerText || ''); } } } catch (x) {}
+    }
+    return t;
+  }
+  function galatIframe() {
+    var f = deepAll('iframe'), i, j, d, list, t, out = '';
+    for (i = 0; i !== f.length; i += 1) {
+      try {
+        d = f[i].contentDocument;
+        if (d) {
+          list = d.querySelectorAll('[class*="error"]');
+          for (j = 0; j !== list.length; j += 1) {
+            t = (list[j].textContent || '').trim();
+            if (t !== '') { if (out.indexOf(t) === -1) { out += (out === '' ? '' : ' ') + t; } }
+          }
+        }
+      } catch (x) {}
+    }
+    return out;
+  }
+
+  function kirim(btn) {
+    var nama = val('nama'), email = val('email').toLowerCase(), p = val('pass'), p2 = val('pass2');
+    if (!/^.{2,}$/.test(nama)) { return pesan(btn, 'Nama lengkap wajib diisi.'); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { return pesan(btn, 'Format email tidak valid.'); }
+    if (!/^.{8,}$/.test(p)) { return pesan(btn, 'Kata sandi minimal 8 karakter.'); }
+    if (p !== p2) { return pesan(btn, 'Konfirmasi kata sandi tidak sama.'); }
+
+    var uname = email;
+    var test = nativeField(FIELD.username);
+    if (!test) {
+      var semua = deepAll('input,select,textarea'), n = '', j;
+      for (j = 0; j !== semua.length; j += 1) { if (semua[j].name) { n += semua[j].name + ', '; } }
+      return pesan(btn, 'Form Joget tidak ditemukan. Field yang terbaca di halaman: ' + (n === '' ? '(tidak ada)' : n));
+    }
+    var form = test.closest('form');
+    if (!form) { return pesan(btn, 'Form Joget tidak ditemukan di halaman.'); }
+
+    setNative(FIELD.nama, nama);
+    setNative(FIELD.email, email);
+    setNative(FIELD.username, uname);
+    setNative(FIELD.pass, p);
+    setNative(FIELD.pass2, p2);
+    setNative(FIELD.nim, NIM_DEFAULT);
+    if (sEl('kampus')) { setNative(FIELD.kampus, val('kampus')); }
+    if (sEl('fakultas')) { setNative(FIELD.fakultas, val('fakultas')); }
+    if (sEl('prodi')) { setNative(FIELD.prodi, val('prodi')); }
+
+    var tombol = form.querySelector('input[type=submit],button[type=submit],.form-button');
+    if (!tombol) { return pesan(btn, 'Tombol kirim Joget tidak ditemukan. Atur label tombol kirim di komponen Form.'); }
+
+    form.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
+    var box = form.parentNode;
+    btn.disabled = true;
+    var box0 = deepAll('.rt-pesan')[0];
+    if (box0) { box0.style.display = 'none'; }
+    var galatAwal = galatIframe();
+    tombol.click();
+
+    var t0 = new Date().getTime();
+    var timer = setInterval(function () {
+      var txt = (box ? (box.innerText || box.textContent || '') : '') + ' ' + (document.body.innerText || '') + ' ' + teksIframe();
+      var err = form.isConnected ? errorTexts(form) : '';
+      var gi = galatIframe();
+      if (err === '') { if (gi !== galatAwal) { err = gi; } }
+      if (/form submitted/i.test(txt)) {
+        clearInterval(timer);
+        location.href = LOGIN_URL;
+      } else if (err !== '') {
+        clearInterval(timer);
+        btn.disabled = false;
+        pesan(btn, 'Pendaftaran belum berhasil: ' + err);
+      } else if (Math.floor((new Date().getTime() - t0) / 15000) !== 0) {
+        clearInterval(timer);
+        btn.disabled = false;
+        pesan(btn, 'Pendaftaran belum berhasil. Periksa data Anda dan coba lagi.');
+      }
+    }, 400);
+  }
+
+  document.addEventListener('click', function (e) {
+    var path = e.composedPath ? e.composedPath() : [e.target], i;
+    for (i = 0; i !== path.length; i += 1) {
+      if (path[i].id === ID.kirim) {
+        e.preventDefault();
+        e.stopPropagation();
+        kirim(path[i]);
+        return;
+      }
+    }
+  }, true);
+})();
+</script>
+
+</body>
+</html>

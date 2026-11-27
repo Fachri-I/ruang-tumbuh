@@ -1,0 +1,132 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - link "Lewati ke konten" [ref=f5e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f5e4]:
+      - generic [ref=f5e5]:
+        - link "Ruang Tumbuh" [ref=f5e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f5e7]: R
+        - generic [ref=f5e9]:
+          - generic [ref=f5e10]: Host admin
+          - generic [ref=f5e14]: Super Admin
+    - complementary [ref=f5e15]:
+      - navigation "Navigasi admin" [ref=f5e16]:
+        - link "Analitik" [ref=f5e17] [cursor=pointer]:
+          - /url: /
+        - link "Antrean Verifikasi" [ref=f5e21] [cursor=pointer]:
+          - /url: /verifications
+      - button "Keluar" [ref=f5e28]
+    - main [ref=f5e33]:
+      - generic [ref=f5e34]:
+        - generic [ref=f5e35]:
+          - heading "Antrean verifikasi" [level=1] [ref=f5e36]
+          - paragraph [ref=f5e37]: Kelola dan tinjau berkas legalitas pendaftaran organisasi mitra kampus.
+        - paragraph [ref=f5e38]:
+          - text: "SLA Target:"
+          - generic [ref=f5e42]: 2 Hari Kerja
+      - alert [ref=f5e82]:
+        - generic [ref=f5e86]:
+          - paragraph [ref=f5e87]: Perhatian SLA
+          - generic [ref=f5e88]: 1 pengajuan melewati 2 hari kerja.
+        - generic [ref=f5e89]: Prioritas tinggi
+      - tablist "Filter status pengajuan verifikasi" [ref=f5e44]:
+        - tab "Menunggu 4" [selected] [ref=f5e93]:
+          - generic [ref=f5e46]: Menunggu
+          - generic [ref=f5e94]: "4"
+        - tab "Perlu dokumen tambahan 2" [ref=f5e95]:
+          - generic [ref=f5e48]: Perlu dokumen tambahan
+          - generic [ref=f5e96]: "2"
+        - tab "Terverifikasi 1" [ref=f5e97]:
+          - generic [ref=f5e50]: Terverifikasi
+          - generic [ref=f5e98]: "1"
+        - tab "Ditolak 1" [ref=f5e99]:
+          - generic [ref=f5e52]: Ditolak
+          - generic [ref=f5e100]: "1"
+      - table "Antrean pengajuan verifikasi organisasi" [ref=f5e102]:
+        - caption [ref=f5e103]: Antrean pengajuan verifikasi organisasi
+        - rowgroup [ref=f5e104]:
+          - row [ref=f5e105]:
+            - columnheader "Organisasi" [ref=f5e106]
+            - columnheader "Diajukan" [ref=f5e107]
+            - columnheader "Berkas" [ref=f5e108]
+            - columnheader "Status" [ref=f5e109]
+            - columnheader "Aksi" [ref=f5e110]
+        - rowgroup [ref=f5e111]:
+          - row [ref=f5e112]:
+            - cell "HIMTI UIN Walisongo himti@walisongo.ac.id" [ref=f5e113]:
+              - generic [ref=f5e114]:
+                - generic [aria-hidden] [ref=f5e115]: HU
+                - generic [ref=f5e116]:
+                  - generic [ref=f5e117]: HIMTI UIN Walisongo
+                  - generic [ref=f5e118]: himti@walisongo.ac.id
+            - cell "Kamis, 3 Des 2026, 08.15 WIB Diajukan Melewati 2 hari kerja" [ref=f5e119]:
+              - generic [ref=f5e120]:
+                - time [ref=f5e122]: Kamis, 3 Des 2026, 08.15 WIB
+                - generic [ref=f5e123]: Diajukan
+                - generic [ref=f5e124]: Melewati 2 hari kerja
+            - cell "1 berkas" [ref=f5e129]
+            - cell "Menunggu verifikasi" [ref=f5e134]
+            - cell [ref=f5e137]:
+              - link "Tinjau HIMTI UIN Walisongo" [ref=f5e138] [cursor=pointer]:
+                - /url: /verifications/88888888-8888-4888-8888-888888888882
+                - text: Tinjau
+          - row [ref=f5e141]:
+            - cell "HIMA Informatika himatif@univ.ac.id" [ref=f5e142]:
+              - generic [ref=f5e143]:
+                - generic [aria-hidden] [ref=f5e144]: HI
+                - generic [ref=f5e145]:
+                  - generic [ref=f5e146]: HIMA Informatika
+                  - generic [ref=f5e147]: himatif@univ.ac.id
+            - cell "Jumat, 11 Des 2026, 09.20 WIB Diajukan" [ref=f5e148]:
+              - generic [ref=f5e149]:
+                - time [ref=f5e151]: Jumat, 11 Des 2026, 09.20 WIB
+                - generic [ref=f5e152]: Diajukan
+            - cell "3 berkas" [ref=f5e153]
+            - cell "Menunggu verifikasi" [ref=f5e158]
+            - cell [ref=f5e161]:
+              - link "Tinjau HIMA Informatika" [ref=f5e162] [cursor=pointer]:
+                - /url: /verifications/88888888-8888-4888-8888-888888888881
+                - text: Tinjau
+          - row [ref=f5e165]:
+            - cell "BEM Fakultas Sains dan Teknologi bem.fst@uin-walisongo.ac.id" [ref=f5e166]:
+              - generic [ref=f5e167]:
+                - generic [aria-hidden] [ref=f5e168]: BF
+                - generic [ref=f5e169]:
+                  - generic [ref=f5e170]: BEM Fakultas Sains dan Teknologi
+                  - generic [ref=f5e171]: bem.fst@uin-walisongo.ac.id
+            - cell "Sabtu, 12 Des 2026, 13.40 WIB Diajukan" [ref=f5e172]:
+              - generic [ref=f5e173]:
+                - time [ref=f5e175]: Sabtu, 12 Des 2026, 13.40 WIB
+                - generic [ref=f5e176]: Diajukan
+            - cell "2 berkas" [ref=f5e177]
+            - cell "Menunggu verifikasi" [ref=f5e182]
+            - cell [ref=f5e185]:
+              - link "Tinjau BEM Fakultas Sains dan Teknologi" [ref=f5e186] [cursor=pointer]:
+                - /url: /verifications/88888888-8888-4888-8888-888888888883
+                - text: Tinjau
+          - row [ref=f5e189]:
+            - cell "Komunitas Fotografi Kampus fotografi@univ.ac.id" [ref=f5e190]:
+              - generic [ref=f5e191]:
+                - generic [aria-hidden] [ref=f5e192]: KF
+                - generic [ref=f5e193]:
+                  - generic [ref=f5e194]: Komunitas Fotografi Kampus
+                  - generic [ref=f5e195]: fotografi@univ.ac.id
+            - cell "Minggu, 13 Des 2026, 14.05 WIB Diajukan" [ref=f5e196]:
+              - generic [ref=f5e197]:
+                - time [ref=f5e199]: Minggu, 13 Des 2026, 14.05 WIB
+                - generic [ref=f5e200]: Diajukan
+            - cell "2 berkas" [ref=f5e201]
+            - cell "Menunggu verifikasi" [ref=f5e206]
+            - cell [ref=f5e209]:
+              - link "Tinjau Komunitas Fotografi Kampus" [ref=f5e210] [cursor=pointer]:
+                - /url: /verifications/88888888-8888-4888-8888-888888888884
+                - text: Tinjau
+      - paragraph [ref=f5e214]:
+        - text: Menampilkan
+        - strong [ref=f5e215]: "4"
+        - text: pengajuan
+      - paragraph [ref=f5e76]:
+        - link "Kembali ke analitik" [ref=f5e77] [cursor=pointer]:
+          - /url: /
+  - alert [ref=f5e80]

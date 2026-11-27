@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Masuk Admin - Ruang Tumbuh</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563EB',
+            'primary-hover': '#1D4ED8',
+            'primary-soft': '#EFF6FF',
+            'primary-ink': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            border: '#E2E8F0',
+            'border-strong': '#CBD5E1',
+            text: '#0F172A',
+            'text-muted': '#475569',
+            'text-subtle': '#64748B',
+            'info-ink': '#0369A1',
+            'info-bg': '#F0F9FF',
+            'info-border': '#BAE6FD',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            lg: '12px',
+            xl: '16px',
+            full: '9999px',
+          },
+          boxShadow: {
+            sm: '0 1px 3px 0 rgba(15,23,42,.04), 0 1px 2px -1px rgba(15,23,42,.03)',
+            md: '0 10px 15px -3px rgba(15,23,42,.06), 0 4px 6px -4px rgba(15,23,42,.04)',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #2563EB;
+      border-color: #2563EB;
+    }
+    button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #2563EB;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-text flex flex-col justify-center">
+<div class="min-h-screen w-full flex flex-col lg:flex-row">
+<!-- Left Brand Panel (Desktop only: solid #2563EB, white logo and display headline) -->
+<!-- Right Form Column (max-w-[420px] on #F8FAFC) -->
+<div class="w-full max-w-[375px] min-h-screen mx-auto flex flex-col justify-center px-4 py-8 bg-canvas"><div class="w-full flex flex-col"><div class="flex items-center gap-3 mb-8"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-sm"><span class="text-on-primary font-extrabold text-lg leading-none">R</span></div><span class="text-text font-bold text-xl tracking-tight">Ruang Tumbuh</span></div><div class="mb-4"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold leading-[16px] tracking-[0.01em] bg-info-bg text-info-ink border border-info-border"><svg aria-hidden="true" class="w-3.5 h-3.5 stroke-[1.5]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="16" y2="12"></line><line x1="12" x2="12.01" y1="8" y2="8"></line></svg>Host admin</span></div><h1 class="text-[24px] leading-[32px] font-[700] tracking-[-0.02em] text-text mb-8">Masuk admin</h1><form class="space-y-5" onsubmit="event.preventDefault();"><div class="flex flex-col"><label class="text-[12px] font-semibold leading-[16px] tracking-[0.01em] text-text mb-2" for="email">Email</label><input autocomplete="email" class="w-full min-h-[44px] rounded-lg border border-border-strong bg-surface px-3 text-[14px] leading-[20px] text-text placeholder:text-text-subtle transition-colors" id="email" name="email" placeholder="admin@ruangtumbuh.id" required="" type="email"/></div><div class="flex flex-col"><label class="text-[12px] font-semibold leading-[16px] tracking-[0.01em] text-text mb-2" for="password">Kata sandi</label><div class="relative flex items-center"><input autocomplete="current-password" class="w-full min-h-[44px] rounded-lg border border-border-strong bg-surface pl-3 pr-11 text-[14px] leading-[20px] text-text placeholder:text-text-subtle transition-colors" id="password" name="password" placeholder="Masukkan kata sandi" required="" type="password"/><button aria-label="Lihat kata sandi" class="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-text-subtle hover:text-text focus-visible:ring-2 ring-primary ring-offset-2 rounded-r-lg transition-colors" id="toggle-password" onclick="const input = document.getElementById('password'); const eyeOpen = document.getElementById('eye-icon-open'); const eyeClosed = document.getElementById('eye-icon-closed'); if (input.type === 'password') { input.type = 'text'; eyeOpen.classList.add('hidden'); eyeClosed.classList.remove('hidden'); this.setAttribute('aria-label', 'Sembunyikan kata sandi'); } else { input.type = 'password'; eyeOpen.classList.remove('hidden'); eyeClosed.classList.add('hidden'); this.setAttribute('aria-label', 'Lihat kata sandi'); }" type="button"><svg aria-hidden="true" class="w-5 h-5 stroke-[1.5]" fill="none" id="eye-icon-open" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg aria-hidden="true" class="w-5 h-5 stroke-[1.5] hidden" fill="none" id="eye-icon-closed" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg></button></div></div><div class="pt-2"><button class="w-full min-h-[44px] bg-primary text-on-primary rounded-lg px-5 font-semibold text-[14px] leading-[20px] hover:bg-primary-hover focus-visible:ring-2 ring-primary ring-offset-2 transition-colors flex items-center justify-center cursor-pointer shadow-sm" type="submit">Masuk</button></div></form></div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+- generic [active] [ref=f11e1]:
+  - generic [ref=f11e2]:
+    - link "Lewati ke konten utama" [ref=f11e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f11e4]:
+      - generic [ref=f11e5]:
+        - link "Ruang Tumbuh — beranda" [ref=f11e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f11e7]: R
+          - generic [ref=f11e8]: Ruang Tumbuh
+        - status [ref=f11e9]:
+          - generic [ref=f11e10]: Memuat sesi…
+    - main [ref=f11e15]:
+      - generic [ref=f11e16]:
+        - generic [ref=f11e17]:
+          - heading "Halo, Penyelenggara" [level=1] [ref=f11e18]
+          - paragraph [ref=f11e19]: Pantau acara, pendaftar, dan seleksi yang menunggu tindakan Anda.
+        - link "Buat acara" [ref=f11e20] [cursor=pointer]:
+          - /url: /organizer/events/new
+      - status [ref=f11e23]:
+        - generic [ref=f11e24]: Memuat dasbor…
+  - alert [ref=f11e59]

@@ -1,0 +1,49 @@
+{
+  "name": "@ruang-tumbuh/db",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/migrate.ts",
+    "db:verify": "node scripts/verify-database.mjs",
+    "db:check-quota": "node scripts/check-current-registered.mjs",
+    "db:seed": "tsx src/seed/seed-admin.ts",
+    "db:seed-k6": "tsx src/seed/seed-k6-fixtures.ts",
+    "db:check-k6": "tsx src/seed/seed-k6-fixtures.ts --verify",
+    "db:rotate-admin-password": "tsx src/seed/rotate-admin-password.ts"
+  },
+  "dependencies": {
+    "@ruang-tumbuh/shared": "workspace:*",
+    "argon2": "^0.45.2",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.39.3",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "drizzle-kit": "^0.30.4",
+    "tsup": "^8.3.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buat Acara - Mobile 375px (Langkah 1 - 4)</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            primary: '#2563EB',
+            'primary-hover': '#1D4ED8',
+            'primary-soft': '#EFF6FF',
+            'primary-ink': '#1D4ED8',
+            'on-primary': '#FFFFFF',
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            border: '#E2E8F0',
+            'border-strong': '#CBD5E1',
+            text: '#0F172A',
+            'text-muted': '#475569',
+            'text-subtle': '#64748B',
+            // Status
+            'success-ink': '#047857',
+            'success-bg': '#ECFDF5',
+            'success-border': '#A7F3D0',
+            'warning-ink': '#B45309',
+            'warning-bg': '#FFFBEB',
+            'warning-border': '#FDE68A',
+            'danger': '#B91C1C',
+            'danger-hover': '#991B1B',
+            'danger-bg': '#FEF2F2',
+            'danger-border': '#FECACA',
+            'info-ink': '#0369A1',
+            'info-bg': '#F0F9FF',
+            'info-border': '#BAE6FD',
+            // Categories
+            'cat-seminar-ink': '#1D4ED8',
+            'cat-seminar-bg': '#DBEAFE',
+            'cat-seminar-from': '#2563EB',
+            'cat-seminar-to': '#1E40AF',
+            'cat-workshop-ink': '#7E22CE',
+            'cat-workshop-bg': '#F3E8FF',
+            'cat-kepanitiaan-ink': '#C2410C',
+            'cat-kepanitiaan-bg': '#FFEDD5',
+            'cat-lainnya-ink': '#334155',
+            'cat-lainnya-bg': '#E2E8F0',
+            disabled: '#E2E8F0',
+          },
+          borderRadius: {
+            sm: '4px',
+            md: '8px',
+            lg: '12px',
+            xl: '16px',
+            full: '9999px',
+          },
+          boxShadow: {
+            sm: '0 1px 3px 0 rgba(15,23,42,.04), 0 1px 2px -1px rgba(15,23,42,.03)',
+            md: '0 10px 15px -3px rgba(15,23,42,.06), 0 4px 6px -4px rgba(15,23,42,.04)',
+            lg: '0 20px 25px -5px rgba(15,23,42,.10), 0 8px 10px -6px rgba(15,23,42,.06)',
+            'sticky-bar': '0 -4px 12px rgba(15,23,42,0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F1F5F9;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mobile-frame {
+      width: 375px;
+      min-width: 375px;
+      max-width: 375px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    input, select, textarea {
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 2px #EFF6FF;
+    }
+  </style>
+</head>
+<body class="p-6 md:p-10 flex flex-col items-center min-h-screen">
+
+  <!-- Overview Header -->
+  <header class="w-full max-w-[1580px] mb-8 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-5">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-primary-ink text-[12px] font-semibold mb-2">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Varian Mobile 375px (Langkah 1 - 4)</span>
+      </div>
+      <h1 class="text-2xl font-bold text-text tracking-tight">Alur Buat Acara - Penyelenggara (Mobile 375px)</h1>
+      <p class="text-sm text-text-muted mt-1">Stepper ringkas "Langkah X dari 4", form field lebar penuh, dan sticky bottom action bar.</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold text-text-subtle bg-white px-3.5 py-2 rounded-xl border border-border shadow-sm">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      <span>Spesifikasi DESIGN.md &amp; Token Terkunci</span>
+    </div>
+  </header>
+
+  <!-- Screens Grid: 4 Mobile Devices Side by Side -->
+  <main class="w-full max-w-[1580px] flex flex-wrap justify-center gap-8 items-start">
+
+    <!-- ==================== LANGKAH 1: INFORMASI ==================== -->
+    <section class="flex flex-col items-center" aria-label="Langkah 1: Informasi">
+      <div class="text-xs font-bold text-text-muted mb-2 tracking-wide uppercase flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>Langkah 1: Informasi</span>
+      </div>
+
+      <div class="mobile-frame min-h-[760px] flex flex-col justify-between">
+        <!-- App Top Bar (64px) -->
+        <header class="h-16 px-4 bg-surface border-b border-border flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" aria-label="Kembali ke Acara Saya" class="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:bg-slate-50 transition-colors">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-base select-none">
+              R
+            </div>
+            <span class="font-bold text-text text-base leading-none">Ruang Tumbuh</span>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center font-bold text-xs border border-blue-100">
+            RT
+          </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+          <!-- Page Header & Compact Stepper -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs text-text-muted font-medium">
+              <span class="text-primary font-semibold">Langkah 1 dari 4</span>
+              <span>25% Selesai</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: 25%"></div>
+            </div>
+            <div class="pt-2">
+              <h2 class="text-xl font-bold text-text">Informasi Acara</h2>
+              <p class="text-xs text-text-muted">Lengkapi detail esensial untuk mempublikasikan kegiatan Anda.</p>
+            </div>
+          </div>
+
+          <!-- Form Fields Full Width -->
+          <form class="space-y-4 pt-1" onsubmit="event.preventDefault();">
+            <!-- Field: Judul -->
+            <div>
+              <label for="step1-judul" class="block text-xs font-semibold text-text mb-1.5">Judul</label>
+              <input type="text" id="step1-judul" placeholder="Masukkan judul acara..." class="w-full min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text placeholder:text-text-subtle">
+            </div>
+
+            <!-- Field: Kategori -->
+            <div>
+              <label for="step1-kategori" class="block text-xs font-semibold text-text mb-1.5">Kategori</label>
+              <div class="relative">
+                <select id="step1-kategori" class="w-full min-h-[44px] px-3 pr-9 rounded-lg border border-border-strong bg-surface text-text appearance-none cursor-pointer">
+                  <option value="" disabled selected>Pilih kategori acara...</option>
+                  <option value="seminar">Seminar</option>
+                  <option value="workshop">Workshop</option>
+                  <option value="kepanitiaan">Kepanitiaan</option>
+                  <option value="lainnya">Lainnya</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Field: Lokasi atau tautan -->
+            <div>
+              <label for="step1-lokasi" class="block text-xs font-semibold text-text mb-1.5">Lokasi atau tautan</label>
+              <div class="relative">
+                <i data-lucide="map-pin" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="step1-lokasi" placeholder="Contoh: Gedung Rektorat Lt. 3 atau tautan Zoom..." class="w-full min-h-[44px] pl-9 pr-3 rounded-lg border border-border-strong bg-surface text-text placeholder:text-text-subtle">
+              </div>
+            </div>
+
+            <!-- Field: Deskripsi -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="step1-deskripsi" class="block text-xs font-semibold text-text">Deskripsi</label>
+                <span class="text-[11px] text-text-subtle font-semibold">FORMAT TEKS</span>
+              </div>
+              <textarea id="step1-deskripsi" rows="3" placeholder="Tuliskan deskripsi lengkap acara..." class="w-full min-h-[88px] p-3 rounded-lg border border-border-strong bg-surface text-text placeholder:text-text-subtle resize-none"></textarea>
+              <p class="text-[11px] text-text-subtle mt-1.5 flex items-start gap-1">
+                <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-text-subtle mt-0.5"></i>
+                <span>Untuk acara berbayar, tulis instruksi transfer manual di deskripsi.</span>
+              </p>
+            </div>
+
+            <!-- Field: Poster -->
+            <div>
+              <label class="block text-xs font-semibold text-text mb-1.5">Poster</label>
+              <div class="border border-dashed border-border-strong rounded-lg bg-surface p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors">
+                <div class="w-10 h-10 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="upload" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-semibold text-text">Pilih file poster atau seret ke sini</div>
+                <div class="text-[11px] text-text-subtle mt-1 leading-snug">Gambar, maks. 5 MB. Tanpa poster, gradien kategori dipakai. (sample copy)</div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sticky Bottom Action Bar -->
+        <footer class="p-3 bg-surface border-t border-border shadow-sticky-bar flex items-center gap-2 shrink-0">
+          <button type="button" class="flex-1 min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text text-sm font-semibold hover:bg-slate-50 transition-colors">
+            Simpan draf
+          </button>
+          <button type="button" class="flex-1 min-h-[44px] px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5">
+            <span>Lanjut</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 2: JADWAL DAN KUOTA ==================== -->
+    <section class="flex flex-col items-center" aria-label="Langkah 2: Jadwal dan kuota">
+      <div class="text-xs font-bold text-text-muted mb-2 tracking-wide uppercase flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>Langkah 2: Jadwal &amp; Kuota</span>
+      </div>
+
+      <div class="mobile-frame min-h-[760px] flex flex-col justify-between">
+        <!-- App Top Bar (64px) -->
+        <header class="h-16 px-4 bg-surface border-b border-border flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" aria-label="Kembali ke Langkah 1" class="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:bg-slate-50 transition-colors">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-base select-none">
+              R
+            </div>
+            <span class="font-bold text-text text-base leading-none">Ruang Tumbuh</span>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center font-bold text-xs border border-blue-100">
+            RT
+          </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+          <!-- Page Header & Compact Stepper -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs text-text-muted font-medium">
+              <span class="text-primary font-semibold">Langkah 2 dari 4</span>
+              <span>50% Selesai</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: 50%"></div>
+            </div>
+            <div class="pt-2">
+              <h2 class="text-xl font-bold text-text">Jadwal &amp; Kuota</h2>
+              <p class="text-xs text-text-muted">Tentukan rentang pelaksanaan kegiatan serta kapasitas peserta maksimum.</p>
+            </div>
+          </div>
+
+          <!-- Form Fields Full Width -->
+          <form class="space-y-3.5 pt-1" onsubmit="event.preventDefault();">
+            <!-- Field: Waktu mulai -->
+            <div>
+              <label for="step2-mulai" class="block text-xs font-semibold text-text mb-1.5">Waktu mulai *</label>
+              <div class="relative">
+                <i data-lucide="calendar" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="step2-mulai" value="Sabtu, 21 Nov 2026, 13.00 WIB (sample copy)" class="w-full min-h-[44px] pl-9 pr-3 rounded-lg border border-border-strong bg-surface text-text text-xs">
+              </div>
+              <p class="text-[11px] text-text-subtle mt-1">Format: Hari, Tanggal Bulan Tahun, Pukul</p>
+            </div>
+
+            <!-- Field: Waktu selesai -->
+            <div>
+              <label for="step2-selesai" class="block text-xs font-semibold text-text mb-1.5">Waktu selesai *</label>
+              <div class="relative">
+                <i data-lucide="clock" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="step2-selesai" value="Sabtu, 21 Nov 2026, 16.30 WIB (sample copy)" class="w-full min-h-[44px] pl-9 pr-3 rounded-lg border border-border-strong bg-surface text-text text-xs">
+              </div>
+              <p class="text-[11px] text-text-subtle mt-1">Waktu harus lebih lambat dari waktu mulai kegiatan</p>
+            </div>
+
+            <!-- Field: Zona waktu -->
+            <div>
+              <label for="step2-zona" class="block text-xs font-semibold text-text mb-1.5">Zona waktu *</label>
+              <div class="relative">
+                <i data-lucide="globe" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <select id="step2-zona" class="w-full min-h-[44px] pl-9 pr-9 rounded-lg border border-border-strong bg-surface text-text text-xs appearance-none cursor-pointer">
+                  <option value="WIB" selected>WIB (Waktu Indonesia Barat, UTC+7)</option>
+                  <option value="WITA">WITA (Waktu Indonesia Tengah, UTC+8)</option>
+                  <option value="WIT">WIT (Waktu Indonesia Timur, UTC+9)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+              <p class="text-[11px] text-text-subtle mt-1">Zona waktu yang akan ditampilkan ke calon peserta</p>
+            </div>
+
+            <!-- Field: Batas pendaftaran -->
+            <div>
+              <label for="step2-batas" class="block text-xs font-semibold text-text mb-1.5">Batas pendaftaran *</label>
+              <div class="relative">
+                <i data-lucide="calendar-x" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="step2-batas" value="Jumat, 20 Nov 2026, 23.59 WIB" class="w-full min-h-[44px] pl-9 pr-3 rounded-lg border border-border-strong bg-surface text-text text-xs">
+              </div>
+              <p class="text-[11px] text-text-subtle mt-1">Pendaftaran otomatis ditutup setelah waktu ini tercapai</p>
+            </div>
+
+            <!-- Field: Kuota -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="step2-kuota" class="block text-xs font-semibold text-text">Kuota *</label>
+                <span class="text-[11px] text-text-subtle">Kapasitas maksimal</span>
+              </div>
+              <div class="relative">
+                <i data-lucide="users" class="w-4 h-4 text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="number" id="step2-kuota" value="100" class="w-full min-h-[44px] pl-9 pr-14 rounded-lg border border-border-strong bg-surface text-text">
+                <span class="text-xs text-text-subtle absolute right-3 top-1/2 -translate-y-1/2 font-medium">Orang</span>
+              </div>
+            </div>
+
+            <!-- Toggle: Butuh seleksi? -->
+            <div class="p-3 rounded-xl border border-border bg-surface flex items-start justify-between gap-3">
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-text flex items-center gap-1.5">
+                  <span>Butuh seleksi?</span>
+                  <i data-lucide="help-circle" class="w-3.5 h-3.5 text-text-subtle"></i>
+                </div>
+                <p class="text-[11px] text-text-subtle mt-1 leading-snug">Kuota terpakai saat diterima. Pilihan terkunci setelah acara terbit.</p>
+              </div>
+              <!-- 44px touch target toggle -->
+              <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
+                <input type="checkbox" checked class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[12px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sticky Bottom Action Bar -->
+        <footer class="p-3 bg-surface border-t border-border shadow-sticky-bar flex items-center gap-2 shrink-0">
+          <button type="button" class="flex-1 min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text text-sm font-semibold hover:bg-slate-50 transition-colors">
+            Simpan draf
+          </button>
+          <button type="button" class="flex-1 min-h-[44px] px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5">
+            <span>Lanjut</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 3: FORM PENDAFTARAN ==================== -->
+    <section class="flex flex-col items-center" aria-label="Langkah 3: Form pendaftaran">
+      <div class="text-xs font-bold text-text-muted mb-2 tracking-wide uppercase flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>Langkah 3: Form Pendaftaran</span>
+      </div>
+
+      <div class="mobile-frame min-h-[760px] flex flex-col justify-between">
+        <!-- App Top Bar (64px) -->
+        <header class="h-16 px-4 bg-surface border-b border-border flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" aria-label="Kembali ke Langkah 2" class="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:bg-slate-50 transition-colors">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-base select-none">
+              R
+            </div>
+            <span class="font-bold text-text text-base leading-none">Ruang Tumbuh</span>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center font-bold text-xs border border-blue-100">
+            RT
+          </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+          <!-- Page Header & Compact Stepper -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs text-text-muted font-medium">
+              <span class="text-primary font-semibold">Langkah 3 dari 4</span>
+              <span>75% Selesai</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: 75%"></div>
+            </div>
+            <div class="pt-2">
+              <h2 class="text-xl font-bold text-text">Form Pendaftaran</h2>
+              <p class="text-xs text-text-muted">Tambahkan pertanyaan untuk pendaftar (opsional).</p>
+            </div>
+          </div>
+
+          <!-- Question Rows (Sample Copy) -->
+          <div class="space-y-3 pt-1">
+            <!-- Row 1: Alasan mengikuti -->
+            <div class="p-3 bg-surface border border-border rounded-xl shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  <i data-lucide="grip-vertical" class="w-4 h-4 text-text-subtle shrink-0"></i>
+                  <span class="text-xs font-bold text-text truncate">Alasan mengikuti</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-text-muted shrink-0">
+                    Teks panjang
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" aria-label="Edit pertanyaan" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:bg-slate-50">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" aria-label="Hapus pertanyaan" class="w-7 h-7 rounded flex items-center justify-center text-danger hover:bg-red-50">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                <span class="text-[11px] text-text-subtle">Keharusan mengisi</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-semibold text-text">Wajib</span>
+                  <label class="relative inline-flex items-center cursor-pointer min-h-[32px]">
+                    <input type="checkbox" checked class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[6px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Ukuran kaos -->
+            <div class="p-3 bg-surface border border-border rounded-xl shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  <i data-lucide="grip-vertical" class="w-4 h-4 text-text-subtle shrink-0"></i>
+                  <span class="text-xs font-bold text-text truncate">Ukuran kaos</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-text-muted shrink-0">
+                    Pilihan
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" aria-label="Edit pertanyaan" class="w-7 h-7 rounded flex items-center justify-center text-text-muted hover:bg-slate-50">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" aria-label="Hapus pertanyaan" class="w-7 h-7 rounded flex items-center justify-center text-danger hover:bg-red-50">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="text-[11px] text-text-subtle bg-slate-50 p-2 rounded-lg font-mono">
+                S, M, L, XL, XXL (sample copy)
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                <span class="text-[11px] text-text-subtle">Keharusan mengisi</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-medium text-text-subtle">Opsional</span>
+                  <label class="relative inline-flex items-center cursor-pointer min-h-[32px]">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[6px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Button: Tambah Pertanyaan (Opens row form) -->
+            <button type="button" class="w-full min-h-[44px] px-3 rounded-lg border border-dashed border-primary text-primary-ink bg-blue-50/50 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-blue-50 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah pertanyaan</span>
+            </button>
+
+            <!-- Expanded Row Form: Label, Tipe, Wajib Toggle -->
+            <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/30 space-y-3">
+              <div class="text-xs font-bold text-text flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                <span>Konfigurasi Pertanyaan Baru</span>
+              </div>
+              <!-- Field: Label -->
+              <div>
+                <label for="step3-label-pertanyaan" class="block text-[11px] font-semibold text-text mb-1">Label</label>
+                <input type="text" id="step3-label-pertanyaan" placeholder="Contoh: Portofolio atau Link CV" class="w-full min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text text-xs placeholder:text-text-subtle">
+              </div>
+              <!-- Field: Tipe -->
+              <div>
+                <label for="step3-tipe-pertanyaan" class="block text-[11px] font-semibold text-text mb-1">Tipe</label>
+                <div class="relative">
+                  <select id="step3-tipe-pertanyaan" class="w-full min-h-[44px] px-3 pr-9 rounded-lg border border-border-strong bg-surface text-text text-xs appearance-none cursor-pointer">
+                    <option value="teks">Teks</option>
+                    <option value="teks_panjang">Teks panjang</option>
+                    <option value="angka">Angka</option>
+                    <option value="pilihan">Pilihan</option>
+                    <option value="centang">Centang</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+              </div>
+              <!-- Toggle Wajib -->
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-semibold text-text">Wajib diisi</span>
+                <label class="relative inline-flex items-center cursor-pointer min-h-[32px]">
+                  <input type="checkbox" checked class="sr-only peer">
+                  <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[6px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Action Bar -->
+        <footer class="p-3 bg-surface border-t border-border shadow-sticky-bar flex items-center gap-2 shrink-0">
+          <button type="button" class="flex-1 min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text text-sm font-semibold hover:bg-slate-50 transition-colors">
+            Simpan draf
+          </button>
+          <button type="button" class="flex-1 min-h-[44px] px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5">
+            <span>Lanjut</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== LANGKAH 4: TINJAU DAN TERBITKAN ==================== -->
+    <section class="flex flex-col items-center" aria-label="Langkah 4: Tinjau dan terbitkan">
+      <div class="text-xs font-bold text-text-muted mb-2 tracking-wide uppercase flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>Langkah 4: Tinjau &amp; Terbitkan</span>
+      </div>
+
+      <div class="mobile-frame min-h-[760px] flex flex-col justify-between">
+        <!-- App Top Bar (64px) -->
+        <header class="h-16 px-4 bg-surface border-b border-border flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" aria-label="Kembali ke Langkah 3" class="w-9 h-9 rounded-lg flex items-center justify-center text-text-muted hover:bg-slate-50 transition-colors">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-base select-none">
+              R
+            </div>
+            <span class="font-bold text-text text-base leading-none">Ruang Tumbuh</span>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center font-bold text-xs border border-blue-100">
+            RT
+          </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+          <!-- Page Header & Compact Stepper -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs text-text-muted font-medium">
+              <span class="text-primary font-semibold">Langkah 4 dari 4</span>
+              <span>100% Siap</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div class="pt-2">
+              <h2 class="text-xl font-bold text-text">Tinjau &amp; Terbitkan</h2>
+              <p class="text-xs text-text-muted">Periksa kembali kelengkapan detail kegiatan sebelum dipublikasikan ke publik.</p>
+            </div>
+          </div>
+
+          <!-- Summary Rows Card (sample copy) with ghost link "Ubah" -->
+          <div class="p-3.5 bg-surface border border-border rounded-xl shadow-sm divide-y divide-slate-100 text-xs">
+            <!-- Row: Judul -->
+            <div class="py-2.5 first:pt-0 flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <span class="text-[11px] text-text-subtle font-medium block">Judul</span>
+                <span class="font-bold text-text mt-0.5 block leading-snug">Seminar Nasional AI &amp; Karir Masa Depan (sample copy)</span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0 pt-0.5">Ubah</button>
+            </div>
+
+            <!-- Row: Kategori -->
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-text-subtle font-medium block mb-1">Kategori</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label bg-cat-seminar-bg text-cat-seminar-ink font-semibold">
+                  Seminar
+                </span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0">Ubah</button>
+            </div>
+
+            <!-- Row: Jadwal -->
+            <div class="py-2.5 flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <span class="text-[11px] text-text-subtle font-medium block">Jadwal</span>
+                <span class="font-medium text-text mt-0.5 block">Sabtu, 21 Nov 2026, 13.00 WIB (sample copy)</span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0 pt-0.5">Ubah</button>
+            </div>
+
+            <!-- Row: Lokasi -->
+            <div class="py-2.5 flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <span class="text-[11px] text-text-subtle font-medium block">Lokasi</span>
+                <span class="font-medium text-text mt-0.5 block">Gedung Rektorat Lt. 3 / Zoom Webinar (sample copy)</span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0 pt-0.5">Ubah</button>
+            </div>
+
+            <!-- Row: Kuota -->
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-text-subtle font-medium block">Kuota</span>
+                <span class="font-medium text-text">100 Orang (sample copy)</span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0">Ubah</button>
+            </div>
+
+            <!-- Row: Seleksi -->
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] text-text-subtle font-medium block mb-1">Seleksi</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label bg-info-bg text-info-ink font-semibold border border-info-border">
+                  Ya
+                </span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0">Ubah</button>
+            </div>
+
+            <!-- Row: Pertanyaan tambahan -->
+            <div class="py-2.5 last:pb-0 flex items-start justify-between gap-2">
+              <div class="flex-1">
+                <span class="text-[11px] text-text-subtle font-medium block">Pertanyaan tambahan</span>
+                <span class="font-medium text-text mt-0.5 block">2 pertanyaan (Alasan mengikuti, Ukuran kaos) (sample copy)</span>
+              </div>
+              <button type="button" class="text-primary-ink font-semibold text-xs hover:underline shrink-0 pt-0.5">Ubah</button>
+            </div>
+          </div>
+
+          <!-- Info Alert -->
+          <div class="p-3 rounded-xl bg-info-bg border border-info-border text-info-ink flex items-start gap-2 text-xs" role="region" aria-label="Informasi Penguncian Data">
+            <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-info-ink"></i>
+            <span class="leading-relaxed">Pilihan seleksi dan kuota awal terkunci setelah acara terbit.</span>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Action Bar with "Simpan draf" & "Terbitkan" (Primary) -->
+        <footer class="p-3 bg-surface border-t border-border shadow-sticky-bar flex items-center gap-2 shrink-0">
+          <button type="button" class="flex-1 min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-text text-sm font-semibold hover:bg-slate-50 transition-colors">
+            Simpan draf
+          </button>
+          <button type="button" class="flex-1 min-h-[44px] px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5">
+            <span>Terbitkan</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>

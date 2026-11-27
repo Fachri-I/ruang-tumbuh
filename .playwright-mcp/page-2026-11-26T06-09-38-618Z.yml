@@ -1,0 +1,171 @@
+- generic [active] [ref=f10e1]:
+  - generic [ref=f10e2]:
+    - link "Lewati ke konten" [ref=f10e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f10e4]:
+      - generic [ref=f10e5]:
+        - link "Ruang Tumbuh" [ref=f10e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f10e7]: R
+        - button "Keluar" [ref=f10e10]
+      - navigation "Navigasi admin" [ref=f10e15]:
+        - link "Analitik" [ref=f10e16] [cursor=pointer]:
+          - /url: /
+        - link "Antrean Verifikasi" [ref=f10e20] [cursor=pointer]:
+          - /url: /verifications
+    - main [ref=f10e27]:
+      - generic [ref=f10e28]:
+        - generic [ref=f10e29]:
+          - heading "Antrean verifikasi" [level=1] [ref=f10e30]
+          - paragraph [ref=f10e31]: Kelola dan tinjau berkas legalitas pendaftaran organisasi mitra kampus.
+        - paragraph [ref=f10e32]:
+          - text: "SLA Target:"
+          - generic [ref=f10e36]: 2 Hari Kerja
+      - alert [ref=f10e76]:
+        - generic [ref=f10e80]:
+          - paragraph [ref=f10e81]: Perhatian SLA
+          - generic [ref=f10e82]: 1 pengajuan melewati 2 hari kerja.
+        - generic [ref=f10e83]: Prioritas tinggi
+      - tablist "Filter status pengajuan verifikasi" [ref=f10e38]:
+        - tab "Menunggu 4" [selected] [ref=f10e87]:
+          - generic [ref=f10e40]: Menunggu
+          - generic [ref=f10e88]: "4"
+        - tab "Perlu dokumen tambahan 2" [ref=f10e89]:
+          - generic [ref=f10e42]: Perlu dokumen tambahan
+          - generic [ref=f10e90]: "2"
+        - tab "Terverifikasi 1" [ref=f10e91]:
+          - generic [ref=f10e44]: Terverifikasi
+          - generic [ref=f10e92]: "1"
+        - tab "Ditolak 1" [ref=f10e93]:
+          - generic [ref=f10e46]: Ditolak
+          - generic [ref=f10e94]: "1"
+      - list [ref=f10e95]:
+        - listitem [ref=f10e96]:
+          - generic [ref=f10e97]:
+            - generic [ref=f10e98]:
+              - term [ref=f10e99]: Organisasi
+              - definition [ref=f10e100]:
+                - generic [ref=f10e101]:
+                  - generic [aria-hidden] [ref=f10e102]: HU
+                  - generic [ref=f10e103]:
+                    - generic [ref=f10e104]: HIMTI UIN Walisongo
+                    - generic [ref=f10e105]: himti@walisongo.ac.id
+            - generic [ref=f10e106]:
+              - term [ref=f10e107]: Diajukan
+              - definition [ref=f10e108]:
+                - generic [ref=f10e109]:
+                  - time [ref=f10e111]: Kamis, 3 Des 2026, 08.15 WIB
+                  - generic [ref=f10e112]: Diajukan
+                  - generic [ref=f10e113]: Melewati 2 hari kerja
+            - generic [ref=f10e118]:
+              - term [ref=f10e119]: Berkas
+              - definition [ref=f10e120]:
+                - generic [ref=f10e121]: 1 berkas
+            - generic [ref=f10e125]:
+              - term [ref=f10e126]: Status
+              - definition [ref=f10e127]:
+                - generic [ref=f10e128]: Menunggu verifikasi
+            - generic [ref=f10e130]:
+              - term [ref=f10e131]: Aksi
+              - definition [ref=f10e132]:
+                - link "Tinjau HIMTI UIN Walisongo" [ref=f10e133] [cursor=pointer]:
+                  - /url: /verifications/88888888-8888-4888-8888-888888888882
+                  - text: Tinjau
+        - listitem [ref=f10e136]:
+          - generic [ref=f10e137]:
+            - generic [ref=f10e138]:
+              - term [ref=f10e139]: Organisasi
+              - definition [ref=f10e140]:
+                - generic [ref=f10e141]:
+                  - generic [aria-hidden] [ref=f10e142]: HI
+                  - generic [ref=f10e143]:
+                    - generic [ref=f10e144]: HIMA Informatika
+                    - generic [ref=f10e145]: himatif@univ.ac.id
+            - generic [ref=f10e146]:
+              - term [ref=f10e147]: Diajukan
+              - definition [ref=f10e148]:
+                - generic [ref=f10e149]:
+                  - time [ref=f10e151]: Jumat, 11 Des 2026, 09.20 WIB
+                  - generic [ref=f10e152]: Diajukan
+            - generic [ref=f10e153]:
+              - term [ref=f10e154]: Berkas
+              - definition [ref=f10e155]:
+                - generic [ref=f10e156]: 3 berkas
+            - generic [ref=f10e160]:
+              - term [ref=f10e161]: Status
+              - definition [ref=f10e162]:
+                - generic [ref=f10e163]: Menunggu verifikasi
+            - generic [ref=f10e165]:
+              - term [ref=f10e166]: Aksi
+              - definition [ref=f10e167]:
+                - link "Tinjau HIMA Informatika" [ref=f10e168] [cursor=pointer]:
+                  - /url: /verifications/88888888-8888-4888-8888-888888888881
+                  - text: Tinjau
+        - listitem [ref=f10e171]:
+          - generic [ref=f10e172]:
+            - generic [ref=f10e173]:
+              - term [ref=f10e174]: Organisasi
+              - definition [ref=f10e175]:
+                - generic [ref=f10e176]:
+                  - generic [aria-hidden] [ref=f10e177]: BF
+                  - generic [ref=f10e178]:
+                    - generic [ref=f10e179]: BEM Fakultas Sains dan Teknologi
+                    - generic [ref=f10e180]: bem.fst@uin-walisongo.ac.id
+            - generic [ref=f10e181]:
+              - term [ref=f10e182]: Diajukan
+              - definition [ref=f10e183]:
+                - generic [ref=f10e184]:
+                  - time [ref=f10e186]: Sabtu, 12 Des 2026, 13.40 WIB
+                  - generic [ref=f10e187]: Diajukan
+            - generic [ref=f10e188]:
+              - term [ref=f10e189]: Berkas
+              - definition [ref=f10e190]:
+                - generic [ref=f10e191]: 2 berkas
+            - generic [ref=f10e195]:
+              - term [ref=f10e196]: Status
+              - definition [ref=f10e197]:
+                - generic [ref=f10e198]: Menunggu verifikasi
+            - generic [ref=f10e200]:
+              - term [ref=f10e201]: Aksi
+              - definition [ref=f10e202]:
+                - link "Tinjau BEM Fakultas Sains dan Teknologi" [ref=f10e203] [cursor=pointer]:
+                  - /url: /verifications/88888888-8888-4888-8888-888888888883
+                  - text: Tinjau
+        - listitem [ref=f10e206]:
+          - generic [ref=f10e207]:
+            - generic [ref=f10e208]:
+              - term [ref=f10e209]: Organisasi
+              - definition [ref=f10e210]:
+                - generic [ref=f10e211]:
+                  - generic [aria-hidden] [ref=f10e212]: KF
+                  - generic [ref=f10e213]:
+                    - generic [ref=f10e214]: Komunitas Fotografi Kampus
+                    - generic [ref=f10e215]: fotografi@univ.ac.id
+            - generic [ref=f10e216]:
+              - term [ref=f10e217]: Diajukan
+              - definition [ref=f10e218]:
+                - generic [ref=f10e219]:
+                  - time [ref=f10e221]: Minggu, 13 Des 2026, 14.05 WIB
+                  - generic [ref=f10e222]: Diajukan
+            - generic [ref=f10e223]:
+              - term [ref=f10e224]: Berkas
+              - definition [ref=f10e225]:
+                - generic [ref=f10e226]: 2 berkas
+            - generic [ref=f10e230]:
+              - term [ref=f10e231]: Status
+              - definition [ref=f10e232]:
+                - generic [ref=f10e233]: Menunggu verifikasi
+            - generic [ref=f10e235]:
+              - term [ref=f10e236]: Aksi
+              - definition [ref=f10e237]:
+                - link "Tinjau Komunitas Fotografi Kampus" [ref=f10e238] [cursor=pointer]:
+                  - /url: /verifications/88888888-8888-4888-8888-888888888884
+                  - text: Tinjau
+      - paragraph [ref=f10e242]:
+        - text: Menampilkan
+        - strong [ref=f10e243]: "4"
+        - text: pengajuan
+      - paragraph [ref=f10e70]:
+        - link "Kembali ke analitik" [ref=f10e71] [cursor=pointer]:
+          - /url: /
+  - alert [ref=f10e74]

@@ -1,0 +1,29 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e2]:
+    - link "Lewati ke konten utama" [ref=f7e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - link "Ruang Tumbuh — beranda" [ref=f7e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f7e7]: R
+          - generic [ref=f7e8]: Ruang Tumbuh
+        - status [ref=f7e9]:
+          - generic [ref=f7e10]: Memuat sesi…
+    - main [ref=f7e15]:
+      - generic [ref=f7e16]:
+        - generic [ref=f7e17]:
+          - heading "Acara saya" [level=1] [ref=f7e18]
+          - paragraph [ref=f7e19]: Kelola acara, pantau pendaftar, dan atur status publikasi.
+        - link "Buat acara" [ref=f7e20] [cursor=pointer]:
+          - /url: /organizer/events/new
+      - tablist "Filter status acara" [ref=f7e23]:
+        - tab "Semua" [selected] [ref=f7e24]
+        - tab "Draf" [ref=f7e26]
+        - tab "Dibuka" [ref=f7e28]
+        - tab "Pendaftaran ditutup" [ref=f7e30]
+        - tab "Selesai" [ref=f7e32]
+        - tab "Dibatalkan" [ref=f7e34]
+      - status [ref=f7e37]:
+        - generic [ref=f7e38]: Memuat acara…
+  - alert [ref=f7e57]

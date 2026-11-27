@@ -1,0 +1,68 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e2]:
+    - link "Lewati ke konten utama" [ref=f7e3] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - link "Ruang Tumbuh — beranda" [ref=f7e6] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f7e7]: R
+          - generic [ref=f7e8]: Ruang Tumbuh
+        - generic [ref=f7e58]:
+          - link "Dasbor" [ref=f7e59] [cursor=pointer]:
+            - /url: /organizer
+          - button "Menu akun HMJ Ekonomi Syariah UIN Walisongo" [ref=f7e60]: HW
+    - main [ref=f7e15]:
+      - generic [ref=f7e16]:
+        - generic [ref=f7e17]:
+          - heading "Acara saya" [level=1] [ref=f7e18]
+          - paragraph [ref=f7e19]: Kelola acara, pantau pendaftar, dan atur status publikasi.
+        - link "Buat acara" [ref=f7e20] [cursor=pointer]:
+          - /url: /organizer/events/new
+      - tablist "Filter status acara" [ref=f7e23]:
+        - tab "Semua 1" [selected] [ref=f7e61]:
+          - generic [ref=f7e25]: Semua
+          - generic [ref=f7e62]: "1"
+        - tab "Draf 1" [ref=f7e63]:
+          - generic [ref=f7e27]: Draf
+          - generic [ref=f7e64]: "1"
+        - tab "Dibuka 0" [ref=f7e65]:
+          - generic [ref=f7e29]: Dibuka
+          - generic [ref=f7e66]: "0"
+        - tab "Pendaftaran ditutup 0" [ref=f7e67]:
+          - generic [ref=f7e31]: Pendaftaran ditutup
+          - generic [ref=f7e68]: "0"
+        - tab "Selesai 0" [ref=f7e69]:
+          - generic [ref=f7e33]: Selesai
+          - generic [ref=f7e70]: "0"
+        - tab "Dibatalkan 0" [ref=f7e71]:
+          - generic [ref=f7e35]: Dibatalkan
+          - generic [ref=f7e72]: "0"
+      - table "Daftar acara yang Anda kelola" [ref=f7e74]:
+        - caption [ref=f7e75]: Daftar acara yang Anda kelola
+        - rowgroup [ref=f7e76]:
+          - row [ref=f7e77]:
+            - columnheader "Acara" [ref=f7e78]
+            - columnheader "Jadwal" [ref=f7e79]
+            - columnheader "Pendaftar" [ref=f7e80]
+            - columnheader "Status" [ref=f7e81]
+            - columnheader "Aksi" [ref=f7e82]
+        - rowgroup [ref=f7e83]:
+          - row [ref=f7e84]:
+            - cell "Kepanitiaan Dengan seleksi Open Recruitment Panitia Literasi Digital" [ref=f7e85]:
+              - generic [ref=f7e95]:
+                - generic [ref=f7e96]:
+                  - generic [ref=f7e97]: Kepanitiaan
+                  - generic [ref=f7e98]: Dengan seleksi
+                - paragraph [ref=f7e99]: Open Recruitment Panitia Literasi Digital
+            - cell [ref=f7e100]:
+              - time [ref=f7e101]: Selasa, 1 Jun 2027, 09.00 WIB
+            - cell "0 / 25" [ref=f7e102]
+            - cell "Draf" [ref=f7e105]
+            - cell [ref=f7e108]:
+              - generic [ref=f7e109]:
+                - link "Edit Open Recruitment Panitia Literasi Digital" [ref=f7e110] [cursor=pointer]:
+                  - /url: /organizer/events/dddddddd-dddd-4ddd-8ddd-dddddddddddd/edit
+                  - text: Edit
+                - button "Hapus Open Recruitment Panitia Literasi Digital" [ref=f7e111]: Hapus
+  - alert [ref=f7e57]

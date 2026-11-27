@@ -1,0 +1,26 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - complementary [ref=f4e3]:
+      - link "Ruang Tumbuh" [ref=f4e4] [cursor=pointer]:
+        - /url: /
+        - generic [aria-hidden] [ref=f4e5]: R
+      - heading "Kelola verifikasi penyelenggara" [level=2] [ref=f4e8]
+      - paragraph [ref=f4e9]: Portal Akses Super Admin
+    - main [ref=f4e10]:
+      - generic [ref=f4e11]:
+        - paragraph [ref=f4e12]: Host admin
+        - generic [ref=f4e16]:
+          - heading "Masuk admin" [level=1] [ref=f4e17]
+          - generic [ref=f4e18]:
+            - generic [ref=f4e19]:
+              - generic [ref=f4e20]: Email
+              - textbox "Email" [ref=f4e21]:
+                - /placeholder: admin@ruangtumbuh.id
+            - generic [ref=f4e22]:
+              - generic [ref=f4e23]: Kata sandi
+              - generic [ref=f4e24]:
+                - textbox "Kata sandi" [ref=f4e25]:
+                  - /placeholder: Masukkan kata sandi
+                - button "Tampilkan kata sandi" [ref=f4e26]
+            - button "Masuk" [ref=f4e30]
+  - alert [ref=f4e31]

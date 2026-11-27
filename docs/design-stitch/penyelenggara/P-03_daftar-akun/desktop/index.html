@@ -1,0 +1,622 @@
+<link href="https://fonts.googleapis.com" rel="preconnect"><link href="https://fonts.gstatic.com" rel="preconnect" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--blue-d:#1d4ed8;--blue-dd:#1e40af;--blue-50:#eff6ff;--blue-100:#dbeafe;--ink:#0f172a;--text:#1e293b;--muted:#64748b;--soft:#94a3b8;--line:#e2e8f0;--bg:#f1f5f9;--green:#84cc16;--amber:#a16207;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:var(--blue);text-decoration:none;font-weight:500}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{flex:none;vertical-align:middle}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.panel{position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#2f6df2 0%,#2563eb 55%,#1d62e8 100%);display:flex;flex-direction:column;padding:56px 64px 0}
+.panel::before,.panel::after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+.panel::before{width:520px;height:520px;top:-300px;right:-120px}
+.panel::after{width:760px;height:760px;bottom:-480px;left:-200px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:-.02em;position:relative;z-index:1}
+.logo .mark{width:40px;height:40px;border-radius:10px;background:#fff;color:var(--blue);display:grid;place-items:center}
+.hero{margin-top:auto;margin-bottom:auto;position:relative;z-index:1;max-width:460px;padding-top:80px}
+.eyebrow-w{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:14px}
+.hero h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-.035em;margin-bottom:22px}
+.hero p{font-size:17px;line-height:1.65;color:rgba(255,255,255,.9)}
+.pill{position:absolute;height:14px;border-radius:99px;background:rgba(255,255,255,.22);z-index:1}
+.pill.a{width:64px;left:110px;bottom:260px}.pill.b{width:56px;right:150px;bottom:280px}
+.building{position:relative;z-index:1;width:100%;max-width:440px;margin:0 auto;display:block;flex:none;height:auto;margin-top:auto}
+.form-side{display:flex;align-items:center;justify-content:center;padding:48px 56px;background:#fff}
+.form-wrap{width:100%;max-width:440px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h2.title{font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.15}
+.sub{color:var(--muted);font-size:15px;margin-top:10px;margin-bottom:28px}
+.field{margin-bottom:18px}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.label small{font-weight:400;color:var(--soft)}
+.input,.select{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 16px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input::placeholder{color:var(--soft)}
+.input:focus,.select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.iwrap{position:relative}
+.iwrap .input{padding-right:46px}
+.iwrap.lead .input{padding-left:44px}
+.iwrap .lead-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.iwrap .toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:var(--soft);cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.iwrap .toggle:hover{color:var(--blue)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28);transition:background .15s,transform .05s;text-decoration:none}
+.btn:hover{background:var(--blue-d);text-decoration:none}.btn:active{transform:translateY(1px)}
+.btn.sm{height:46px;border-radius:10px;font-size:14px;box-shadow:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.foot-text{text-align:center;font-size:14px;color:var(--text);margin-top:24px}
+.foot-text a{font-weight:600}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--blue)}
+@media (max-width:900px){
+ .split{grid-template-columns:1fr}
+ .panel{display:none}
+ .form-side{padding:32px 20px;min-height:100vh;align-items:flex-start}
+ .row{grid-template-columns:1fr}
+}
+
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.role{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.role:hover{text-decoration:none;border-color:#bfdbfe}
+.role .ri{width:40px;height:40px;border-radius:10px;background:var(--bg);color:var(--soft);display:grid;place-items:center}
+.role b{display:block;font-size:14px;font-weight:600;color:var(--ink)}.role span{font-size:12px;color:var(--soft)}
+.role.on{border:2px solid var(--blue);background:#f8fbff}
+.role.on .ri{background:var(--blue-100);color:var(--blue)}.role.on b{color:var(--blue)}
+.form-side.top{align-items:center}
+.form-wrap.wide{max-width:528px}
+.form-wrap.wide .label{font-size:12.5px;margin-bottom:6px}
+.form-wrap.wide .input,.form-wrap.wide .select{height:42px;font-size:14px}
+.form-wrap.wide .field{margin-bottom:14px}
+.hint{font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5}
+@media (max-width:560px){.roles{grid-template-columns:1fr}}
+
+.form-side{align-items:flex-start;padding-top:56px}
+.form-wrap.up{max-width:528px}
+.steps{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;font-size:14px}
+.steps .s{display:flex;justify-content:space-between;align-items:center}
+.steps .s1{font-weight:600;color:var(--ink);display:flex;gap:8px;align-items:center}
+.steps .s2{color:var(--muted);font-weight:500}
+.sec-t{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+.sec-h{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.sec-p{font-size:14.5px;color:var(--muted);margin-bottom:22px}
+.note{display:flex;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--muted);margin-bottom:24px;background:#fff}
+.note b{color:var(--ink);font-weight:600}.note .ic{color:var(--muted);margin-top:3px}
+.drop{border:2px dashed #cbd5e1;border-radius:14px;padding:32px 24px;text-align:center;background:#f8fafc;margin:20px 0 26px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--blue);background:var(--blue-50)}
+.drop .ic.big{color:var(--blue);margin-bottom:14px}
+.drop b{display:block;font-size:15px;color:var(--ink);font-weight:600}.drop b u{cursor:pointer;color:var(--blue)}
+.drop p{font-size:14px;color:var(--muted);margin:6px auto 16px;max-width:380px}
+.drop .pick{display:inline-flex;gap:8px;align-items:center;border:0;background:none;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+.lh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;color:var(--muted)}
+.lh b{color:var(--ink);font-weight:700}.lh .cnt{margin-left:10px;font-weight:600;color:var(--ink)}
+.files{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
+.files li{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.files .fi{color:var(--muted)}
+.files .fm{flex:1;min-width:0}
+.files .fn{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files .fs{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--blue-100);color:var(--blue-dd);white-space:nowrap}
+.tag.g{background:#f1f5f9;color:var(--muted)}
+.icbtn{border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px}.icbtn:hover{background:var(--bg);color:var(--ink)}
+.ok{color:#16a34a}
+textarea.input{height:auto;min-height:78px;padding:12px 14px;resize:vertical;line-height:1.5}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:22px 0 28px;font-size:14px}
+.agree input{width:18px;height:18px;margin-top:3px;accent-color:var(--blue)}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:0}
+.btn.ghost:hover{background:var(--bg)}
+.btn.white{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(15,23,42,.12)}
+.btn.white:hover{background:#f8fafc}
+.secure{display:flex;gap:10px;align-items:flex-start;justify-content:center;text-align:center;font-size:14px;color:var(--muted);margin-top:26px}
+#pesanBerkas{display:none;margin:0 0 14px;padding:12px 14px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:12px;font-size:13px}
+#pesanBerkas.info{border-color:#bfdbfe;background:#eff6ff;color:#1e40af}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+#pesanDaftar{display:none;margin:8px 0 12px;padding:12px 14px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:12px;font-size:13px}.form-side.s1{align-items:center;padding-top:48px}.form-side.s2{align-items:flex-start;padding-top:56px}
+</style>
+<main class="split">
+<aside class="panel">
+<div class="logo"><span class="mark"><svg aria-hidden="true" class="ic" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><path d="M3 5a2 2 0 0 1 2-2h6v16H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2z"></path></svg></span>RuangTumbuh</div>
+<div class="hero">
+<div class="eyebrow-w">Ruang Bertumbuh Mahasiswa</div>
+<h1>Satu Ruang,<br/>Banyak Peluang</h1>
+<p>Temukan kegiatan terbaik, bangun pengalaman, dan siapkan karirmu bersama RuangTumbuh.</p>
+</div>
+<span class="pill a"></span><span class="pill b"></span>
+<svg aria-hidden="true" class="building" preserveaspectratio="xMidYMax meet" viewbox="0 0 440 240">
+<rect fill="#93c5fd" height="90" rx="4" width="8" x="36" y="150"></rect><rect fill="#93c5fd" height="90" rx="4" width="8" x="396" y="150"></rect>
+<circle cx="58" cy="108" fill="#84cc16" r="46"></circle><circle cx="50" cy="100" fill="#a3e635" r="34"></circle>
+<circle cx="384" cy="108" fill="#84cc16" r="46"></circle><circle cx="392" cy="100" fill="#a3e635" r="34"></circle>
+<rect fill="#eff6ff" height="120" rx="8" width="288" x="76" y="120"></rect>
+<g fill="#93c5fd"><rect height="14" rx="2" width="14" x="92" y="136"></rect><rect height="14" rx="2" width="14" x="116" y="136"></rect><rect height="14" rx="2" width="14" x="140" y="136"></rect><rect height="14" rx="2" width="14" x="92" y="164"></rect><rect height="14" rx="2" width="14" x="116" y="164"></rect><rect height="14" rx="2" width="14" x="140" y="164"></rect><rect height="14" rx="2" width="14" x="92" y="192"></rect><rect height="14" rx="2" width="14" x="116" y="192"></rect><rect height="14" rx="2" width="14" x="140" y="192"></rect>
+<rect height="14" rx="2" width="14" x="286" y="136"></rect><rect height="14" rx="2" width="14" x="310" y="136"></rect><rect height="14" rx="2" width="14" x="334" y="136"></rect><rect height="14" rx="2" width="14" x="286" y="164"></rect><rect height="14" rx="2" width="14" x="310" y="164"></rect><rect height="14" rx="2" width="14" x="334" y="164"></rect><rect height="14" rx="2" width="14" x="286" y="192"></rect><rect height="14" rx="2" width="14" x="310" y="192"></rect><rect height="14" rx="2" width="14" x="334" y="192"></rect></g>
+<path d="M160 70 220 28l60 42v170H160z" fill="#fff"></path><path d="M152 76 220 24l68 52" fill="none" stroke="#dbeafe" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"></path>
+<circle cx="220" cy="84" fill="#1d4ed8" r="22"></circle><path d="M214 74v14h12" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+<g fill="#60a5fa"><circle cx="180" cy="124" r="3.5"></circle><circle cx="192" cy="124" r="3.5"></circle><circle cx="204" cy="124" r="3.5"></circle><circle cx="216" cy="124" r="3.5"></circle><circle cx="228" cy="124" r="3.5"></circle><circle cx="240" cy="124" r="3.5"></circle><circle cx="252" cy="124" r="3.5"></circle><circle cx="264" cy="124" r="3.5"></circle></g>
+<path d="M198 240v-60a22 22 0 0 1 44 0v60z" fill="#1e40af"></path><path d="M208 240v-56a12 12 0 0 1 24 0v56z" fill="#1e3a8a"></path></svg>
+</aside>
+<section class="form-side s1" id="rtSide"><div class="form-wrap wide" id="langkah1">
+<div class="eyebrow">Bergabung dengan RuangTumbuh</div>
+<h2 class="title" style="font-size:30px">Buat Akun Anda</h2>
+<p class="sub" style="margin-bottom:22px">Lengkapi data berikut untuk mulai menjelajah.</p>
+<div class="roles">
+<a class="role" href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/daftarmahasiswa/_/welcome"><span class="ri"><svg aria-hidden="true" class="ic" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></span><span><b>Saya Mahasiswa</b><span>Mencari kegiatan</span></span></a>
+<a class="role on" href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/daftarpenyelenggara/_/welcome"><span class="ri"><svg aria-hidden="true" class="ic" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><rect height="18" rx="1" width="14" x="5" y="3"></rect><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"></path></svg></span><span><b>Saya Penyelenggara</b><span>Membuat kegiatan</span></span></a>
+</div>
+<div id="stitchForm">
+<div class="row">
+<div class="field"><div class="label"><label for="s_org">Nama Penyelenggara/Organisasi</label></div><input autocomplete="organization" class="input" id="s_org" maxlength="150" placeholder="Nama resmi organisasi" type="text"/></div>
+<div class="field"><div class="label"><label for="s_jenis">Jenis Penyelenggara</label></div><select class="select" id="s_jenis"><option value="">Pilih jenis</option><option>Himpunan Mahasiswa</option><option>BEM / DPM</option><option>UKM</option><option>Fakultas / Universitas</option><option>Komunitas / Lembaga</option></select></div>
+</div>
+<div class="field"><div class="label"><label for="s_email">Email Instansi</label></div><input autocomplete="email" class="input" id="s_email" maxlength="150" placeholder="contoh@organisasi.ac.id" type="email"/>
+<p class="hint">Gunakan email resmi instansi atau organisasi, bukan email pribadi seperti Gmail atau Yahoo. Contoh valid: kegiatan@kampus.ac.id.</p></div>
+<div class="row">
+<div class="field"><div class="label"><label for="s_hp">Nomor Kontak</label></div><input autocomplete="tel" class="input" id="s_hp" maxlength="20" placeholder="08xxxxxxxxxx" type="tel"/></div>
+<div class="field"><div class="label"><label for="s_target">Kampus Sasaran <small>(opsional)</small></label></div><select class="select" id="s_target"><option value="">Pilih kampus sasaran</option><option>Semua kampus</option><option>Universitas Islam Negeri Walisongo</option><option>Universitas Diponegoro</option></select></div>
+</div>
+<div class="row">
+<div class="field"><div class="label"><label for="s_pw">Kata Sandi</label></div><input autocomplete="new-password" class="input" id="s_pw" maxlength="100" placeholder="Minimal 8 karakter" type="password"/></div>
+<div class="field"><div class="label"><label for="s_pw2">Konfirmasi Kata Sandi</label></div><input autocomplete="new-password" class="input" id="s_pw2" maxlength="100" placeholder="Ulangi kata sandi" type="password"/></div>
+</div>
+<div id="pesanDaftar" role="alert"></div>
+<button class="btn" id="btnLanjut" style="height:48px;margin-top:8px" type="button">Selanjutnya
+      <svg aria-hidden="true" class="ic" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="m9 6 6 6-6 6"></path></svg>
+</button>
+</div>
+<p class="foot-text" style="margin-top:20px;font-size:12.5px">Sudah punya akun? <a href="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/login/_/login">Masuk di sini</a></p>
+</div>
+<div class="form-wrap up" id="langkah2" style="display:none">
+<div class="steps"><div class="s"><span class="s1"><svg aria-hidden="true" class="ic" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="m5 12 5 5 9-10"></path></svg> Langkah 2 dari 2</span><span class="s2">Verifikasi &amp; Berkas Legalitas</span></div>
+<div class="s"><span class="s1" style="font-weight:500;font-size:14px"><svg aria-hidden="true" class="ic" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg> Data Organisasi</span><span class="s2" style="color:var(--ink);font-weight:600">Berkas Pendukung</span></div></div>
+<div class="sec-t">Verifikasi Identitas Organisasi</div>
+<div class="sec-h">Unggah Berkas Legalitas</div>
+<p class="sec-p">Lampirkan dokumen pendukung resmi untuk memperkuat identitas organisasi dan mempercepat proses verifikasi oleh Admin RuangTumbuh.</p>
+<div class="note"><svg aria-hidden="true" class="ic" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><div><b>Format yang didukung:</b> PDF, PNG, JPG (Maks. 5 MB per berkas). Dokumen dapat diunggah lebih dari satu (SK Kepengurusan, Surat Rekomendasi, Portofolio Kegiatan, dll).</div></div>
+<div id="stitchBerkas">
+<div class="row">
+<div class="field"><div class="label" style="font-size:14.5px;font-weight:500">Kategori Dokumen Baru</div><select class="select" id="s_kategori"><option>SK Kepengurusan / Rektorat</option><option>Surat Rekomendasi Dekanat</option><option>Dokumentasi Struktur Organisasi</option><option>Portofolio Kegiatan</option></select></div>
+<div class="field"><div class="label" style="font-size:14.5px;font-weight:500">Tingkat Kepentingan</div><select class="select" id="s_tingkat"><option>Dokumen Wajib (Utama)</option><option>Dokumen Pendukung</option><option>Opsional</option></select></div>
+</div>
+<div class="drop" id="drop">
+<div class="ic big"><svg aria-hidden="true" class="ic" fill="none" height="30" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="30"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9H7z"></path><path d="m12 12-3 3m3-3 3 3m-3-3v7"></path></svg></div>
+<b>Tarik &amp; lepas berkas ke sini, atau <u onclick="document.getElementById('fi').click()">klik untuk memilih</u></b>
+<p>Penyelenggara wajib menyertakan minimal 1 berkas legalitas resmi kampus.</p>
+<button class="pick" onclick="document.getElementById('fi').click()" type="button"><svg aria-hidden="true" class="ic" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg> Pilih Berkas Dari Komputer</button>
+<input accept=".pdf,.png,.jpg,.jpeg" hidden="" id="fi" multiple="" type="file"/>
+</div>
+<div class="lh"><span><b>Daftar Berkas Terunggah</b><span class="cnt" id="jmlBerkas">0 Berkas</span></span><span id="totalUkuran">Ukuran total: 0 KB / 25 MB</span></div>
+<ul class="files" id="daftarBerkas"></ul>
+<div class="field"><div class="label" style="font-size:14.5px">Catatan Tambahan untuk Verifikator Admin (Opsional)</div><textarea class="input" id="s_catatan" maxlength="500" placeholder="Contoh: SK Pembina sedang dalam proses pembaruan cap basah rektorat, surat pengantar dekanat terlampir."></textarea></div>
+<label class="agree"><input id="s_setuju" type="checkbox"/><span>Saya menyatakan dengan sebenar-benarnya bahwa dokumen yang dilampirkan adalah resmi, sah, dan dapat dipertanggungjawabkan atas nama institusi / organisasi.</span></label>
+<div id="pesanBerkas" role="alert"></div>
+<div class="actions"><button class="btn ghost" id="btnKembali" type="button"><svg aria-hidden="true" class="ic" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg> Kembali</button><button class="btn" id="btnKirim" style="display: inline-flex; align-items: center; justify-content: center; height: 50px;  text-decoration: none; box-sizing: border-box;" type="button">Kirim &amp; Verifikasi <svg aria-hidden="true" class="ic" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="m4 4 16 8-16 8 3-8z"></path></svg></button></div>
+</div>
+<div class="secure"><svg aria-hidden="true" class="ic" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16"><rect height="10" rx="2" width="14" x="5" y="11"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>Data berkas Anda dienkripsi secara aman dan hanya digunakan untuk validasi legalitas.</span></div>
+</div></section></main>
+<iframe id="jogetFrame" src="https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/daftarpenyelenggara/_/formdaftar?embed=true" title="Formulir pendaftaran" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0"></iframe>
+<script>
+(function () {
+  var VERIF = 'https://rii.on.joget.cloud/jw/web/userview/ruangtumbuhnew/verifikasiakun/_/verifikasiakun';
+  var BLOK = ['gmail.com', 'yahoo.com', 'yahoo.co.id', 'outlook.com', 'hotmail.com', 'icloud.com', 'live.com'];
+  var MAKS = 5 * 1024 * 1024;
+  var MAKS_TOTAL = 25 * 1024 * 1024;
+  var MAKS_JUMLAH = 10;
+  var EKSTENSI = ['pdf', 'png', 'jpg', 'jpeg'];
+  var MIME = ['application/pdf', 'image/png', 'image/jpeg'];
+  var PETA = {
+    'SK Kepengurusan / Rektorat': 'sk_kepengurusan',
+    'Surat Rekomendasi Dekanat': 'surat_rekomendasi',
+    'Dokumentasi Struktur Organisasi': 'dokumentasi_struktur',
+    'Portofolio Kegiatan': 'portofolio_kegiatan'
+  };
+  var TINGKAT = {
+    'Dokumen Wajib (Utama)': ['Wajib / Utama', false],
+    'Dokumen Pendukung': ['Pendukung', true],
+    'Opsional': ['Opsional', true]
+  };
+  var berkas = [];
+  var timer = null;
+  var sibuk = false;
+
+  function el(id) { return document.getElementById(id); }
+
+  function pesan(teks) {
+    var b = el('pesanDaftar');
+    b.textContent = teks;
+    b.style.display = (teks === '') ? 'none' : 'block';
+  }
+
+  function pesanB(teks, info) {
+    var b = el('pesanBerkas');
+    b.textContent = teks;
+    b.className = info ? 'info' : '';
+    b.style.display = (teks === '') ? 'none' : 'block';
+  }
+
+  function simpan(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function langkah(n) {
+    el('langkah1').style.display = (n === 1) ? '' : 'none';
+    el('langkah2').style.display = (n === 2) ? '' : 'none';
+    el('rtSide').className = 'form-side ' + (n === 1 ? 's1' : 's2');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function ukuran(b) {
+    if (Math.min(b, 1048576) === 1048576) { return (b / 1048576).toFixed(2) + ' MB'; }
+    return Math.max(1, Math.round(b / 1024)) + ' KB';
+  }
+
+  function svgIkon(d, ukur) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('width', ukur);
+    s.setAttribute('height', ukur);
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '2');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    s.appendChild(p);
+    return s;
+  }
+
+  function tombolIkon(label, d, aksi) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'icbtn';
+    b.setAttribute('aria-label', label);
+    b.appendChild(svgIkon(d, 18));
+    b.addEventListener('click', aksi);
+    return b;
+  }
+
+  function render() {
+    var ul = el('daftarBerkas');
+    while (ul.firstChild) { ul.removeChild(ul.firstChild); }
+    var total = 0, i;
+    for (i = 0; i !== berkas.length; i += 1) {
+      (function (item, idx) {
+        total += item.file.size;
+        var li = document.createElement('li');
+        var fi = document.createElement('span');
+        fi.className = 'fi';
+        fi.appendChild(svgIkon('M6 3h8l4 4v14H6z M14 3v4h4M9 13h6M9 17h6', 22));
+        var fm = document.createElement('div');
+        fm.className = 'fm';
+        var fn = document.createElement('div');
+        fn.className = 'fn';
+        fn.textContent = item.file.name;
+        var fs = document.createElement('div');
+        fs.className = 'fs';
+        fs.textContent = ukuran(item.file.size) + ' • ' + item.kategori + ' • Siap diunggah';
+        fm.appendChild(fn);
+        fm.appendChild(fs);
+        var tag = document.createElement('span');
+        tag.className = TINGKAT[item.tingkat][1] ? 'tag g' : 'tag';
+        tag.textContent = TINGKAT[item.tingkat][0];
+        li.appendChild(fi);
+        li.appendChild(fm);
+        li.appendChild(tag);
+        li.appendChild(tombolIkon('Lihat', 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0', function () {
+          var u = URL.createObjectURL(item.file);
+          window.open(u, '_blank', 'noopener');
+          setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        }));
+        li.appendChild(tombolIkon('Hapus', 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', function () {
+          berkas.splice(idx, 1);
+          render();
+        }));
+        ul.appendChild(li);
+      })(berkas[i], i);
+    }
+    el('jmlBerkas').textContent = berkas.length + ' Berkas';
+    el('totalUkuran').textContent = 'Ukuran total: ' + ukuran(total) + ' / 25 MB';
+  }
+
+  function tambah(daftar) {
+    pesanB('');
+    var kategori = el('s_kategori').value;
+    var tingkat = el('s_tingkat').value;
+    var i, f, ext, total = 0, j, ditolak = [];
+    for (j = 0; j !== berkas.length; j += 1) { total += berkas[j].file.size; }
+    for (i = 0; i !== daftar.length; i += 1) {
+      f = daftar[i];
+      ext = f.name.split('.').pop().toLowerCase();
+      var mimeBuruk = false;
+      if (f.type !== '') { mimeBuruk = (MIME.indexOf(f.type) === -1); }
+      if (EKSTENSI.indexOf(ext) === -1 || mimeBuruk) {
+        ditolak.push(f.name + ' (format tidak didukung)');
+      } else if (Math.min(f.size, MAKS) !== f.size) {
+        ditolak.push(f.name + ' (lebih dari 5 MB)');
+      } else if (f.size === 0) {
+        ditolak.push(f.name + ' (berkas kosong)');
+      } else if (Math.min(total + f.size, MAKS_TOTAL) !== total + f.size) {
+        ditolak.push(f.name + ' (melebihi total 25 MB)');
+      } else if (berkas.length === MAKS_JUMLAH) {
+        ditolak.push(f.name + ' (maksimal 10 berkas)');
+      } else {
+        berkas.push({ file: f, kategori: kategori, tingkat: tingkat });
+        total += f.size;
+      }
+    }
+    render();
+    if (ditolak.length !== 0) { pesanB('Tidak dapat ditambahkan: ' + ditolak.join('; ') + '.'); }
+  }
+
+  /* ---------- langkah 1: validasi isian data ---------- */
+  function validasi() {
+    var org = el('s_org').value.trim();
+    var email = el('s_email').value.trim().toLowerCase();
+    var hp = el('s_hp').value.trim();
+    var pw = el('s_pw').value;
+    var pw2 = el('s_pw2').value;
+
+    if (org === '' || email === '' || hp === '' || pw === '') { return 'Lengkapi semua isian yang wajib.'; }
+    var at = email.indexOf('@');
+    if (Math.min(at, 1) !== 1 || at !== email.lastIndexOf('@') || email.indexOf(' ') !== -1) { return 'Format email tidak valid.'; }
+    var dom = email.substring(at + 1);
+    if (Math.min(dom.indexOf('.'), 1) !== 1 || dom.charAt(dom.length - 1) === '.') { return 'Format email tidak valid.'; }
+    var i;
+    for (i = 0; i !== BLOK.length; i += 1) {
+      if (dom === BLOK[i]) { return 'Gunakan email resmi instansi, bukan email pribadi.'; }
+    }
+    if (/^[0-9+ ()-]+$/.test(hp) === false || Math.min(hp.length, 8) !== 8) { return 'Nomor kontak tidak valid.'; }
+    if (Math.min(pw.length, 8) !== 8) { return 'Kata sandi minimal 8 karakter.'; }
+    if (pw !== pw2) { return 'Konfirmasi kata sandi tidak sama.'; }
+    return '';
+  }
+
+  /* ---------- satu form Joget di iframe ---------- */
+  function dokumen() {
+    var fr = el('jogetFrame');
+    try { return fr.contentDocument; } catch (e) { return null; }
+  }
+
+  function formJoget(d) {
+    if (!d) { return null; }
+    var x = d.querySelector('input[name=nama_organisasi]');
+    while (x) {
+      if (x.tagName === 'FORM') { return x; }
+      x = x.parentNode;
+    }
+    return null;
+  }
+
+  function isi(f, nama, nilai) {
+    var x = f.querySelector('[name=' + nama + ']');
+    if (!x) { return false; }
+    if (x.tagName === 'SELECT') {
+      var k;
+      for (k = 0; k !== x.options.length; k += 1) {
+        if (x.options[k].value === nilai || x.options[k].text.trim() === nilai) { x.selectedIndex = k; break; }
+      }
+    } else {
+      x.value = nilai;
+    }
+    var W = el('jogetFrame').contentWindow;
+    x.dispatchEvent(new W.Event('input', { bubbles: true }));
+    x.dispatchEvent(new W.Event('change', { bubbles: true }));
+    return true;
+  }
+
+  function pasang(f, id, daftar) {
+    var W = el('jogetFrame').contentWindow;
+    var sel = f.querySelector('[name=' + id + ']');
+    if (!sel) { return null; }
+    var induk = sel, zona = null, tingkat = 0, i;
+    while (induk) {
+      if (tingkat === 8) { break; }
+      zona = induk.querySelector ? induk.querySelector('.dropzone') : null;
+      if (zona) { break; }
+      induk = induk.parentNode;
+      tingkat += 1;
+    }
+    if (!zona) { return null; }
+    var dz = null;
+    try { dz = W.Dropzone.forElement(zona); } catch (er) { dz = null; }
+    if (dz) {
+      for (i = 0; i !== daftar.length; i += 1) { dz.addFile(daftar[i]); }
+    } else {
+      var dt = new W.DataTransfer();
+      for (i = 0; i !== daftar.length; i += 1) { dt.items.add(daftar[i]); }
+      zona.dispatchEvent(new W.DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    }
+    return { dz: dz, zona: zona, jumlah: daftar.length };
+  }
+
+  function selesai(teks, muatUlang) {
+    clearInterval(timer);
+    sibuk = false;
+    el('btnKirim').disabled = false;
+    pesanB(teks);
+    if (muatUlang) {
+      var fr = el('jogetFrame');
+      fr.src = fr.src;
+    }
+  }
+
+  function teksGalat(d) {
+    var g = d.querySelectorAll('.form-error-message');
+    var t = '', i;
+    for (i = 0; i !== g.length; i += 1) {
+      if (g[i].textContent.trim() !== '') { t += g[i].textContent.trim() + '. '; }
+    }
+    return t;
+  }
+
+  function pantauHasil() {
+    var n = 0;
+    clearInterval(timer);
+    timer = setInterval(function () {
+      n += 1;
+      var d = dokumen();
+      if (d === null) { return; }
+      var W = el('jogetFrame').contentWindow;
+      var dimuatUlang = (W.rtTanda !== 1);
+      var f = formJoget(d);
+      var teks = d.body ? d.body.innerText : '';
+
+      if (d.querySelector('.form-error-message, .form-errors') !== null) {
+        var rinci = teksGalat(d);
+        selesai('Pendaftaran ditolak server. ' + rinci + 'Periksa isian lalu coba lagi.', true);
+        return;
+      }
+      if (/submitted/i.test(teks)) {
+        clearInterval(timer);
+        location.href = VERIF;
+        return;
+      }
+      if (dimuatUlang) {
+        var sisa = false;
+        if (f !== null) { sisa = (f.querySelector('input[name=nama_organisasi]').value !== ''); }
+        if (sisa) {
+          selesai('Pendaftaran ditolak server. Email mungkin sudah terdaftar atau ada isian wajib yang belum terisi.', true);
+        } else {
+          clearInterval(timer);
+          location.href = VERIF;
+        }
+        return;
+      }
+      if (n === 40) { selesai('Tidak ada respons dari server. Periksa apakah akun sudah terbentuk, lalu coba lagi.', true); }
+    }, 500);
+  }
+
+  function kirimForm(f) {
+    var tombol = f.querySelector('[type=submit]');
+    if (!tombol) { selesai('Tombol kirim form tidak ditemukan.', false); return; }
+    el('jogetFrame').contentWindow.rtTanda = 1;
+    pesanB('Mengirim data...', true);
+    simpan('rt_email', el('s_email').value.trim().toLowerCase());   /* hanya email, tidak pernah kata sandi */
+    tombol.click();
+    pantauHasil();
+  }
+
+  function tungguUnggah(f, entri) {
+    var n = 0;
+    clearInterval(timer);
+    timer = setInterval(function () {
+      n += 1;
+      var i, j, sukses, semua = true, galatUp = false, en;
+      for (i = 0; i !== entri.length; i += 1) {
+        en = entri[i];
+        if (en.dz) {
+          sukses = 0;
+          for (j = 0; j !== en.dz.files.length; j += 1) {
+            if (en.dz.files[j].status === 'error') { galatUp = true; }
+            if (en.dz.files[j].status === 'success') { sukses += 1; }
+          }
+        } else {
+          sukses = en.zona.parentNode.querySelectorAll('ul.form-fileupload-value li').length;
+        }
+        if (sukses !== en.jumlah) { semua = false; }
+      }
+      if (galatUp) {
+        selesai('Salah satu berkas ditolak server (format, ukuran, atau jumlah melebihi batas). Hapus lalu coba lagi.', true);
+        return;
+      }
+      if (semua) {
+        clearInterval(timer);
+        kirimForm(f);
+        return;
+      }
+      if (n === 120) { selesai('Unggah berkas terlalu lama. Periksa koneksi lalu coba lagi.', true); }
+    }, 500);
+  }
+
+  function kirim() {
+    if (sibuk) { return; }
+    pesanB('');
+    var galat = validasi();
+    if (galat !== '') { langkah(1); pesan(galat); return; }
+
+    var i, ada = false;
+    for (i = 0; i !== berkas.length; i += 1) {
+      if (PETA[berkas[i].kategori] === 'sk_kepengurusan') { ada = true; }
+    }
+    if (!ada) { pesanB('Unggah minimal satu berkas SK Kepengurusan / Rektorat.'); return; }
+    if (!el('s_setuju').checked) { pesanB('Centang pernyataan keabsahan dokumen terlebih dahulu.'); return; }
+
+    var f = formJoget(dokumen());
+    if (!f) { pesanB('Formulir belum siap. Tunggu sebentar, lalu coba lagi.'); return; }
+
+    var peta = [
+      ['nama_organisasi', el('s_org').value.trim()],
+      ['jenis_penyelenggara', el('s_jenis').value],
+      ['email', el('s_email').value.trim().toLowerCase()],
+      ['nomor_kontak', el('s_hp').value.trim()],
+      ['kampus_sasaran', el('s_target').value],
+      ['password', el('s_pw').value],
+      ['konfirmasi_password', el('s_pw2').value],
+      ['catatan_admin', el('s_catatan').value.trim()]
+    ];
+    var hilang = [], j;
+    for (j = 0; j !== peta.length; j += 1) {
+      if (isi(f, peta[j][0], peta[j][1]) === false) { hilang.push(peta[j][0]); }
+    }
+    if (hilang.length !== 0) {
+      pesanB('Field form Joget tidak ditemukan: ' + hilang.join(', ') + '. Samakan ID field di Form Builder.');
+      return;
+    }
+
+    var kelompok = {}, id, urut = [];
+    for (i = 0; i !== berkas.length; i += 1) {
+      id = PETA[berkas[i].kategori];
+      if (!kelompok[id]) { kelompok[id] = []; urut.push(id); }
+      kelompok[id].push(berkas[i].file);
+    }
+
+    sibuk = true;
+    el('btnKirim').disabled = true;
+    pesanB('Mengunggah berkas...', true);
+    var gagalPasang = [], entri = [], hasilPasang;
+    for (i = 0; i !== urut.length; i += 1) {
+      hasilPasang = pasang(f, urut[i], kelompok[urut[i]]);
+      if (hasilPasang === null) { gagalPasang.push(urut[i]); } else { entri.push(hasilPasang); }
+    }
+    if (gagalPasang.length !== 0) {
+      selesai('Field berkas Joget tidak ditemukan: ' + gagalPasang.join(', ') + '. Samakan ID field di Form Builder.', false);
+      return;
+    }
+    tungguUnggah(f, entri);
+  }
+
+  /* ---------- pemasangan peristiwa ---------- */
+  var zona = el('drop');
+  var input = el('fi');
+  ['dragenter', 'dragover'].forEach(function (e) {
+    zona.addEventListener(e, function (ev) { ev.preventDefault(); zona.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (e) {
+    zona.addEventListener(e, function (ev) { ev.preventDefault(); zona.classList.remove('over'); });
+  });
+  zona.addEventListener('drop', function (ev) {
+    if (ev.dataTransfer) { tambah(ev.dataTransfer.files); }
+  });
+  input.addEventListener('change', function () {
+    tambah(input.files);
+    input.value = '';
+  });
+  el('btnKirim').addEventListener('click', kirim);
+  el('btnKembali').addEventListener('click', function () { pesanB(''); langkah(1); });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t) {
+      if (t.id === 'btnLanjut') {
+        e.preventDefault();
+        pesan('');
+        var g = validasi();
+        if (g !== '') { pesan(g); return; }
+        langkah(2);
+        return;
+      }
+      t = t.parentNode;
+    }
+  }, true);
+  render();
+})();
+
+</script>
