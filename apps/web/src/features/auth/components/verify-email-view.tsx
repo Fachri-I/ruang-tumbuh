@@ -1,11 +1,9 @@
 "use client";
 
 import { EmailSchema, type TokenAccountType } from "@ruang-tumbuh/shared";
-import { ArrowLeft, LoaderCircle, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Alert } from "@/components/feedback/alert";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
 import { loginPath } from "@/lib/auth/guards";
@@ -44,6 +42,10 @@ const HEADINGS: Record<Phase["kind"], string> = {
  * terkirim, berhasil, tautan tidak valid atau kedaluwarsa, dan terlalu banyak
  * permintaan. A-03 dipanggil sekali saat token tersedia; token langsung
  * dihapus dari URL dengan `history.replaceState` (S-05).
+ *
+ * Desain mengikuti:
+ * - Desktop: `docs/design-stitch/mahasiswa/P-05_verifikasi-email/desktop/index.html`
+ * - Mobile: `docs/design-stitch/mahasiswa/P-05_verifikasi-email/mobile-375/index.html`
  */
 export function VerifyEmailView({
   initialToken,
@@ -69,14 +71,12 @@ export function VerifyEmailView({
       error.code === "TOKEN_INVALID_OR_EXPIRED"
     ) {
       setPhase({ kind: "invalid" });
-
       return;
     }
 
     if (error instanceof ApiError && error.status === 429) {
       setCooldown(error.retryAfter ?? 60);
       setPhase({ kind: "rate-limited" });
-
       return;
     }
 
@@ -133,7 +133,6 @@ export function VerifyEmailView({
       setEmailError(
         parsed.error.issues[0]?.message ?? "Format email tidak valid",
       );
-
       return;
     }
 
@@ -149,7 +148,6 @@ export function VerifyEmailView({
       if (error instanceof ApiError && error.status === 429) {
         setCooldown(error.retryAfter ?? 60);
         setPhase({ kind: "rate-limited" });
-
         return;
       }
 
@@ -167,7 +165,6 @@ export function VerifyEmailView({
         ? "/organizer/verification"
         : loginPath("/organizer/verification");
     }
-
     return "/login";
   }
 
@@ -181,15 +178,26 @@ export function VerifyEmailView({
         ? "Kirim tautan baru"
         : "Kirim ulang";
 
+  const isSuccess = phase.kind === "success";
+  const isError = phase.kind === "error" || phase.kind === "invalid";
+  const isRateLimited = phase.kind === "rate-limited";
+  const isCheckingEmail = phase.kind === "check-email" || phase.kind === "verifying";
+
   return (
-    <section className="flex w-full flex-col gap-[var(--space-6)] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-8)] shadow-sm">
-      <div className="flex flex-col gap-[var(--space-3)]">
-        <h1 className="text-h2 font-bold tracking-tight text-text">
+    <section
+      className="w-full max-w-[420px] bg-white rounded-2xl p-8 shadow-sm flex flex-col gap-6 lg:rounded-[16px]"
+      aria-labelledby="verify-email-heading"
+    >
+      <div className="flex flex-col gap-3">
+        <h1
+          id="verify-email-heading"
+          className="font-bold tracking-tight text-text text-[28px] leading-[36px]"
+        >
           {HEADINGS[phase.kind]}
         </h1>
 
-        {phase.kind === "check-email" ? (
-          <p className="text-body text-text-muted">
+        {isCheckingEmail ? (
+          <p className="text-body text-text-muted leading-5">
             Kami telah mengirimkan tautan verifikasi ke{" "}
             <span className="font-semibold text-text">
               {email || "alamat email Anda"}
@@ -199,14 +207,20 @@ export function VerifyEmailView({
         ) : null}
 
         {phase.kind === "verifying" ? (
-          <p
-            role="status"
-            className="flex items-center gap-[var(--space-2)] text-body text-text-muted"
-          >
-            <LoaderCircle
+          <p role="status" className="flex items-center gap-2 text-body text-text-muted">
+            <svg
               aria-hidden="true"
               className="size-4 animate-spin text-primary"
-            />
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+              <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+            </svg>
             Memverifikasi tautan Anda...
           </p>
         ) : null}
@@ -234,61 +248,120 @@ export function VerifyEmailView({
         ) : null}
       </div>
 
-      {phase.kind === "success" ? (
-        <Alert tone="success">Email terverifikasi.</Alert>
+      {isSuccess ? (
+        <div
+          className="bg-success-bg border border-success-border rounded-lg p-3 flex items-center gap-2.5"
+          role="status"
+        >
+          <span className="material-symbols-outlined text-success-ink text-[20px] select-none">
+            check_circle
+          </span>
+          <span className="font-body text-sm font-medium text-success-ink leading-none">
+            Email terverifikasi.
+          </span>
+        </div>
+      ) : sent ? (
+        <div
+          className="bg-success-bg border border-success-border rounded-lg p-3 flex items-center gap-2.5"
+          role="status"
+        >
+          <span className="material-symbols-outlined text-success-ink text-[20px] select-none">
+            check_circle
+          </span>
+          <span className="font-body text-sm font-medium text-success-ink leading-none">
+            Tautan baru terkirim.
+          </span>
+        </div>
       ) : null}
 
-      {sent ? <Alert tone="success">Tautan baru terkirim.</Alert> : null}
-
-      {phase.kind === "invalid" ? (
-        <Alert tone="danger">Tautan tidak valid atau sudah kedaluwarsa.</Alert>
+      {isError ? (
+        <div
+          className="bg-danger-bg border border-danger-border rounded-lg p-3 flex items-center gap-2.5"
+          role="alert"
+        >
+          <span className="material-symbols-outlined text-danger text-[20px] select-none">
+            error
+          </span>
+          <span className="font-body text-sm font-medium text-danger leading-none">
+            {phase.kind === "invalid"
+              ? "Tautan tidak valid atau sudah kedaluwarsa."
+              : phase.message}
+          </span>
+        </div>
       ) : null}
 
-      {phase.kind === "rate-limited" ? (
-        <Alert tone="warning">
-          Terlalu banyak permintaan. Coba lagi nanti.
-        </Alert>
+      {isRateLimited ? (
+        <div
+          className="bg-warning-bg border border-warning-border rounded-lg p-3 flex items-center gap-2.5"
+          role="alert"
+        >
+          <span className="material-symbols-outlined text-warning-ink text-[20px] select-none">
+            warning
+          </span>
+          <span className="font-body text-sm font-medium text-warning-ink leading-none">
+            Terlalu banyak permintaan. Coba lagi nanti.
+          </span>
+        </div>
       ) : null}
 
-      {phase.kind === "error" ? (
-        <Alert tone="danger">{phase.message}</Alert>
+      {resendError ? (
+        <div
+          className="bg-danger-bg border border-danger-border rounded-lg p-3 flex items-center gap-2.5"
+          role="alert"
+        >
+          <span className="material-symbols-outlined text-danger text-[20px] select-none">
+            error
+          </span>
+          <span className="font-body text-sm font-medium text-danger leading-none">
+            {resendError}
+          </span>
+        </div>
       ) : null}
 
-      {resendError ? <Alert tone="danger">{resendError}</Alert> : null}
-
-      {phase.kind === "success" ? (
+      {isSuccess ? (
         <Button
-          className="w-full"
+          className="w-full min-h-[44px] rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
           onClick={() => router.push(successTarget(phase.accountType))}
         >
-          {phase.accountType === "ORGANIZER" &&
-          sessionAccountType === "ORGANIZER"
+          {phase.accountType === "ORGANIZER" && sessionAccountType === "ORGANIZER"
             ? "Lanjut unggah dokumen"
             : "Masuk"}
         </Button>
-      ) : null}
-
-      {phase.kind === "error" && initialToken ? (
+      ) : phase.kind === "error" && initialToken ? (
         <Button
-          className="w-full"
+          className="w-full min-h-[44px] rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
           onClick={retryVerification}
           disabled={verify.isPending}
           aria-busy={verify.isPending}
         >
           {verify.isPending ? (
-            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-          ) : null}
-          Coba lagi
+            <>
+              <svg
+                aria-hidden="true"
+                className="size-4 animate-spin mr-2"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+              </svg>
+              Memproses...
+            </>
+          ) : (
+            "Coba lagi"
+          )}
         </Button>
       ) : null}
 
-      {phase.kind === "check-email" ||
-      phase.kind === "invalid" ||
-      phase.kind === "rate-limited" ? (
+      {(isCheckingEmail || isError || isRateLimited) ? (
         <form
           noValidate
           onSubmit={handleResend}
-          className="flex flex-col gap-[var(--space-4)]"
+          className="flex flex-col gap-4"
         >
           {showEmailInput ? (
             <TextField
@@ -309,34 +382,57 @@ export function VerifyEmailView({
 
           <Button
             type="submit"
-            className="w-full"
+            className="w-full min-h-[44px] flex items-center justify-center transition-colors font-semibold text-sm rounded-lg"
             disabled={resendDisabled}
             aria-busy={resend.isPending}
           >
             {resend.isPending ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 animate-spin"
-              />
-            ) : null}
-            {resendLabel}
+              <>
+                <svg
+                  aria-hidden="true"
+                  className="size-4 animate-spin mr-2"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                  <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                </svg>
+                Memproses...
+              </>
+            ) : resendDisabled ? (
+              <>
+                <span className="bg-surface-variant text-text-muted cursor-not-allowed rounded-lg px-3 py-1.5">
+                  {resendLabel}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary rounded-lg px-3 py-1.5 shadow-sm">
+                  {resendLabel}
+                </span>
+              </>
+            )}
           </Button>
         </form>
       ) : null}
 
       {phase.kind === "check-email" ? (
-        <p className="flex items-center justify-center gap-[var(--space-1)] text-small text-text-muted">
-          <MailCheck aria-hidden="true" className="size-4" />
+        <p className="flex items-center justify-center gap-1.5 text-sm text-text-muted">
+          <span className="material-symbols-outlined text-[16px]">schedule</span>
           Tautan berlaku 24 jam.
         </p>
       ) : null}
 
-      {phase.kind !== "success" ? (
+      {!isSuccess ? (
         <Link
           href="/login"
-          className="flex items-center justify-center gap-[var(--space-1)] text-body font-semibold text-primary-ink underline-offset-2 hover:underline"
+          className="flex items-center justify-center gap-1.5 text-body font-semibold text-primary-ink hover:underline"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" />
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           Ke halaman masuk
         </Link>
       ) : null}

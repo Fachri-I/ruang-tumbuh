@@ -1,0 +1,83 @@
+- generic [active] [ref=f8e11]:
+  - button "Open Next.js Dev Tools" [ref=f8e6] [cursor=pointer]
+  - alert [ref=f8e10]
+  - generic [ref=f8e12]:
+    - link "Lewati ke konten utama" [ref=f8e13] [cursor=pointer]:
+      - /url: "#main"
+    - banner [ref=f8e14]:
+      - generic [ref=f8e15]:
+        - link "Ruang Tumbuh — beranda" [ref=f8e16] [cursor=pointer]:
+          - /url: /
+          - generic [aria-hidden] [ref=f8e17]: R
+          - generic [ref=f8e18]: Ruang Tumbuh
+        - navigation "Navigasi utama" [ref=f8e19]:
+          - link "Jelajah" [ref=f8e20] [cursor=pointer]:
+            - /url: /
+          - link "Kegiatan" [ref=f8e21] [cursor=pointer]:
+            - /url: /
+          - link "Tentang Kami" [ref=f8e22] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f8e23]:
+          - link "Masuk" [ref=f8e24] [cursor=pointer]:
+            - /url: /login
+          - link "Daftar" [ref=f8e25] [cursor=pointer]:
+            - /url: /signup
+    - main [ref=f8e27]:
+      - region "Kegiatan terbaru" [ref=f8e28]:
+        - generic [ref=f8e29]:
+          - paragraph [ref=f8e30]: Katalog kegiatan
+          - heading "Temukan kegiatan kampus" [level=1] [ref=f8e31]
+          - paragraph [ref=f8e32]: Lihat kegiatan terbaru dari organisasi kampus dan daftar dalam beberapa klik.
+        - generic [ref=f8e33]:
+          - heading "Kegiatan terbaru" [level=2] [ref=f8e34]
+          - paragraph [ref=f8e35]: Menampilkan 6 kegiatan
+        - generic [ref=f8e36]:
+          - 'link "Seminar Seminar Karier: Jalur Beasiswa Luar Negeri HMJ Ekonomi Syariah UIN Walisongo Minggu, 15 Nov 2026, 10.00 WIB Aula Kampus 3 UIN Walisongo Ditutup hari ini 88 / 150 terisi 59%" [ref=f8e37] [cursor=pointer]':
+            - /url: /events/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+            - generic [ref=f8e38]:
+              - generic [ref=f8e42]: Seminar
+              - 'heading "Seminar Karier: Jalur Beasiswa Luar Negeri" [level=3] [ref=f8e44]'
+              - paragraph [ref=f8e45]: HMJ Ekonomi Syariah UIN Walisongo
+              - generic [ref=f8e46]:
+                - generic [ref=f8e47]: Minggu, 15 Nov 2026, 10.00 WIB
+                - generic [ref=f8e51]: Aula Kampus 3 UIN Walisongo
+                - generic [ref=f8e56]: Ditutup hari ini
+            - generic [ref=f8e64]:
+              - generic [ref=f8e65]: 88 / 150 terisi
+              - generic [ref=f8e66]: 59%
+          - link "Workshop Kuota Penuh Workshop Desain Poster dengan Figma BEM Fakultas Sains dan Teknologi Jumat, 20 Nov 2026, 09.00 WIB Lab Multimedia Gedung B 40 / 40 terisi 100%" [ref=f8e67] [cursor=pointer]:
+            - /url: /events/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+            - generic [ref=f8e68]:
+              - generic [ref=f8e72]:
+                - generic [ref=f8e73]: Workshop
+                - generic [ref=f8e74]: Kuota Penuh
+              - heading "Workshop Desain Poster dengan Figma" [level=3] [ref=f8e75]
+              - paragraph [ref=f8e76]: BEM Fakultas Sains dan Teknologi
+              - generic [ref=f8e77]:
+                - generic [ref=f8e78]: Jumat, 20 Nov 2026, 09.00 WIB
+                - generic [ref=f8e82]: Lab Multimedia Gedung B
+            - generic [ref=f8e90]:
+              - generic [ref=f8e91]: 40 / 40 terisi
+              - generic [ref=f8e92]: 100%
+          - link "Kepanitiaan Open Recruitment Panitia PKKMB 2027 BEM Fakultas Sains dan Teknologi Selasa, 1 Des 2026, 08.00 WIB Sekretariat BEM FST 12 / 60 terisi 20%" [ref=f8e93] [cursor=pointer]:
+            - /url: /events/cccccccc-cccc-4ccc-8ccc-cccccccccccc
+            - generic [ref=f8e94]:
+              - generic [ref=f8e98]: Kepanitiaan
+              - heading "Open Recruitment Panitia PKKMB 2027" [level=3] [ref=f8e100]
+              - paragraph [ref=f8e101]: BEM Fakultas Sains dan Teknologi
+              - generic [ref=f8e102]:
+                - generic [ref=f8e103]: Selasa, 1 Des 2026, 08.00 WIB
+                - generic [ref=f8e107]: Sekretariat BEM FST
+            - generic [ref=f8e115]:
+              - generic [ref=f8e116]: 12 / 60 terisi
+              - generic [ref=f8e117]: 20%
+        - navigation "Navigasi halaman" [ref=f8e119]:
+          - button "Sebelumnya" [disabled] [ref=f8e120]
+          - generic [ref=f8e121]: Halaman 1 dari 1
+          - button "Berikutnya" [disabled] [ref=f8e122]
+    - contentinfo [ref=f8e123]:
+      - generic [ref=f8e124]:
+        - generic [ref=f8e125]:
+          - generic [aria-hidden] [ref=f8e126]: R
+          - generic [ref=f8e127]: Ruang Tumbuh
+        - paragraph [ref=f8e128]: © 2025 Ruang Tumbuh. Platform Kolaborasi & Pengembangan Diri.

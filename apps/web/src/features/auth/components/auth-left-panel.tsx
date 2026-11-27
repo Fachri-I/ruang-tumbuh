@@ -3,16 +3,23 @@
 import { Building2 } from "lucide-react";
 
 /**
- * Panel kiri gradien biru + ilustrasi gedung (design-stitch exact match).
- * Dipakai halaman Login (P-04), Signup Mahasiswa (P-03), Signup Penyelenggara (P-03).
- * Acuan visual: `docs/design-stitch/mahasiswa/P-04_login/desktop/index.html`
+ * Panel kiri gradien biru + ilustrasi gedung (design-stitch exact match untuk P-03).
+ * Acuan visual: `docs/design-stitch/mahasiswa/P-03_daftar-akun/desktop/index.html`
+ * dan `docs/design-stitch/mahasiswa/P-04_login/desktop/index.html`
  */
 export function AuthLeftPanel() {
   return (
-    <aside className="hidden lg:block relative w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px] lg:p-[56px_64px] flex flex-col text-white">
+    <aside
+      className="relative hidden lg:block w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px_64px_0] flex flex-col text-white"
+      aria-hidden="true"
+    >
       {/* Decorative circles */}
-      <span className="absolute top-[-300px] right-[-120px] size-[520px] rounded-full border border-white/12 pointer-events-none" aria-hidden="true" />
-      <span className="absolute bottom-[-480px] left-[-200px] size-[760px] rounded-full border border-white/12 pointer-events-none" aria-hidden="true" />
+      <span
+        className="absolute top-[-300px] right-[-120px] size-[520px] rounded-full border border-white/12 pointer-events-none"
+      />
+      <span
+        className="absolute bottom-[-480px] left-[-200px] size-[760px] rounded-full border border-white/12 pointer-events-none"
+      />
 
       {/* Logo */}
       <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
@@ -36,8 +43,8 @@ export function AuthLeftPanel() {
       </div>
 
       {/* Decorative pills */}
-      <span className="absolute bottom-[260px] left-[110px] size-14 rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
-      <span className="absolute bottom-[280px] right-[150px] size-14 rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
+      <span className="absolute bottom-[260px] left-[110px] size-[64px] h-[14px] rounded-full bg-white/22 pointer-events-none" />
+      <span className="absolute bottom-[280px] right-[150px] size-[56px] h-[14px] rounded-full bg-white/22 pointer-events-none" />
 
       {/* Building illustration */}
       <svg

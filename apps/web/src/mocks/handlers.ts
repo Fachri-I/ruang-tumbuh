@@ -33,6 +33,7 @@ import {
   listMockAdminVerifications,
   mockTicketCode,
   organizerEventFixture,
+  type AccountFixture,
   type AdminVerificationFixture,
   type EventDetailFixture,
   type OrganizerEventFixture,
@@ -947,30 +948,49 @@ export const handlers = [
       );
     }
 
+    let account: AccountFixture | null = null;
     if (email === STUDENT_ACCOUNT.email) {
-      return HttpResponse.json({ data: { account: STUDENT_ACCOUNT } });
+      account = STUDENT_ACCOUNT;
+    } else if (email === ORGANIZER_ACCOUNT.email) {
+      account = ORGANIZER_ACCOUNT;
+    } else if (email === PENDING_ORGANIZER_ACCOUNT.email) {
+      account = PENDING_ORGANIZER_ACCOUNT;
+    } else {
+      return jsonError(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah");
     }
 
-    if (email === ORGANIZER_ACCOUNT.email) {
-      return HttpResponse.json({ data: { account: ORGANIZER_ACCOUNT } });
-    }
-
-    if (email === PENDING_ORGANIZER_ACCOUNT.email) {
-      return HttpResponse.json({
-        data: { account: PENDING_ORGANIZER_ACCOUNT },
-      });
-    }
-
-    return jsonError(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah");
+    // Set session cookie for mock API (mirrors real API behavior)
+    const cookie = `__Host-rt_session=mock; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
+    return HttpResponse.json(
+      { data: { account } },
+      { headers: { "Set-Cookie": cookie } }
+    );
   }),
 
-  http.get(`${API}/auth/me`, () =>
-    HttpResponse.json({ data: STUDENT_ACCOUNT }),
-  ),
+  http.get(`${API}/auth/me`, ({ request }) => {
+    const cookie = request.headers.get("cookie") ?? "";
+    // Return account based on cookie presence (mock behavior)
+    if (!cookie.includes("rt_session")) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    // In a real scenario, we'd decode the JWT to get the account type.
+    // For mock, we check which test email was used based on a custom header or default to student.
+    // Since MSW browser doesn't easily share cookie state with server, we default to student
+    // but allow override via x-mock-account header for testing.
+    const mockAccountType = request.headers.get("x-mock-account") ?? "student";
+    let account: AccountFixture = STUDENT_ACCOUNT;
+    if (mockAccountType === "organizer") account = ORGANIZER_ACCOUNT;
+    else if (mockAccountType === "pending_organizer") account = PENDING_ORGANIZER_ACCOUNT;
+    return HttpResponse.json({ data: account });
+  }),
 
   http.post(
     `${API}/auth/logout`,
-    () => new HttpResponse(null, { status: 204 }),
+    () =>
+      new HttpResponse(null, {
+        status: 204,
+        headers: { "Set-Cookie": "__Host-rt_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" },
+      }),
   ),
 
   http.post(`${API}/admin/auth/login`, async ({ request }) => {
@@ -998,16 +1018,29 @@ export const handlers = [
       );
     }
 
-    return HttpResponse.json({ data: { account: ADMIN_ACCOUNT } });
+    // Set admin session cookie
+    const cookie = `__Host-rt_admin=mock; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
+    return HttpResponse.json(
+      { data: { account: ADMIN_ACCOUNT } },
+      { headers: { "Set-Cookie": cookie } }
+    );
   }),
 
-  http.get(`${API}/admin/auth/me`, () =>
-    HttpResponse.json({ data: ADMIN_ACCOUNT }),
-  ),
+  http.get(`${API}/admin/auth/me`, ({ request }) => {
+    const cookie = request.headers.get("cookie") ?? "";
+    if (!cookie.includes("rt_admin")) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi admin yang valid");
+    }
+    return HttpResponse.json({ data: ADMIN_ACCOUNT });
+  }),
 
   http.post(
     `${API}/admin/auth/logout`,
-    () => new HttpResponse(null, { status: 204 }),
+    () =>
+      new HttpResponse(null, {
+        status: 204,
+        headers: { "Set-Cookie": "__Host-rt_admin=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" },
+      }),
   ),
 
   http.get(`${API}/admin/verifications`, ({ request }) => {

@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
+    "dev:mock": "node -e \"require('node:child_process').execSync('pnpm dev', { stdio: 'inherit', env: { ...process.env, NEXT_PUBLIC_API_MOCKING: 'enabled' } })\"",
     "build": "next build --webpack",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",

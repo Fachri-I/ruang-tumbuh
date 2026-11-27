@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
 import type { Account } from "@ruang-tumbuh/shared";
 import { ApiError } from "@/lib/api/errors";
 import { serverFetch } from "@/lib/api/server";
+import { getProxyEnv } from "@/lib/env";
+import { apiMockingEnabled } from "@/mocks/should-mock";
 
 /**
  * `GET /auth/me` (A-07) dan `GET /admin/auth/me` (A-37) menjawab `401
@@ -28,6 +31,13 @@ export async function resolveSession(
 
 /** Sesi host publik (mahasiswa/penyelenggara) dengan cookie request diteruskan. */
 export async function getSession(): Promise<Account | null> {
+  if (apiMockingEnabled && process.env.NODE_ENV !== "test") {
+    const cookieStore = await cookies();
+    if (!cookieStore.has(getProxyEnv().COOKIE_NAME_PUBLIC)) {
+      return null;
+    }
+  }
+
   return resolveSession(async () => {
     const { data } = await serverFetch<Account>("/auth/me", {
       withCookies: true,
@@ -39,6 +49,13 @@ export async function getSession(): Promise<Account | null> {
 
 /** Sesi host admin; `admin: true` mengirim `x-forwarded-host` host admin. */
 export async function getAdminSession(): Promise<Account | null> {
+  if (apiMockingEnabled && process.env.NODE_ENV !== "test") {
+    const cookieStore = await cookies();
+    if (!cookieStore.has(getProxyEnv().COOKIE_NAME_ADMIN)) {
+      return null;
+    }
+  }
+
   return resolveSession(async () => {
     const { data } = await serverFetch<Account>("/admin/auth/me", {
       withCookies: true,
