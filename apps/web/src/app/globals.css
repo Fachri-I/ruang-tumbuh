@@ -203,3 +203,107 @@
     }
   }
 }
+
+/* Custom spacing utilities matching design-stitch mobile class names.
+   Nilai berkaitan dengan token --space-* yang sudah didefinisikan di @theme static. */
+@layer utilities {
+  .gap-space-xs {
+    gap: var(--space-2);
+  }
+  .gap-space-sm {
+    gap: var(--space-3);
+  }
+  .gap-space-md {
+    gap: var(--space-6);
+  }
+  .gap-space-lg {
+    gap: var(--space-8);
+  }
+  .gap-space-xl {
+    gap: var(--space-12);
+  }
+  .gap-space-2xl {
+    gap: var(--space-12);
+  }
+
+  .px-space-xs {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+  .px-space-sm {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+  .px-space-md {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .py-space-xs {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .p-space-xs {
+    padding: var(--space-2);
+  }
+  .p-space-sm {
+    padding: var(--space-3);
+  }
+  .p-space-md {
+    padding: var(--space-4);
+  }
+  .p-space-lg {
+    padding: var(--space-6);
+  }
+  .p-space-xl {
+    padding: var(--space-8);
+  }
+
+  .pt-space-md {
+    padding-top: var(--space-3);
+  }
+  .pt-space-lg {
+    padding-top: var(--space-6);
+  }
+
+  .pb-space-xl {
+    padding-bottom: var(--space-8);
+  }
+  .pb-space-2xl {
+    padding-bottom: var(--space-12);
+  }
+
+  .mb-space-xs {
+    margin-bottom: var(--space-2);
+  }
+  .mb-space-sm {
+    margin-bottom: var(--space-3);
+  }
+  .mb-space-md {
+    margin-bottom: var(--space-6);
+  }
+  .mb-space-lg {
+    margin-bottom: var(--space-8);
+  }
+  .mb-space-xl {
+    margin-bottom: var(--space-12);
+  }
+  .mb-space-2xl {
+    margin-bottom: var(--space-12);
+  }
+
+  .mt-space-xs {
+    margin-top: var(--space-2);
+  }
+  .mt-space-lg {
+    margin-top: var(--space-8);
+  }
+  .mt-space-xl {
+    margin-top: var(--space-12);
+  }
+
+  .pr-space-xs {
+    padding-right: var(--space-2);
+  }
+}
