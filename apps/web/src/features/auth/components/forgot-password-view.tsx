@@ -27,6 +27,8 @@ const RESEND_COOLDOWN_SECONDS = 60;
  * Desain mengikuti:
  * - Desktop: `docs/design-stitch/mahasiswa/P-06_lupa-kata-sandi/desktop/index.html`
  * - Mobile: `docs/design-stitch/mahasiswa/P-06_lupa-kata-sandi/mobile-375/index.html`
+ *
+ * Card: bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8 max-w-[420px]
  */
 export function ForgotPasswordView() {
   const mutation = useForgotPassword();
@@ -79,46 +81,56 @@ export function ForgotPasswordView() {
   const resendDisabled = cooldown > 0 || mutation.isPending;
   const isSent = !!sentMessage;
 
-  // Button text logic:
-  // - Initial form (not sent, not rate limited): "Kirim tautan"
-  // - Rate limited (429): "Kirim tautan dalam {countdown}"
-  // - After success (sent): "Kirim ulang dalam {countdown}" (disabled) or "Kirim ulang tautan" (enabled)
+  // Button text logic per design-stitch:
+  // - Initial: "Kirim tautan"
+  // - Rate limited (429): "Kirim tautan dalam {countdown}" (disabled)
+  // - After success, cooldown: "Kirim ulang dalam {countdown}" (disabled)
+  // - After success, cooldown done: "Kirim ulang" (enabled)
   const submitButtonText = isRateLimited && cooldown > 0
     ? `Kirim tautan dalam ${formatCountdown(cooldown)}`
     : isSent && cooldown > 0
       ? `Kirim ulang dalam ${formatCountdown(cooldown)}`
       : isSent
-        ? "Kirim ulang tautan"
+        ? "Kirim ulang"
         : "Kirim tautan";
 
   return (
     <section
-      className="w-full max-w-[420px] bg-white rounded-2xl border border-border shadow-sm p-8 lg:rounded-[16px]"
+      className="w-full max-w-[420px] bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8"
       aria-labelledby="forgot-password-heading"
     >
       <h1
         id="forgot-password-heading"
-        className="font-bold text-text text-[28px] leading-9 mb-6"
+        className="font-bold text-[#0F172A] text-[28px] leading-9 mb-6"
       >
         Lupa kata sandi
       </h1>
 
       {isSent ? (
         <div className="flex flex-col gap-4">
+          {/* Success Alert - persis design-stitch: bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 */}
           <div
-            className="bg-success-bg border border-success-border rounded-xl p-4 flex items-start gap-3"
+            className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 flex items-start gap-3"
             role="status"
           >
-            <span className="material-symbols-outlined text-success-ink text-[20px] select-none shrink-0 mt-0.5">
-              check_circle
-            </span>
-            <p className="font-body text-body text-success-ink font-medium leading-relaxed">
+            <svg className="w-5 h-5 flex-shrink-0 text-[#047857] mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} viewBox="0 0 24 24">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <p className="font-body text-[14px] text-[#047857] font-medium leading-relaxed">
               {sentMessage}
             </p>
           </div>
 
+          {/* Resend Button */}
           <Button
-            className="w-full min-h-[44px] rounded-lg flex items-center justify-center transition-colors font-semibold text-sm"
+            className={`
+              w-full min-h-[44px] rounded-lg font-semibold text-[14px] flex items-center justify-center transition-colors duration-200
+              ${resendDisabled
+                ? "bg-[#E2E8F0] text-[#64748B] cursor-not-allowed select-none"
+                : "bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white shadow-sm"
+              }
+            `}
             onClick={handleResend}
             disabled={resendDisabled}
             aria-busy={mutation.isPending}
@@ -140,24 +152,14 @@ export function ForgotPasswordView() {
                 </svg>
                 Memproses...
               </>
-            ) : resendDisabled ? (
-              <>
-                <span className="bg-surface-variant text-text-muted cursor-not-allowed rounded-lg px-3 py-1.5">
-                  {submitButtonText}
-                </span>
-              </>
             ) : (
-              <>
-                <span className="bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary rounded-lg px-3 py-1.5 shadow-sm">
-                  {submitButtonText}
-                </span>
-              </>
+              submitButtonText
             )}
           </Button>
 
           <Link
             href="/login"
-            className="text-center text-body font-semibold text-primary-ink hover:underline"
+            className="text-center text-sm font-semibold text-[#1D4ED8] hover:underline block"
           >
             Kembali ke halaman masuk
           </Link>
@@ -170,13 +172,13 @@ export function ForgotPasswordView() {
         >
           {formError ? (
             <div
-              className="bg-warning-bg border border-warning-border rounded-lg p-3 flex items-center gap-2.5"
+              className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg p-3 flex items-center gap-2.5"
               role="alert"
             >
-              <span className="material-symbols-outlined text-warning-ink text-[20px] select-none">
+              <span className="material-symbols-outlined text-[#B45309] text-[20px] select-none">
                 warning
               </span>
-              <span className="font-body text-sm font-medium text-warning-ink leading-none">
+              <span className="font-body text-sm font-medium text-[#B45309] leading-none">
                 {formError}
               </span>
             </div>
@@ -194,7 +196,7 @@ export function ForgotPasswordView() {
 
           <Button
             type="submit"
-            className="w-full min-h-[44px] rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
+            className="w-full min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-[14px] flex items-center justify-center transition-colors shadow-sm"
             disabled={resendDisabled}
             aria-busy={isSubmitting}
           >

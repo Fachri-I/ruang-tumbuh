@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ForbiddenScreen } from "@/components/feedback/system-screens";
+import { ResponsiveSystemScreen, ForbiddenScreen, DesktopForbiddenScreen } from "@/components/feedback/system-screens";
 
 export const metadata: Metadata = {
   title: "Anda tidak memiliki akses",
@@ -8,5 +8,10 @@ export const metadata: Metadata = {
 
 /** Dipakai `handleGlobalError` saat API menjawab `403 FORBIDDEN` (6.3). */
 export default function SystemForbiddenPage() {
-  return <ForbiddenScreen />;
+  return (
+    <ResponsiveSystemScreen
+      mobile={<ForbiddenScreen />}
+      desktop={<DesktopForbiddenScreen />}
+    />
+  );
 }

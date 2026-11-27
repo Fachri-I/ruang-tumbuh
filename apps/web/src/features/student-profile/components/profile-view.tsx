@@ -1,9 +1,6 @@
 "use client";
 
-import { IdCard } from "lucide-react";
 import { ErrorState } from "@/components/feedback/error-state";
-import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
-import { ApiError } from "@/lib/api/errors";
 import { useStudentProfile } from "../hooks";
 import { ChangePasswordCard } from "./change-password-card";
 import { LogoutCard } from "./logout-card";
@@ -14,18 +11,26 @@ function ProfileSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col gap-[var(--space-6)]"
+      className="flex flex-col gap-6"
     >
       <span className="sr-only">Memuat profil…</span>
+      <div className="flex flex-col gap-1 animate-pulse">
+        <div className="h-7 w-40 rounded bg-canvas" />
+        <div className="h-4 w-60 rounded bg-canvas" />
+      </div>
       {[0, 1, 2].map((card) => (
         <div
           key={card}
           aria-hidden="true"
-          className="flex flex-col gap-[var(--space-4)] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-6)] shadow-sm"
+          className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 shadow-sm"
         >
-          <div className="h-6 w-1/3 animate-pulse rounded bg-border" />
-          <div className="h-11 w-full animate-pulse rounded-[var(--radius-lg)] bg-border" />
-          <div className="h-11 w-full animate-pulse rounded-[var(--radius-lg)] bg-border" />
+          <div className="h-5 w-48 rounded bg-canvas" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-10 rounded-lg bg-canvas" />
+            <div className="h-10 rounded-lg bg-canvas" />
+            <div className="h-10 rounded-lg bg-canvas" />
+            <div className="h-10 rounded-lg bg-canvas" />
+          </div>
         </div>
       ))}
     </div>
@@ -33,56 +38,71 @@ function ProfileSkeleton() {
 }
 
 /**
- * P-10 (FRONTEND 3.1, CSR): kartu data diri (A-13/A-14), ubah kata sandi
- * (A-10), dan keluar (A-06). Banner verifikasi email muncul selama
- * `emailVerifiedAt` masih kosong (FRONTEND 9.3).
+ * P-10 (FRONTEND 3.1): profil dimuat klien lewat A-13.
+ * Design-stitch exact match:
+ * - Desktop: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/desktop/index.html`
+ * - Mobile: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/mobile-375/index.html`
+ * - Email unverified state: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/state-email-belum-terverifikasi/index.html`
+ * - Logout dialog: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/dialog-keluar/index.html`
+ *
+ * Halaman ini dirender di dalam AppShell (header + sidebar + bottom nav).
+ * Kita hanya render konten utama (page header + 3 kartu).
  */
 export function ProfileView() {
   const profileQuery = useStudentProfile();
 
+  if (profileQuery.isPending) return <ProfileSkeleton />;
+
+  if (profileQuery.isError) {
+    return (
+      <main id="main" className="w-full max-w-3xl mx-auto px-4 py-8">
+        <ErrorState
+          error={
+            profileQuery.error instanceof Error
+              ? { message: profileQuery.error.message }
+              : { message: "Gagal memuat profil. Coba lagi." }
+          }
+          onRetry={() => void profileQuery.refetch()}
+        />
+      </main>
+    );
+  }
+
+  const profile = profileQuery.data;
+
+  if (!profile) {
+    return (
+      <main id="main" className="w-full max-w-3xl mx-auto px-4 py-8">
+        <div className="flex flex-col gap-1 text-center py-12">
+          <p className="text-h3 font-bold text-text">Profil tidak ditemukan</p>
+          <p className="text-body text-text-muted">
+            Data profil tidak tersedia. Silakan hubungi dukungan.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main
-      id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
-    >
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <span
-          aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-[var(--radius-full)] bg-primary-soft text-primary-ink"
-        >
-          <IdCard className="size-6" />
-        </span>
+    <main id="main" className="w-full max-w-3xl mx-auto px-4 py-8">
+      {/* Page Header */}
+      <div className="flex flex-col gap-1 mb-6">
         <h1 className="text-h1 font-bold tracking-tight text-text">Profil</h1>
-        <p className="max-w-2xl text-body text-text-muted">
-          Kelola data diri dan keamanan akun mahasiswa Anda.
+        <p className="text-body text-text-muted">
+          Kelola data diri dan keamanan akun mahasiswa Anda
         </p>
-      </header>
+      </div>
 
-      <div className="mt-[var(--space-6)] flex max-w-[720px] flex-col gap-[var(--space-6)]">
-        {profileQuery.isPending ? <ProfileSkeleton /> : null}
+      {/* Stacked Cards */}
+      <div className="flex flex-col gap-4">
+        {/* Card 1: Data Diri */}
+        <ProfileForm profile={profile} />
 
-        {profileQuery.isError ? (
-          <ErrorState
-            error={
-              profileQuery.error instanceof ApiError
-                ? profileQuery.error
-                : { message: "Gagal memuat profil. Coba lagi." }
-            }
-            onRetry={() => void profileQuery.refetch()}
-          />
-        ) : null}
+        {/* Card 2: Ubah Kata Sandi */}
+        <ChangePasswordCard />
 
-        {profileQuery.data ? (
-          <>
-            {profileQuery.data.emailVerifiedAt ? null : (
-              <EmailVerificationBanner email={profileQuery.data.email} />
-            )}
-
-            <ProfileForm profile={profileQuery.data} />
-            <ChangePasswordCard />
-            <LogoutCard />
-          </>
-        ) : null}
+        {/* Card 3: Keluar */}
+        <LogoutCard />
       </div>
     </main>
   );

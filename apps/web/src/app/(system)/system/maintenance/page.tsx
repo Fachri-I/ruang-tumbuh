@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MaintenanceScreen } from "@/components/feedback/system-screens";
+import { ResponsiveSystemScreen, MaintenanceScreen, DesktopMaintenanceScreen } from "@/components/feedback/system-screens";
 
 export const metadata: Metadata = {
   title: "Sedang dalam perawatan",
@@ -8,5 +8,10 @@ export const metadata: Metadata = {
 
 /** Target rewrite proxy saat `MAINTENANCE_MODE=1` (status 503). */
 export default function SystemMaintenancePage() {
-  return <MaintenanceScreen />;
+  return (
+    <ResponsiveSystemScreen
+      mobile={<MaintenanceScreen />}
+      desktop={<DesktopMaintenanceScreen />}
+    />
+  );
 }

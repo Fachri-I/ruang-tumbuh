@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Pagination } from "@/components/shared/pagination";
-import { TabFilter } from "@/components/shared/tab-filter";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmailVerificationBanner } from "@/features/auth/components/email-verification-banner";
 import { useSession } from "@/features/auth/hooks";
@@ -35,22 +34,27 @@ function RegistrationSkeletons() {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col gap-[var(--space-4)]"
+      className="grid grid-cols-1 md:grid-cols-2 gap-6"
     >
       <span className="sr-only">Memuat pendaftaran…</span>
-      {[0, 1, 2].map((item) => (
+      {[0, 1, 2, 3].map((item) => (
         <div
           key={item}
           aria-hidden="true"
-          className="flex flex-col gap-[var(--space-4)] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-5)] shadow-sm"
+          className="bg-surface border border-border rounded-2xl shadow-sm p-6 flex flex-col justify-between gap-6"
         >
-          <div className="flex gap-[var(--space-2)]">
-            <div className="h-5 w-20 animate-pulse rounded-[var(--radius-full)] bg-border" />
-            <div className="h-5 w-24 animate-pulse rounded-[var(--radius-full)] bg-border" />
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="h-5 w-20 animate-pulse rounded-full bg-border" />
+              <div className="h-5 w-24 animate-pulse rounded-full bg-border" />
+            </div>
+            <div className="h-6 w-2/3 animate-pulse rounded bg-border" />
+            <div className="h-4 w-1/3 animate-pulse rounded bg-border" />
           </div>
-          <div className="h-6 w-2/3 animate-pulse rounded bg-border" />
-          <div className="h-4 w-1/3 animate-pulse rounded bg-border" />
-          <div className="h-4 w-1/2 animate-pulse rounded bg-border" />
+          <div className="flex flex-col gap-2 pt-2 border-t border-border">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-border" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-border" />
+          </div>
         </div>
       ))}
     </div>
@@ -67,9 +71,15 @@ function locationState(): { tab: RegistrationTab; page: number } {
 }
 
 /**
- * P-08 (FRONTEND 5.3): tab status, kartu pendaftaran, batalkan, daftar lagi,
+ * P-08 (FRONTEND 5.3): tab status, kartu pendaftaran grid, batalkan, daftar lagi,
  * serta state acara dibatalkan dan ditolak. Tab dan halaman disimpan pada
  * query string agar dapat dibuka ulang/di-bookmark.
+ *
+ * Desain mengikuti:
+ * - Desktop: `docs/design-stitch/mahasiswa/P-08_pendaftaran-saya/desktop/index.html`
+ * - Grid: `grid-cols-1 md:grid-cols-2 gap-6`
+ * - Card: `bg-surface border border-border rounded-2xl shadow-sm p-6 flex flex-col justify-between gap-6`
+ * - Tabs: Pill dengan active `bg-primary-container text-on-primary`, inactive `bg-surface text-text-muted border border-border`
  */
 export function RegistrationsView() {
   const sessionQuery = useSession();
@@ -154,7 +164,8 @@ export function RegistrationsView() {
     }
   }
 
-  const tabs = REGISTRATION_TABS.map((item) => ({
+  // Tab items dengan label persis design-stitch
+  const tabItems = REGISTRATION_TABS.map((item) => ({
     value: item.value,
     label: item.label,
     count: counts
@@ -168,39 +179,52 @@ export function RegistrationsView() {
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
+      className="mx-auto w-full max-w-[1200px] px-6 py-8"
     >
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <h1 className="text-h1 font-bold tracking-tight text-text">
+      {/* Page Header */}
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[36px] font-extrabold tracking-tight text-[#0F172A]">
           Pendaftaran saya
         </h1>
-        <p className="max-w-2xl text-body text-text-muted">
-          Daftar agenda kegiatan dan riwayat tiket partisipasi Anda.
-        </p>
       </header>
 
       {session && !session.emailVerified ? (
-        <div className="mt-[var(--space-6)]">
+        <div className="mt-6">
           <EmailVerificationBanner email={session.email} />
         </div>
       ) : null}
 
-      <div className="mt-[var(--space-6)]">
-        <TabFilter
-          tabs={tabs}
-          value={tab}
-          onChange={(value) => goToTab(value as RegistrationTab)}
-          ariaLabel="Filter status pendaftaran"
-        />
+      {/* Pill Tabs */}
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        {tabItems.map((tabItem) => (
+          <button
+            key={tabItem.value}
+            type="button"
+            role="tab"
+            aria-selected={tabItem.value === tab}
+            onClick={() => goToTab(tabItem.value as RegistrationTab)}
+            className={`
+              font-bold text-sm rounded-full px-4 py-2 transition-colors
+              ${tabItem.value === tab
+                ? "bg-[#2563EB] text-white"
+                : "bg-white text-[#64748B] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+              }
+            `}
+          >
+            {tabItem.label} {tabItem.count !== undefined && (
+              <span className="ml-1">{tabItem.count}</span>
+            )}
+          </button>
+        ))}
       </div>
 
       {notice ? (
-        <div className="mt-[var(--space-4)]">
+        <div className="mt-4">
           <Alert tone={notice.tone}>{notice.message}</Alert>
         </div>
       ) : null}
 
-      <div className="mt-[var(--space-6)]">
+      <div className="mt-6">
         {sessionQuery.isPending ||
         (isStudent &&
           (registrations.isPending || registrations.isPlaceholderData)) ? (
@@ -239,7 +263,7 @@ export function RegistrationsView() {
             />
           )
         ) : result ? (
-          <div className="flex flex-col gap-[var(--space-4)]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             {result.data.map((registration) => (
               <RegistrationRow
                 key={registration.id}
@@ -255,7 +279,7 @@ export function RegistrationsView() {
       </div>
 
       {meta && meta.totalItems > 0 && meta.totalPages > 1 ? (
-        <div className="mt-[var(--space-8)]">
+        <div className="mt-8">
           <Pagination meta={{ ...meta, page }} onPage={goToPage} />
         </div>
       ) : null}
