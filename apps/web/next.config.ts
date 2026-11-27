@@ -12,6 +12,8 @@ const workspaceRoot = path.resolve(
   fileURLToPath(new URL("../..", import.meta.url)),
 );
 
+const webAppDir = fileURLToPath(new URL(".", import.meta.url));
+
 const apiInternalUrl = (
   process.env.API_INTERNAL_URL ?? "http://localhost:4000"
 ).replace(/\/+$/, "");
@@ -125,6 +127,7 @@ const withSerwist = withSerwistInit({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  output: "standalone",
   turbopack: { root: workspaceRoot },
   rewrites,
   headers,
@@ -136,13 +139,18 @@ const nextConfig: NextConfig = {
    * `msw/browser` hanya diekspor untuk kondisi `browser`; kompilasi server
    * webpack tetap menelusuri `import()` dinamis di `mock-provider`. Alias ke
    * modul kosong pada server agar build webpack (Serwist) tidak gagal.
+   * Path aliases untuk `@/` dan `@ruang-tumbuh/*` workspace packages.
    */
   webpack: (config, { isServer }) => {
+    config.resolve.alias = {
+      ...(config.resolve.alias ?? {}),
+      "@": path.resolve(webAppDir, "src"),
+      "@ruang-tumbuh/shared": path.resolve(workspaceRoot, "packages/shared/src"),
+      "@ruang-tumbuh/db": path.resolve(workspaceRoot, "packages/db/src"),
+      "@ruang-tumbuh/email-templates": path.resolve(workspaceRoot, "packages/email-templates/src"),
+    };
     if (isServer) {
-      config.resolve.alias = {
-        ...(config.resolve.alias ?? {}),
-        "msw/browser": false,
-      };
+      config.resolve.alias["msw/browser"] = false;
     }
 
     return config;

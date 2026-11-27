@@ -29,43 +29,27 @@ services:
       timeout: 5s
       retries: 5
 
-  minio:
-    image: minio/minio:RELEASE.2024-01-18T22-51-28Z
-    container_name: ruang-tumbuh-minio
+  # S3-compatible storage using LocalStack (version 3.x - no auth required)
+  s3:
+    image: localstack/localstack:3.0
+    container_name: ruang-tumbuh-s3
     restart: unless-stopped
-    command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      SERVICES: s3
+      DEBUG: "1"
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      AWS_DEFAULT_REGION: us-east-1
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "4566:4566"  # LocalStack edge port
     volumes:
-      - minio_data:/data
+      - s3_data:/var/lib/localstack
+      - ./docker/init-s3.sh:/etc/localstack/init/ready.d/init-s3.sh:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
       interval: 5s
       timeout: 5s
       retries: 5
-
-  minio-init:
-    image: minio/mc:RELEASE.2024-01-16T16-06-34Z
-    container_name: ruang-tumbuh-minio-init
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc alias set local http://minio:9000 minioadmin minioadmin;
-      /usr/bin/mc mb --ignore-existing local/ruang-tumbuh-posters;
-      /usr/bin/mc mb --ignore-existing local/ruang-tumbuh-legal;
-      /usr/bin/mc anonymous set download local/ruang-tumbuh-posters;
-      /usr/bin/mc cors set local/ruang-tumbuh-posters /tmp/minio-cors.json;
-      /usr/bin/mc cors set local/ruang-tumbuh-legal /tmp/minio-cors.json;
-      exit 0;
-      "
-    volumes:
-      - ./docker/minio-cors.json:/tmp/minio-cors.json:ro
 
   mailpit:
     image: axllent/mailpit:v1.18
@@ -80,9 +64,97 @@ services:
       timeout: 5s
       retries: 5
 
+  # API HTTP Server (NestJS + Fastify) - Development with hot reload
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    container_name: ruang-tumbuh-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      LOG_LEVEL: debug
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./apps/api/src:/app/apps/api/src:ro
+      - ./packages/shared/src:/app/packages/shared/src:ro
+      - ./packages/db/src:/app/packages/db/src:ro
+      - ./packages/email-templates/src:/app/packages/email-templates/src:ro
+      - ./.env:/app/.env:ro
+
+  # API Worker (BullMQ) - handles email queue and scheduled jobs - Development with hot reload
+  api-worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    container_name: ruang-tumbuh-api-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/api/src:/app/apps/api/src:ro
+      - ./packages/shared/src:/app/packages/shared/src:ro
+      - ./packages/db/src:/app/packages/db/src:ro
+      - ./packages/email-templates/src:/app/packages/email-templates/src:ro
+      - ./.env:/app/.env:ro
+    command: pnpm --filter @ruang-tumbuh/api dev:worker
+
+  # Frontend (Next.js) - Development with hot reload
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: development
+    container_name: ruang-tumbuh-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/web/src:/app/apps/web/src:ro
+      - ./apps/web/public:/app/apps/web/public:ro
+      - ./packages/shared/src:/app/packages/shared/src:ro
+      - ./.env:/app/.env:ro
+    working_dir: /app/apps/web
+
 volumes:
   pgdata:
     driver: local
-  minio_data:
+  s3_data:
     driver: local
-

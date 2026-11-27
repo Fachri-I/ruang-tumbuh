@@ -1,0 +1,74 @@
+# docker-compose.override.yml
+# Copy this file to docker-compose.override.yml to customize without modifying docker-compose.yml
+# docker-compose automatically merges this file with docker-compose.yml
+
+# Example customizations:
+
+services:
+  # Override port mappings if defaults conflict
+  # web:
+  #   ports:
+  #     - "3001:3000"  # Use port 3001 on host
+
+  # api:
+  #   ports:
+  #     - "4001:4000"
+
+  # postgres:
+  #   ports:
+  #     - "5433:5432"
+
+  # Use external database (e.g., Supabase, Neon, RDS)
+  # postgres:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  #     POSTGRES_DB: ${POSTGRES_DB}
+  #   # Remove ports and volumes for external DB
+  #   # ports: []
+  #   # volumes: []
+
+  # Use external Redis (e.g., Upstash, Redis Cloud)
+  # redis:
+  #   image: redis:7-alpine
+  #   # Remove ports and volumes for external Redis
+  #   # ports: []
+  #   # volumes: []
+
+  # Use external S3 (R2, S3, MinIO cluster)
+  # minio:
+  #   # Disable local MinIO
+  #   deploy:
+  #     replicas: 0
+
+  # minio-init:
+  #   deploy:
+  #     replicas: 0
+
+  # Production-like settings
+  # api:
+  #   environment:
+  #     NODE_ENV: production
+  #     LOG_LEVEL: info
+  #     JOBS_ENABLED: "false"  # Run jobs in separate worker
+
+  # api-worker:
+  #   environment:
+  #     NODE_ENV: production
+  #     LOG_LEVEL: info
+  #     JOBS_ENABLED: "true"
+
+  # web:
+  #   environment:
+  #     NODE_ENV: production
+
+  # Resource limits (for production/staging)
+  # deploy:
+  #   resources:
+  #     limits:
+  #       cpus: '1'
+  #       memory: 1G
+  #     reservations:
+  #       cpus: '0.5'
+  #       memory: 512M
