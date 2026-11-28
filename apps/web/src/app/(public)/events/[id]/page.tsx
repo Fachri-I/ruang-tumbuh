@@ -121,7 +121,7 @@ function HydratedRegistrationCard({ event }: { event: EventDetail }) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <RegistrationCard eventId={event.id} />
+      <RegistrationCard eventId={event.id} eventData={event} />
     </HydrationBoundary>
   );
 }
