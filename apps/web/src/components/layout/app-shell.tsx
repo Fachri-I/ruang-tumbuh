@@ -53,7 +53,7 @@ const NAV: Record<AppShellVariant, readonly NavItem[]> = {
       label: "Katalog",
       icon: Compass,
       exact: true,
-      activePrefixes: ["/events"],
+      activePrefixes: ["/events", "/student/katalog"],
     },
     {
       href: "/student/profile",

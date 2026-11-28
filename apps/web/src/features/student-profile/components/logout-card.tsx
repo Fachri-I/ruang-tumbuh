@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
  * Kartu "Keluar" P-10 (A-06): konfirmasi sebelum sesi diakhiri.
  * Design-stitch exact match:
  * - Card: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/desktop/index.html`
+ * - Mobile: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/mobile-375/index.html`
  * - Modal: `docs/design-stitch/mahasiswa/P-10_profil-mahasiswa/dialog-keluar/index.html`
  *
  * Menggunakan custom modal (bukan ConfirmDialog) untuk match design-stitch exact:
@@ -19,7 +20,11 @@ import { createPortal } from "react-dom";
  * - Dialog: max-w-[480px] rounded-xl p-6 shadow-lg
  * - Buttons: Kembali (secondary), Keluar (danger)
  */
-export function LogoutCard() {
+interface LogoutCardProps {
+  mobile?: boolean;
+}
+
+export function LogoutCard({ mobile = false }: LogoutCardProps) {
   const logout = useLogout();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +51,60 @@ export function LogoutCard() {
     )
   ) : null;
 
+  if (mobile) {
+    return (
+      <>
+        <section
+          aria-labelledby="profile-logout-heading"
+          className="bg-surface rounded-xl p-4 shadow-sm space-y-4"
+        >
+          <div className="space-y-1">
+            <h2 id="profile-logout-heading" className="font-h4 text-h4 text-text font-semibold">
+              Keluar
+            </h2>
+            <p className="font-body text-body text-text-muted">
+              Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setOpen(true);
+            }}
+            className="w-full h-11 bg-surface text-danger rounded-lg font-h4 text-h4 font-semibold shadow-[inset_0_0_0_1px_#B91C1C] hover:bg-danger-bg active:bg-danger-border transition-colors duration-150 flex items-center justify-center gap-2"
+            disabled={logout.isPending}
+          >
+            <svg
+              className="w-4 h-4 text-danger"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width={1.5}
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+            <span>Keluar</span>
+          </button>
+
+          {/* Error Alert */}
+          {error && (
+            <Alert tone="danger" className="w-full">
+              {error}
+            </Alert>
+          )}
+        </section>
+
+        {modal}
+      </>
+    );
+  }
+
+  // Desktop layout
   return (
     <>
       <section
@@ -57,10 +116,10 @@ export function LogoutCard() {
           <div className="flex items-center gap-3">
             <LogOut aria-hidden="true" className="size-6 text-danger" strokeWidth={1.75} />
             <div>
-              <h2 id="profile-logout-heading" className="text-h3 font-semibold text-text">
+              <h2 id="profile-logout-heading" className="text-[20px] leading-[28px] font-semibold text-[#0F172A]">
                 Keluar
               </h2>
-              <p className="text-body text-text-muted">
+              <p className="text-[14px] leading-[20px] text-[#475569]">
                 Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
               </p>
             </div>
@@ -68,19 +127,18 @@ export function LogoutCard() {
         </div>
 
         {/* Logout Button - Danger style per design-stitch */}
-        <Button
-          variant="danger"
-          className="self-start w-full md:w-auto"
+        <button
+          type="button"
           onClick={() => {
             setError(null);
             setOpen(true);
           }}
+          className="bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] min-h-[44px] px-6 rounded-lg font-semibold text-[14px] inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20"
           disabled={logout.isPending}
-          aria-busy={logout.isPending}
         >
-          <LogOut aria-hidden="true" className="size-4" />
+          <LogOut aria-hidden="true" className="w-4 h-4 text-[#B91C1C] shrink-0" strokeWidth={2} />
           <span>Keluar</span>
-        </Button>
+        </button>
 
         {/* Error Alert */}
         {error && (
@@ -119,11 +177,11 @@ function LogoutModal({
         <div className="flex flex-col gap-2">
           <h2
             id="modal-title"
-            className="text-h2 font-bold text-text"
+            className="font-h2 text-h2 text-text font-bold"
           >
             Keluar dari akun?
           </h2>
-          <p className="text-body text-text-muted">
+          <p className="font-body text-body text-text-muted">
             Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
           </p>
         </div>

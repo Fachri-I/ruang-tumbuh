@@ -163,27 +163,32 @@ export default async function EventDetailPage({
   }
 
   return (
-    <main
-      id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] pt-[var(--space-3)] pb-24 lg:pb-[var(--space-10)]"
-    >
-      <EventBreadcrumb />
-
-      {event ? (
-        <div className="mt-[var(--space-3)] flex flex-col gap-[var(--space-8)] lg:flex-row lg:items-start">
-          <EventDetailContent event={event} />
-
-          <div className="w-full lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0">
-            <HydratedRegistrationCard event={event} />
+    <main id="main" className="w-full pt-16 bg-canvas flex-grow">
+      <div className="flex flex-col w-full">
+        <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 py-8">
+          <div className="mb-6">
+            <EventBreadcrumb />
           </div>
+
+          {event ? (
+            <div className="flex flex-col lg:flex-row items-start gap-8">
+              <div className="flex-1 w-full flex flex-col gap-8 min-w-0">
+                <EventDetailContent event={event} />
+              </div>
+
+              <aside className="w-full lg:w-[360px] shrink-0 sticky top-24 space-y-6">
+                <HydratedRegistrationCard event={event} />
+              </aside>
+            </div>
+          ) : (
+            <RetryError
+              message={error?.message ?? ""}
+              requestId={error?.requestId}
+              className="mt-[var(--space-8)]"
+            />
+          )}
         </div>
-      ) : (
-        <RetryError
-          message={error?.message ?? ""}
-          requestId={error?.requestId}
-          className="mt-[var(--space-8)]"
-        />
-      )}
+      </div>
     </main>
   );
 }
