@@ -6,6 +6,7 @@ import { LoaderCircle } from "lucide-react";
 import {
   buildResponsesSchema,
   type CreateRegistrationRequest,
+  type DynamicFormField,
   type DynamicFormResponses,
 } from "@ruang-tumbuh/shared";
 import {
@@ -15,6 +16,7 @@ import {
   type DynamicFormErrors,
   type DynamicFormValues,
 } from "@/components/dynamic-form/dynamic-form-renderer";
+import type { EventDetail } from "@/lib/types/contracts";
 import { Alert } from "@/components/feedback/alert";
 import { ErrorState } from "@/components/feedback/error-state";
 import { DateTime } from "@/components/shared/date-time";
@@ -110,6 +112,9 @@ function CardSkeleton() {
 
 export interface RegistrationCardProps {
   eventId: string;
+  /** Event data already fetched by the Server Component, used to avoid
+   * hydration mismatch by rendering the same HTML on server and client. */
+  eventData?: EventDetail;
 }
 
 /**
@@ -117,7 +122,7 @@ export interface RegistrationCardProps {
  * `resolveCardState`. Data acara di-*hydrate* dari Server Component, sedangkan
  * sesi (A-07) dan pendaftaran (A-16) dimuat klien agar halaman tetap ISR.
  */
-export function RegistrationCard({ eventId }: RegistrationCardProps) {
+export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) {
   const eventQuery = useEvent(eventId);
   const sessionQuery = useSession();
   const session = sessionQuery.data ?? null;
@@ -134,8 +139,8 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     tone: "success" | "danger";
     message: string;
   } | null>(null);
-  const event = eventQuery.data;
-  const fields = event?.dynamicFormSchema ?? [];
+  const event = eventQuery.data ?? eventData;
+  const fields: DynamicFormField[] = event?.dynamicFormSchema ?? [];
   const fieldsKey = fields.map((field) => field.field).join("|");
 
   useEffect(() => {
@@ -144,7 +149,7 @@ export function RegistrationCard({ eventId }: RegistrationCardProps) {
     setFormError(null);
   }, [eventId, fieldsKey]);
 
-  if (eventQuery.isPending) {
+  if (eventQuery.isPending && !event) {
     return <CardSkeleton />;
   }
 
