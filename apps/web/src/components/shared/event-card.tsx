@@ -3,26 +3,27 @@ import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { EventSummary } from "@/lib/types/contracts";
 import type { EventCategory } from "@ruang-tumbuh/shared";
 import { remainingDaysLabel } from "@/lib/format/datetime";
+import { DateTime } from "@/components/shared/date-time";
 
 const CATEGORY_GRADIENT: Record<EventCategory, string> = {
-  SEMINAR: "bg-gradient-to-br from-[#2563EB] to-[#1E40AF]",
-  WORKSHOP: "bg-gradient-to-br from-[#9333EA] to-[#6B21A8]",
-  KEPANITIAAN: "bg-gradient-to-br from-[#C2410C] to-[#9A3412]",
-  LAINNYA: "bg-gradient-to-br from-[#475569] to-[#1E293B]",
+  SEMINAR: "bg-gradient-to-br from-cat-seminar-from to-cat-seminar-to",
+  WORKSHOP: "bg-gradient-to-br from-cat-workshop-from to-cat-workshop-to",
+  KEPANITIAAN: "bg-gradient-to-br from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
+  LAINNYA: "bg-gradient-to-br from-cat-lainnya-from to-cat-lainnya-to",
 };
 
 const CATEGORY_BADGE: Record<EventCategory, { bg: string; text: string; label: string }> = {
-  SEMINAR: { bg: "bg-[#DBEAFE]", text: "text-[#1D4ED8]", label: "Seminar" },
-  WORKSHOP: { bg: "bg-[#F3E8FF]", text: "text-[#7E22CE]", label: "Workshop" },
-  KEPANITIAAN: { bg: "bg-[#FFEDD5]", text: "text-[#C2410C]", label: "Kepanitiaan" },
-  LAINNYA: { bg: "bg-[#E2E8F0]", text: "text-[#334155]", label: "Lainnya" },
+  SEMINAR: { bg: "bg-cat-seminar-bg", text: "text-cat-seminar-ink", label: "Seminar" },
+  WORKSHOP: { bg: "bg-cat-workshop-bg", text: "text-cat-workshop-ink", label: "Workshop" },
+  KEPANITIAAN: { bg: "bg-cat-kepanitiaan-bg", text: "text-cat-kepanitiaan-ink", label: "Kepanitiaan" },
+  LAINNYA: { bg: "bg-cat-lainnya-bg", text: "text-cat-lainnya-ink", label: "Lainnya" },
 };
 
 const QUOTA_BAR_COLOR: Record<EventCategory, string> = {
-  SEMINAR: "bg-[#2563EB]",
-  WORKSHOP: "bg-[#9333EA]",
-  KEPANITIAAN: "bg-[#C2410C]",
-  LAINNYA: "bg-[#475569]",
+  SEMINAR: "bg-primary",
+  WORKSHOP: "bg-primary",
+  KEPANITIAAN: "bg-primary",
+  LAINNYA: "bg-primary",
 };
 
 /**
@@ -91,7 +92,7 @@ export function EventCard({ event }: { event: EventSummary }) {
             {badge.label}
           </span>
           {isFull && (
-            <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+            <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold bg-warning-bg text-warning-ink border border-warning-border">
               Kuota Penuh
             </span>
           )}
@@ -111,19 +112,7 @@ export function EventCard({ event }: { event: EventSummary }) {
         <div className="flex flex-col gap-2 pt-3 border-t border-border">
           <div className="flex items-center gap-2 text-text-muted text-xs md:text-sm">
             <CalendarDays aria-hidden="true" className="w-4 h-4 shrink-0 text-text-subtle" />
-            <span className="truncate">
-              {new Date(event.eventDate).toLocaleDateString("id-ID", {
-                weekday: "long",
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })},{" "}
-              {new Date(event.eventDate).toLocaleTimeString("id-ID", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              })} WIB
-            </span>
+            <DateTime value={event.eventDate} mode="full" className="truncate" />
           </div>
           <div className="flex items-center gap-2 text-text-muted text-xs md:text-sm">
             <MapPin aria-hidden="true" className="w-4 h-4 shrink-0 text-text-subtle" />
@@ -140,17 +129,17 @@ export function EventCard({ event }: { event: EventSummary }) {
 
       {/* QUOTA PROGRESS METER - warna eksplisit persis design-stitch */}
       <div className="pt-4">
-        <div className="h-[6px] w-full bg-[#E2E8F0] rounded-full overflow-hidden">
+        <div className="h-[6px] w-full bg-canvas rounded-full overflow-hidden">
           <div
             className={`h-full ${quotaBarColor} rounded-full transition-all duration-300`}
             style={{ width: `${percentage}%` }}
           />
         </div>
         <div className="flex justify-between items-center mt-2">
-          <span className={`text-xs font-medium ${isFull ? "text-[#B45309]" : "text-text-muted"}`}>
+          <span className={`text-xs font-medium ${isFull ? "text-warning-ink" : "text-text-muted"}`}>
             {event.currentRegistered} / {event.maxQuota} terisi
           </span>
-          <span className={`text-xs font-semibold ${isFull ? "text-[#B45309]" : "text-text-subtle"}`}>
+          <span className={`text-xs font-semibold ${isFull ? "text-warning-ink" : "text-text-subtle"}`}>
             {percentage}%
           </span>
         </div>
