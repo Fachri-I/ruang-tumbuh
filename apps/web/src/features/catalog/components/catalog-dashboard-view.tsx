@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -14,17 +15,30 @@ import { CatalogDashboardSkeleton } from "./catalog-dashboard-skeleton";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_GRADIENT: Record<string, string> = {
-  SEMINAR: "bg-gradient-to-br from-[#2563EB] to-[#1E40AF]",
-  WORKSHOP: "bg-gradient-to-br from-[#9333EA] to-[#6B21A8]",
-  KEPANITIAAN: "bg-gradient-to-br from-[#C2410C] to-[#9A3412]",
-  LAINNYA: "bg-gradient-to-br from-[#475569] to-[#1E293B]",
+  SEMINAR: "bg-gradient-to-br from-cat-seminar-from to-cat-seminar-to",
+  WORKSHOP: "bg-gradient-to-br from-cat-workshop-from to-cat-workshop-to",
+  KEPANITIAAN: "bg-gradient-to-br from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
+  LAINNYA: "bg-gradient-to-br from-cat-lainnya-from to-cat-lainnya-to",
+};
+
+const CATEGORY_GRADIENT_MOBILE: Record<string, string> = {
+  SEMINAR: "bg-gradient-to-tr from-cat-seminar-from to-cat-seminar-to",
+  WORKSHOP: "bg-gradient-to-tr from-cat-workshop-from to-cat-workshop-to",
+  KEPANITIAAN: "bg-gradient-to-tr from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
+  LAINNYA: "bg-gradient-to-tr from-cat-lainnya-from to-cat-lainnya-to",
 };
 
 const CATEGORY_BADGE: Record<string, { bg: string; text: string; label: string }> = {
-  SEMINAR: { bg: "bg-[#DBEAFE]", text: "text-[#1D4ED8]", label: "Seminar" },
-  WORKSHOP: { bg: "bg-[#F3E8FF]", text: "text-[#7E22CE]", label: "Workshop" },
-  KEPANITIAAN: { bg: "bg-[#FFEDD5]", text: "text-[#C2410C]", label: "Kepanitiaan" },
-  LAINNYA: { bg: "bg-[#E2E8F0]", text: "text-[#334155]", label: "Lainnya" },
+  SEMINAR: { bg: "bg-cat-seminar-bg", text: "text-cat-seminar-ink", label: "Seminar" },
+  WORKSHOP: { bg: "bg-cat-workshop-bg", text: "text-cat-workshop-ink", label: "Workshop" },
+  KEPANITIAAN: { bg: "bg-cat-kepanitiaan-bg", text: "text-cat-kepanitiaan-ink", label: "Kepanitiaan" },
+  LAINNYA: { bg: "bg-cat-lainnya-bg", text: "text-cat-lainnya-ink", label: "Lainnya" },
+};
+
+const STATUS_BADGE: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  OPEN: { bg: "bg-success-bg", text: "text-success-ink", border: "border-success-border", label: "Dibuka" },
+  CLOSED: { bg: "bg-danger-bg", text: "text-warning-ink", border: "border-danger-border", label: "Tutup" },
+  CANCELLED: { bg: "bg-danger-bg", text: "text-warning-ink", border: "border-danger-border", label: "Dibatalkan" },
 };
 
 const CATEGORY_ICON: Record<string, string> = {
@@ -34,10 +48,18 @@ const CATEGORY_ICON: Record<string, string> = {
   LAINNYA: "event",
 };
 
-const STATUS_BADGE: Record<string, { bg: string; text: string; border: string; label: string }> = {
-  OPEN: { bg: "bg-[#ECFDF5]", text: "text-[#047857]", border: "border-[#A7F3D0]", label: "Dibuka" },
-  CLOSED: { bg: "bg-[#FEF2F2]", text: "text-[#B45309]", border: "border-[#FECACA]", label: "Tutup" },
-  CANCELLED: { bg: "bg-[#FEF2F2]", text: "text-[#B45309]", border: "border-[#FECACA]", label: "Dibatalkan" },
+const CATEGORY_SUBCATEGORY: Record<string, string> = {
+  SEMINAR: "Teknologi & Inovasi",
+  WORKSHOP: "Desain & Kreatif",
+  KEPANITIAAN: "Kepanitiaan Kampus",
+  LAINNYA: "Acara Lainnya",
+};
+
+const CATEGORY_SUBCATEGORY_MOBILE: Record<string, string> = {
+  SEMINAR: "TEKNOLOGI & INOVASI",
+  WORKSHOP: "DESAIN & KREATIF",
+  KEPANITIAAN: "KEPANITIAAN KAMPUS",
+  LAINNYA: "ACARA LAINNYA",
 };
 
 function pageFromLocation(): number {
@@ -111,12 +133,12 @@ export function CatalogDashboardView() {
 
   return (
     <>
-      {/* Desktop layout */}
+      {/* ================= DESKTOP ================= */}
       <section className="hidden lg:block">
         <div className="w-full max-w-[1200px] mx-auto p-6">
           {/* Page Header */}
           <div className="flex flex-col gap-2 mb-8">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-primary-ink font-micro text-micro">
                   NEW
@@ -125,15 +147,25 @@ export function CatalogDashboardView() {
                   Aktivitas Mahasiswa
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-micro text-text-muted bg-surface shadow-sm">
-                <svg fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
-                Semester Ganjil 2026/2027
+              <h1 className="font-h1 text-h1 text-text font-bold tracking-tight">
+                Katalog Acara Kampus
+              </h1>
+              <p className="font-body text-body text-text-muted max-w-xl">
+                Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
+              </p>
+            </div>
+            {/* Semester chip — persis design-stitch */}
+            <div className="flex items-center gap-2 bg-surface px-4 py-2 rounded-xl border border-border shadow-sm">
+              <span className="material-symbols-outlined text-primary-ink text-[20px]">
+                calendar_month
               </span>
-              <div className="flex flex-col mt-0.5">
-                <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">Katalog Acara Kampus</h1>
-                <p className="font-body text-body text-text-muted mt-1 leading-snug">
-                  Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
-                </p>
+              <div className="flex flex-col">
+                <span className="font-micro text-micro text-text-subtle uppercase">
+                  Semester Aktif
+                </span>
+                <span className="font-label text-label text-text font-bold">
+                  Ganjil 2026/2027
+                </span>
               </div>
             </div>
           </div>
@@ -148,12 +180,12 @@ export function CatalogDashboardView() {
                 id="search-input"
                 type="search"
                 placeholder="Cari nama acara, topik, atau penyelenggara..."
-                className="w-full h-11 pl-11 pr-4 bg-[#FFFFFF] rounded-xl border border-[#E2E8F0] text-[#0F172A] font-body text-body placeholder:text-text-subtle focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+                className="w-full h-11 pl-11 pr-4 bg-canvas rounded-xl border border-border-strong text-text font-body text-body placeholder:text-text-subtle focus:outline-none focus:border-primary-container focus:bg-surface transition-all"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1" id="category-track">
               {[
                 { label: "Semua", value: "all" },
                 { label: "Seminar", value: "SEMINAR" },
@@ -168,8 +200,8 @@ export function CatalogDashboardView() {
                   className={cn(
                     "category-btn whitespace-nowrap px-4 py-2 rounded-full font-label text-label transition-all",
                     activeCategory === cat.value
-                      ? "bg-primary-container text-on-primary shadow-sm"
-                      : "bg-surface border border-border text-text hover:bg-[#F8FAFC]",
+                      ? "bg-primary text-on-primary shadow-sm"
+                      : "bg-surface border border-border text-text hover:bg-canvas",
                   )}
                 >
                   {cat.label}
@@ -179,7 +211,7 @@ export function CatalogDashboardView() {
           </div>
 
           {/* Event Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="event-grid">
             {filteredEvents.map((event) => (
               <CatalogDashboardCard key={event.id} event={event} />
             ))}
@@ -195,7 +227,7 @@ export function CatalogDashboardView() {
                       onClick={() => setSearchQuery("")}
                       className={cn(
                         Button,
-                        "bg-primary-container text-on-primary",
+                        "bg-primary text-on-primary",
                       )}
                     >
                       Reset filter
@@ -208,11 +240,11 @@ export function CatalogDashboardView() {
         </div>
       </section>
 
-      {/* Mobile layout */}
+      {/* ================= MOBILE ================= */}
       <section className="lg:hidden">
-        <div className="w-full max-w-[375px] mx-auto px-4 space-y-6">
+        <div className="w-full max-w-[375px] mx-auto px-4 space-y-6 pb-safe pt-safe">
           {/* Page Header */}
-          <div className="space-y-2">
+          <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
             <div className="flex items-center justify-between flex-wrap gap-space-xs">
               <span className="inline-flex items-center px-2.5 py-1 rounded-full font-label text-micro font-semibold uppercase tracking-wider bg-primary-soft text-primary-ink">
                 AKTIVITAS MAHASISWA
@@ -223,7 +255,9 @@ export function CatalogDashboardView() {
               </span>
             </div>
             <div className="flex flex-col mt-0.5">
-              <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">Katalog Acara Kampus</h1>
+              <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
+                Katalog Acara Kampus
+              </h1>
               <p className="font-body text-body text-text-muted mt-1 leading-snug">
                 Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
               </p>
@@ -247,7 +281,7 @@ export function CatalogDashboardView() {
             </div>
 
             {/* Category Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-gutter px-gutter py-1">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-gutter px-gutter py-1" id="category-track-mobile">
               {[
                 { label: "Semua", value: "all" },
                 { label: "Seminar", value: "SEMINAR" },
@@ -262,7 +296,7 @@ export function CatalogDashboardView() {
                   className={cn(
                     "filter-btn shrink-0 h-10 px-4 rounded-full font-label text-label font-semibold transition-all",
                     activeCategory === cat.value
-                      ? "bg-primary-container text-on-primary shadow-sm"
+                      ? "bg-primary text-on-primary shadow-sm"
                       : "bg-surface text-text-muted shadow-sm hover:text-text",
                   )}
                 >
@@ -272,7 +306,7 @@ export function CatalogDashboardView() {
             </div>
           </div>
 
-          {/* Event Cards */}
+          {/* Event Cards List */}
           <div className="flex flex-col gap-space-lg" id="event-list-mobile">
             {filteredEvents.map((event) => (
               <CatalogDashboardCardMobile key={event.id} event={event} />
@@ -288,7 +322,7 @@ export function CatalogDashboardView() {
                     onClick={() => setSearchQuery("")}
                     className={cn(
                       Button,
-                      "bg-primary-container text-on-primary",
+                      "bg-primary text-on-primary",
                     )}
                   >
                     Reset filter
@@ -297,6 +331,36 @@ export function CatalogDashboardView() {
               />
             )}
           </div>
+
+          {/* Bottom nav — persis design-stitch mobile */}
+          <nav
+            className="fixed inset-x-0 bottom-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(15,23,42,0.04)]"
+          >
+            <div className="flex items-center justify-around h-16 max-w-md mx-auto px-gutter">
+              <Link
+                href="/student/registrations"
+                className="flex flex-col items-center justify-center gap-1 min-w-[72px] h-12 text-text-subtle transition-colors hover:text-text"
+              >
+                <span className="material-symbols-outlined text-[24px]">assignment_turned_in</span>
+                <span className="font-label text-label leading-none font-medium">Pendaftaran</span>
+              </Link>
+              <Link
+                href="/student/katalog"
+                aria-current="page"
+                className="flex flex-col items-center justify-center gap-1 min-w-[72px] h-12 transition-colors text-primary-ink font-semibold"
+              >
+                <span className="material-symbols-outlined text-[24px]">explore</span>
+                <span className="font-label text-label leading-none">Katalog</span>
+              </Link>
+              <Link
+                href="/student/profile"
+                className="flex flex-col items-center justify-center gap-1 min-w-[72px] h-12 text-text-subtle transition-colors hover:text-text"
+              >
+                <span className="material-symbols-outlined text-[24px]">person</span>
+                <span className="font-label text-label leading-none font-medium">Profil</span>
+              </Link>
+            </div>
+          </nav>
         </div>
       </section>
     </>
@@ -308,6 +372,7 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
   const gradientClass = CATEGORY_GRADIENT[category] ?? CATEGORY_GRADIENT.LAINNYA;
   const badge = CATEGORY_BADGE[category] ?? CATEGORY_BADGE.LAINNYA;
   const status = STATUS_BADGE[event.displayStatus as keyof typeof STATUS_BADGE] ?? STATUS_BADGE.OPEN;
+  const subcategory = CATEGORY_SUBCATEGORY[category] ?? CATEGORY_SUBCATEGORY.LAINNYA;
   const percentage = event.maxQuota > 0
     ? Math.round((event.currentRegistered / event.maxQuota) * 100)
     : 0;
@@ -319,12 +384,11 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
       className={cn(
         "event-card group flex flex-col bg-surface rounded-2xl border border-border overflow-hidden shadow-sm hover:border-border-strong hover:shadow-md transition-all cursor-pointer",
       )}
-      data-category={category}
+      data-category={category.toLowerCase()}
     >
       <div className={cn(
-        "relative w-full aspect-video flex items-center justify-between overflow-hidden",
+        "relative w-full aspect-video flex items-center justify-between overflow-hidden p-5",
         gradientClass,
-        "p-5",
       )}>
         <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500" />
         <div className="relative z-10 flex items-center justify-between gap-2">
@@ -346,7 +410,7 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
         </div>
         <div className="relative z-10 flex items-center gap-2 text-white/90">
           <span className="material-symbols-outlined text-[20px]">{CATEGORY_ICON[category] ?? "event"}</span>
-          <span className="font-micro text-micro tracking-widest uppercase font-semibold">{badge!.label}</span>
+          <span className="font-micro text-micro tracking-widest uppercase font-semibold">{subcategory}</span>
         </div>
       </div>
       <div className="p-6 flex flex-col flex-1 justify-between gap-5">
@@ -372,8 +436,8 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
               <span className="font-micro text-micro text-text-subtle uppercase">Kapasitas Peserta</span>
               <span className="font-small text-small text-text-muted font-medium">{event.currentRegistered} / {event.maxQuota} terisi</span>
             </div>
-            <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden border border-[#E2E8F0]">
-              <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${percentage}%` }} />
+            <div className="w-full h-2 bg-canvas rounded-full overflow-hidden border border-border">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${percentage}%` }} />
             </div>
           </div>
           <button
@@ -381,8 +445,8 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
             className={cn(
               "w-full h-11 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm font-h4 text-h4",
               isFull
-                ? "bg-surface-container-low text-text hover:bg-surface-container"
-                : "bg-primary-container hover:bg-primary-hover active:bg-[#1E40AF] text-on-primary",
+                ? "bg-surface text-text hover:bg-surface-container"
+                : "bg-primary text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to",
             )}
             disabled={isFull}
           >
@@ -397,9 +461,10 @@ function CatalogDashboardCard({ event }: { event: EventSummary }) {
 
 function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
   const category = event.category;
-  const gradientClass = CATEGORY_GRADIENT[category] ?? CATEGORY_GRADIENT.LAINNYA;
+  const gradientClass = CATEGORY_GRADIENT_MOBILE[category] ?? CATEGORY_GRADIENT_MOBILE.LAINNYA;
   const badge = CATEGORY_BADGE[category] ?? CATEGORY_BADGE.LAINNYA;
   const status = STATUS_BADGE[event.displayStatus as keyof typeof STATUS_BADGE] ?? STATUS_BADGE.OPEN;
+  const subcategory = CATEGORY_SUBCATEGORY_MOBILE[category] ?? CATEGORY_SUBCATEGORY_MOBILE.LAINNYA;
   const percentage = event.maxQuota > 0
     ? Math.round((event.currentRegistered / event.maxQuota) * 100)
     : 0;
@@ -407,13 +472,15 @@ function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
   const statusLabel = event.displayStatus === "OPEN" ? "Dibuka" : event.displayStatus === "CANCELLED" ? "Dibatalkan" : event.displayStatus;
 
   return (
-    <article className="event-card flex flex-col w-full bg-surface rounded-xl shadow-sm overflow-hidden" data-category={category}>
+    <article
+      className="event-card flex flex-col w-full bg-surface rounded-xl shadow-sm overflow-hidden"
+      data-category={category.toLowerCase()}
+    >
       <div className={cn(
-        "relative w-full aspect-video flex items-center justify-between overflow-hidden",
+        "relative w-full aspect-video flex items-center justify-between overflow-hidden p-space-md",
         gradientClass,
-        "p-5",
       )}>
-        <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-[#FFFFFF]/10 rounded-full blur-xl pointer-events-none" />
+        <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-surface/10 rounded-full blur-xl pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <span className={cn(
             "inline-flex items-center px-2 py-0.5 rounded-full font-micro text-micro font-semibold",
@@ -431,8 +498,8 @@ function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
           </span>
         </div>
         <div className="relative z-10 flex flex-col">
-          <span className="font-micro text-micro tracking-widest uppercase font-bold text-on-primary/75">{badge!.label}</span>
-          <h2 className="font-h3 text-h3 font-bold text-on-primary leading-tight mt-0.5 line-clamp-1">{event.title}</h2>
+          <span className="font-micro text-micro tracking-widest uppercase font-bold text-primary/75">{subcategory}</span>
+          <h2 className="font-h3 text-h3 font-bold text-primary leading-tight mt-0.5 line-clamp-1">{event.title}</h2>
         </div>
       </div>
       <div className="p-4 flex flex-col gap-space-sm">
@@ -453,10 +520,10 @@ function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
         <div className="flex flex-col gap-1.5 pt-1">
           <div className="flex items-center justify-between font-micro text-micro">
             <span className="text-text-muted">Kapasitas Peserta</span>
-            <span className={`font-semibold text-text ${isFull ? "text-[#B45309]" : ""}`}>{event.currentRegistered} / {event.maxQuota} terisi</span>
+            <span className={`font-semibold text-text ${isFull ? "text-warning-ink" : ""}`}>{event.currentRegistered} / {event.maxQuota} terisi</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
-            <div className={`h-full rounded-full ${isFull ? "bg-[#B45309]" : "bg-[#2563EB]"}`} style={{ width: `${percentage}%` }} />
+          <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+            <div className={`h-full rounded-full ${isFull ? "bg-warning-ink" : "bg-primary"}`} style={{ width: `${percentage}%` }} />
           </div>
         </div>
         <button
@@ -465,7 +532,7 @@ function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
             "mt-2 w-full h-11 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors font-label text-label font-semibold",
             isFull
               ? "bg-surface-container-low hover:bg-surface-container text-text"
-              : "bg-primary-container hover:bg-primary-hover active:bg-[#1E40AF] text-on-primary",
+              : "bg-primary text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to",
           )}
           disabled={isFull}
         >

@@ -236,14 +236,6 @@ export function ForgotPasswordView() {
          MOBILE - single column, fixed header handled by page.tsx
          ============================================================ */}
       <section className="lg:hidden flex flex-col w-full">
-        {/* Brand Mark Header */}
-        <div className="flex items-center gap-space-sm mb-space-xl">
-          <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-            <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-          </div>
-          <span className="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-        </div>
-
         {/* Title */}
         <h1 className="font-h2 text-h2 font-bold text-text mb-space-xl">
           Lupa kata sandi
@@ -388,14 +380,6 @@ export function ForgotPasswordView() {
 
         {/* Success Variant Specimen (mobile) */}
         <div className="flex flex-col w-full">
-          {/* Brand Mark Header */}
-          <div className="flex items-center gap-space-sm mb-space-xl">
-            <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-              <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-            </div>
-            <span className="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-          </div>
-
           {/* Title */}
           <h1 className="font-h2 text-h2 font-bold text-text mb-space-xl">
             Lupa kata sandi

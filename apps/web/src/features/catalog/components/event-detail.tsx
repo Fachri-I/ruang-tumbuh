@@ -83,20 +83,23 @@ function InfoRow({
 }) {
   return (
     <div className={cn("flex items-start min-w-0", isMobile ? "gap-3" : "gap-3.5")}>
-      <span
-        className={cn(
-          "material-symbols-outlined text-text-subtle shrink-0",
-          isMobile ? "text-[20px] mt-0.5" : "text-[20px]"
-        )}
-        aria-hidden="true"
-      >
-        {iconName}
-      </span>
-      <div className="flex flex-col">
+      {/* Icon container persis design-stitch: w-9 h-9 rounded-lg bg-canvas */}
+      <div className="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center shrink-0">
+        <span
+          className={cn(
+            "material-symbols-outlined text-text-subtle",
+            isMobile ? "text-[20px] mt-0.5" : "text-[20px]"
+          )}
+          aria-hidden="true"
+        >
+          {iconName}
+        </span>
+      </div>
+      <div className="flex flex-col min-w-0 pt-0.5">
         <span className={cn("font-micro text-micro text-text-subtle uppercase tracking-wider", isMobile ? "text-text-muted" : "text-text-subtle")}>
           {label}
         </span>
-        <span className={cn("font-body text-body", isMobile ? "font-semibold text-text" : "font-medium text-text mt-0.5")}>
+        <span className={cn("font-body text-body text-text font-medium mt-0.5", isMobile ? "font-semibold text-text" : "")}>
           {children}
         </span>
       </div>
@@ -177,8 +180,7 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
         aria-label="Informasi acara"
         className={cn(
           "bg-surface rounded-xl shadow-sm shadow-slate-900/5 flex flex-col",
-          "md:p-5 md:gap-4 p-4 gap-3.5 mt-5",
-          "md:border-0 border border-border"
+          "md:p-5 md:gap-4 p-4 gap-3.5"
         )}
       >
         <InfoRow
@@ -206,17 +208,11 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
       {/* Description Section — persis design-stitch */}
       <section
         aria-labelledby="event-about-heading"
-        className={cn(
-          "flex flex-col",
-          "md:gap-4 md:pt-2 gap-3 mt-6"
-        )}
+        className="flex flex-col gap-4 pt-2"
       >
         <h2
           id="event-about-heading"
-          className={cn(
-            "font-bold text-text",
-            "md:font-h2 md:text-h2 font-h3 text-[24px]"
-          )}
+          className="font-h2 text-h2 text-text font-bold tracking-tight"
         >
           Tentang kegiatan
         </h2>
@@ -224,7 +220,6 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
           <div
             className={cn(
               "flex flex-col gap-4 font-body-lg text-body-lg text-text-muted leading-relaxed",
-              "md:gap-4 gap-3 text-[16px] leading-[24px]"
             )}
           >
             <MarkdownContent source={event.description} className="text-text-muted" />

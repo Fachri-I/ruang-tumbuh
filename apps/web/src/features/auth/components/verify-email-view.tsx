@@ -235,7 +235,7 @@ export function VerifyEmailView({
         <div className="w-full max-w-[420px] bg-white rounded-2xl p-8 shadow-sm flex flex-col gap-6">
           {/* 1. Heading & Copy */}
           <div className="flex flex-col gap-3">
-            <h1 id="verify-email-heading" className="font-bold tracking-tight text-[#0F172A] text-[28px] leading-[36px]">
+            <h1 id="verify-email-heading" className="font-h1 text-[28px] leading-[36px] font-bold tracking-[-0.02em] text-[#0F172A]">
               {HEADINGS[phase.kind]}
             </h1>
 
@@ -360,7 +360,7 @@ export function VerifyEmailView({
           {/* 3. Primary Button & Countdown */}
           {isSuccess ? (
             <Button
-              className="w-full min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
+              className="w-full min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
               onClick={() => router.push(successTarget(phase.accountType))}
             >
               {phase.accountType === "ORGANIZER" && sessionAccountType === "ORGANIZER"
@@ -369,7 +369,7 @@ export function VerifyEmailView({
             </Button>
           ) : phase.kind === "error" && initialToken ? (
             <Button
-              className="w-full min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
+              className="w-full min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white font-semibold text-sm flex items-center justify-center transition-colors shadow-sm"
               onClick={retryVerification}
               disabled={verify.isPending}
               aria-busy={verify.isPending}
@@ -649,7 +649,7 @@ export function VerifyEmailView({
             <div className="flex flex-col gap-space-2">
               {isSuccess ? (
                 <Button
-                  className="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
+                  className="w-full h-11 rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
                   onClick={() => router.push(successTarget(phase.accountType))}
                 >
                   {phase.accountType === "ORGANIZER" && sessionAccountType === "ORGANIZER"
@@ -658,7 +658,7 @@ export function VerifyEmailView({
                 </Button>
               ) : phase.kind === "error" && initialToken ? (
                 <Button
-                  className="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
+                  className="w-full h-11 rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
                   onClick={retryVerification}
                   disabled={verify.isPending}
                   aria-busy={verify.isPending}
@@ -708,7 +708,7 @@ export function VerifyEmailView({
                   <Button
                     type="submit"
                     id="resend-btn"
-                    className={`w-full h-11 rounded-xl font-h4 text-h4 font-semibold flex items-center justify-center transition-colors duration-200 ${resendDisabled ? "bg-cat-lainnya-bg text-text-subtle cursor-not-allowed" : "bg-primary-container text-on-primary hover:bg-primary-hover active:bg-primary-ink"}`}
+                    className={`w-full h-11 rounded-lg font-h4 text-h4 font-semibold flex items-center justify-center transition-colors duration-200 ${resendDisabled ? "bg-cat-lainnya-bg text-text-subtle cursor-not-allowed" : "bg-primary-container text-on-primary hover:bg-primary-hover active:bg-primary-ink"}`}
                     disabled={resendDisabled}
                     aria-busy={resend.isPending}
                   >
@@ -762,7 +762,7 @@ export function VerifyEmailView({
           {/* Variant frames */}
           <div className="flex flex-col w-full gap-space-2xl pt-space-lg">
             {/* Variant: SIAP KIRIM ULANG */}
-            <div className="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
+            <div className="flex flex-col w-full p-4 rounded-xl bg-white shadow-sm">
               <span className="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">
                 VARIAN: SIAP KIRIM ULANG
               </span>
@@ -770,7 +770,7 @@ export function VerifyEmailView({
                 Ketika timer 45 detik selesai, aksi menjadi aktif:
               </p>
               <Button
-                className="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
                 type="button"
               >
                 Kirim ulang
@@ -778,7 +778,7 @@ export function VerifyEmailView({
             </div>
 
             {/* Variant: BERHASIL */}
-            <div className="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
+            <div className="flex flex-col w-full p-4 rounded-xl bg-white shadow-sm">
               <span className="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">
                 VARIAN: BERHASIL
               </span>
@@ -791,7 +791,7 @@ export function VerifyEmailView({
                 </span>
               </div>
               <Button
-                className="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
                 type="button"
               >
                 Masuk
@@ -799,7 +799,7 @@ export function VerifyEmailView({
             </div>
 
             {/* Variant: TAUTAN TIDAK VALID */}
-            <div className="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
+            <div className="flex flex-col w-full p-4 rounded-xl bg-white shadow-sm">
               <span className="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">
                 VARIAN: TAUTAN TIDAK VALID
               </span>
@@ -812,7 +812,7 @@ export function VerifyEmailView({
                 </span>
               </div>
               <Button
-                className="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors"
                 type="button"
               >
                 Kirim tautan baru
@@ -820,7 +820,7 @@ export function VerifyEmailView({
             </div>
 
             {/* Variant: TERLALU SERING */}
-            <div className="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
+            <div className="flex flex-col w-full p-4 rounded-xl bg-white shadow-sm">
               <span className="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">
                 VARIAN: TERLALU SERING
               </span>
@@ -833,7 +833,7 @@ export function VerifyEmailView({
                 </span>
               </div>
               <Button
-                className="w-full h-11 rounded-xl bg-cat-lainnya-bg text-text-subtle font-h4 text-h4 font-semibold flex items-center justify-center cursor-not-allowed transition-colors"
+                className="w-full h-11 rounded-lg bg-cat-lainnya-bg text-text-subtle font-h4 text-h4 font-semibold flex items-center justify-center cursor-not-allowed transition-colors"
                 disabled
                 type="button"
               >
