@@ -56,6 +56,16 @@ export function apiUrl(path: string, query?: QueryRecord): string {
  * FRONTEND 7.1: klien browser. Selalu mengirim cookie same-origin, tidak
  * memakai cache HTTP, dan mengubah amplop galat menjadi `ApiError`.
  */
+/**
+ * Origin yang dikirim ke API untuk memenuhi `OriginGuard` (CSRF, S-02).
+ * Saat request lewat Next.js proxy (same-origin), browser tidak otomatis
+ * menyertakan header `Origin`, jadi kami sertakan secara manual.
+ */
+function originHeader(): string | undefined {
+  const origin = process.env.NEXT_PUBLIC_WEB_ORIGIN;
+  return origin ? origin : undefined;
+}
+
 export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
@@ -63,14 +73,17 @@ export async function apiFetch<T>(
   const method = options.method ?? "GET";
   const hasBody = options.body !== undefined;
 
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...(hasBody ? { "Content-Type": "application/json" } : {}),
+    ...(method !== "GET" ? { Origin: originHeader() ?? "" } : {}),
+    ...options.headers,
+  };
+
   const response = await fetch(apiUrl(path, options.query), {
     method,
     credentials: "same-origin",
-    headers: {
-      Accept: "application/json",
-      ...(hasBody ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
+    headers,
     body: hasBody ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
     cache: "no-store",

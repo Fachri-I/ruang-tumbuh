@@ -145,7 +145,8 @@ const nextConfig: NextConfig = {
     config.resolve.alias = {
       ...(config.resolve.alias ?? {}),
       "@": path.resolve(webAppDir, "src"),
-      "@ruang-tumbuh/shared": path.resolve(workspaceRoot, "packages/shared/src"),
+      // Use built dist for production, source for dev (Turbopack handles workspace)
+      "@ruang-tumbuh/shared": path.resolve(workspaceRoot, "packages/shared/dist"),
       "@ruang-tumbuh/db": path.resolve(workspaceRoot, "packages/db/src"),
       "@ruang-tumbuh/email-templates": path.resolve(workspaceRoot, "packages/email-templates/src"),
     };

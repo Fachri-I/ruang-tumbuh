@@ -21,6 +21,9 @@ RUN pnpm install --frozen-lockfile
 # Copy source code
 COPY . .
 
+# Build shared package first (needed by web), then reinstall to fix symlinks
+RUN pnpm --filter @ruang-tumbuh/shared build && pnpm install --frozen-lockfile
+
 # Build the application
 RUN pnpm --filter @ruang-tumbuh/web build
 

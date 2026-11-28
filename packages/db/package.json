@@ -29,6 +29,7 @@
     "db:seed": "tsx src/seed/seed-admin.ts",
     "db:seed-k6": "tsx src/seed/seed-k6-fixtures.ts",
     "db:check-k6": "tsx src/seed/seed-k6-fixtures.ts --verify",
+    "db:seed-demo-organizer": "tsx src/seed/seed-demo-organizer.ts",
     "db:rotate-admin-password": "tsx src/seed/rotate-admin-password.ts"
   },
   "dependencies": {
