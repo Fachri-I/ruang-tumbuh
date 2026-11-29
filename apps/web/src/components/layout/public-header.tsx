@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import { useLogout, useSession } from "@/features/auth/hooks";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,7 @@ export function PublicHeader() {
   const logout = useLogout();
   const guestMenu = useDisclosureMenu();
   const accountMenu = useDisclosureMenu();
+  const pathname = usePathname();
 
   const account = session.data ?? null;
   const homeLabel =
@@ -85,9 +87,9 @@ export function PublicHeader() {
   }
 
   const navLinks = [
-    { href: "/", label: "Jelajah" },
-    { href: "/", label: "Kegiatan" },
-    { href: "/", label: "Tentang Kami" },
+    { href: "/", label: "Katalog Acara" },
+    { href: "/tentang-kami", label: "Tentang Kami" },
+    { href: "/bantuan", label: "Bantuan" },
   ] as const;
 
   return (
@@ -109,23 +111,26 @@ export function PublicHeader() {
           </span>
         </Link>
 
-        {/* Navigasi desktop: Jelajah / Kegiatan / Tentang Kami */}
+        {/* Navigasi desktop: Katalog Acara / Tentang Kami / Bantuan */}
         <nav className="hidden md:flex items-center gap-8" aria-label="Navigasi utama">
-          {navLinks.map((link, index) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium transition-colors",
-                index === 0
-                  ? "font-semibold text-[#1D4ED8]"
-                  : "text-text-muted hover:text-text"
-              )}
-              aria-current={index === 0 ? "page" : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                className={cn(
+                  "text-sm font-medium transition-colors",
+                  isActive
+                    ? "font-semibold text-[#1D4ED8]"
+                    : "text-text-muted hover:text-text"
+                )}
+                aria-current={isActive ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {session.isPending ? (
@@ -236,24 +241,27 @@ export function PublicHeader() {
                   id="public-guest-menu"
                   className="absolute top-14 right-0 w-64 bg-surface border border-border rounded-xl shadow-lg p-4 flex flex-col gap-3 z-50"
                 >
-                  {/* Navigasi mobile: Jelajah / Kegiatan / Tentang Kami */}
+                  {/* Navigasi mobile: Katalog Acara / Tentang Kami / Bantuan */}
                   <nav className="flex flex-col gap-2 pb-3 border-b border-border" aria-label="Navigasi utama">
-                    {navLinks.map((link, index) => (
-                      <Link
-                        key={link.label}
-                        href={link.href}
-                        onClick={() => guestMenu.setOpen(false)}
-                        className={cn(
-                          "text-sm py-1 transition-colors",
-                          index === 0
-                            ? "font-semibold text-[#1D4ED8]"
-                            : "font-medium text-text-muted hover:text-text"
-                        )}
-                        aria-current={index === 0 ? "page" : undefined}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
+                    {navLinks.map((link) => {
+                      const isActive = pathname === link.href;
+                      return (
+                        <Link
+                          key={link.label}
+                          href={link.href}
+                          onClick={() => guestMenu.setOpen(false)}
+                          className={cn(
+                            "text-sm py-1 transition-colors",
+                            isActive
+                              ? "font-semibold text-[#1D4ED8]"
+                              : "font-medium text-text-muted hover:text-text"
+                          )}
+                          aria-current={isActive ? "page" : undefined}
+                        >
+                          {link.label}
+                        </Link>
+                      );
+                    })}
                   </nav>
 
                   {/* Tombol mobile: Masuk / Daftar - persis design-stitch */}

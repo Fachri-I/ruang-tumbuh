@@ -77,6 +77,8 @@ export interface PasswordFieldProps extends Omit<
   footer?: ReactNode;
   /** Diteruskan dari `register()` React Hook Form. */
   ref?: Ref<HTMLInputElement>;
+  /** Kelas CSS kustom untuk element <input>. */
+  inputClassName?: string;
 }
 
 /**
@@ -92,6 +94,7 @@ export function PasswordField({
   error,
   footer,
   className,
+  inputClassName,
   value,
   onChange,
   ref,
@@ -134,6 +137,7 @@ export function PasswordField({
           className={cn(
             "h-11 w-full rounded-[var(--radius-lg)] border bg-surface px-[var(--space-3)] pr-12 text-body text-text placeholder:text-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary",
             error ? "border-danger-ink" : "border-border-strong",
+            inputClassName,
           )}
         />
         <button

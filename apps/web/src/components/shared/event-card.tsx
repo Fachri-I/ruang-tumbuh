@@ -19,6 +19,9 @@ const CATEGORY_BADGE: Record<EventCategory, { bg: string; text: string; label: s
   LAINNYA: { bg: "bg-cat-lainnya-bg", text: "text-cat-lainnya-ink", label: "Lainnya" },
 };
 
+// Fallback untuk kategori tidak dikenal - gunakan token LAINNYA
+const FALLBACK_BADGE = { bg: "bg-cat-lainnya-bg", text: "text-cat-lainnya-ink", label: "Lainnya" };
+
 const QUOTA_BAR_COLOR: Record<EventCategory, string> = {
   SEMINAR: "bg-primary",
   WORKSHOP: "bg-primary",
@@ -38,7 +41,7 @@ const QUOTA_BAR_COLOR: Record<EventCategory, string> = {
 export function EventCard({ event }: { event: EventSummary }) {
   const category = event.category;
   const gradientClass = CATEGORY_GRADIENT[category];
-  const badge = CATEGORY_BADGE[category] ?? { bg: "bg-[#E2E8F0]", text: "text-[#334155]", label: "Lainnya" };
+  const badge = CATEGORY_BADGE[category] ?? FALLBACK_BADGE;
   const quotaBarColor = QUOTA_BAR_COLOR[category];
   const percentage = event.maxQuota > 0
     ? Math.round((event.currentRegistered / event.maxQuota) * 100)
@@ -129,7 +132,7 @@ export function EventCard({ event }: { event: EventSummary }) {
 
       {/* QUOTA PROGRESS METER - warna eksplisit persis design-stitch */}
       <div className="pt-4">
-        <div className="h-[6px] w-full bg-canvas rounded-full overflow-hidden">
+        <div className="h-[6px] w-full bg-border rounded-full overflow-hidden">
           <div
             className={`h-full ${quotaBarColor} rounded-full transition-all duration-300`}
             style={{ width: `${percentage}%` }}

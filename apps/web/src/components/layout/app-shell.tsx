@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
   BadgeCheck,
@@ -18,6 +19,19 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdminLogout } from "@/features/admin-auth/hooks";
+
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < breakpoint);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, [breakpoint]);
+
+  return isMobile;
+}
 
 export type AppShellVariant = "student" | "organizer" | "admin";
 
@@ -49,11 +63,14 @@ const NAV: Record<AppShellVariant, readonly NavItem[]> = {
       activePrefixes: ["/student/registrations"],
     },
     {
-      href: "/",
+      href: "/student/katalog",
       label: "Katalog",
       icon: Compass,
-      exact: true,
-      activePrefixes: ["/events", "/student/katalog"],
+      // Only match exact /student (landing) or /student/katalog/*
+      // NOT /student/registrations or /student/profile
+      activePrefixes: ["/student/katalog", "/student"],
+      // Use exact matching for /student to avoid matching all /student/* paths
+      exact: false, // We'll handle exact /student in isNavItemActive
     },
     {
       href: "/student/profile",
@@ -68,6 +85,7 @@ const NAV: Record<AppShellVariant, readonly NavItem[]> = {
       label: "Dasbor",
       icon: LayoutDashboard,
       exact: true,
+      activePrefixes: ["/organizer"],
     },
     {
       href: "/organizer/events",
@@ -121,11 +139,19 @@ export function identityInitials(displayName: string): string {
 }
 
 export function isNavItemActive(pathname: string, item: NavItem): boolean {
-  if (item.exact && pathname === item.href) return true;
+  // If exact match is required, ONLY match the exact path
+  if (item.exact) {
+    return pathname === item.href;
+  }
 
-  return (item.activePrefixes ?? [item.href]).some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  return (item.activePrefixes ?? [item.href]).some((prefix) => {
+    // Special case: "/student" should ONLY match exact "/student" (landing page)
+    // NOT "/student/registrations", "/student/profile", etc.
+    if (prefix === "/student") {
+      return pathname === "/student";
+    }
+    return pathname === prefix || pathname.startsWith(`${prefix}/`);
+  });
 }
 
 export interface AppShellProps {
@@ -143,6 +169,15 @@ export function AppShell({ variant, identity, children }: AppShellProps) {
   const pathname = usePathname() ?? "/";
   const items = NAV[variant];
 
+  // Check if we should hide header/bottom nav on mobile (for pages with custom mobile headers/nav)
+  const isMobile = useIsMobile(768);
+  const isRegistrationsPath = pathname.startsWith("/student/registrations");
+  const isKatalogPath = pathname.startsWith("/student/katalog");
+  const isProfilePath = pathname.startsWith("/student/profile");
+  const isEventDetailPath = pathname.startsWith("/student/events");
+  const hideMobileHeader = isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath);
+  const hideMobileBottomNav = isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath);
+
   return (
     <div className="min-h-[100dvh] bg-canvas">
       <a
@@ -152,13 +187,15 @@ export function AppShell({ variant, identity, children }: AppShellProps) {
         Lewati ke konten
       </a>
 
-      <AppHeader variant={variant} identity={identity} />
+      <AppHeader variant={variant} identity={identity} pathname={pathname} />
 
       <Sidebar variant={variant} items={items} identity={identity} pathname={pathname} />
 
-      <BottomNav variant={variant} items={items} pathname={pathname} />
+      {!hideMobileBottomNav && (
+        <BottomNav variant={variant} items={items} pathname={pathname} />
+      )}
 
-      <div className="pb-14 pt-16 md:pb-0 md:pl-[var(--rail-width)] lg:pl-[var(--sidebar-width)]">
+      <div className={`flex flex-col min-h-0 pb-14 ${hideMobileHeader ? "pt-0" : "pt-16"} md:pb-0 md:pl-[var(--rail-width)] lg:pl-[var(--sidebar-width)]`}>
         {children}
       </div>
     </div>
@@ -168,10 +205,22 @@ export function AppShell({ variant, identity, children }: AppShellProps) {
 function AppHeader({
   variant,
   identity,
+  pathname,
 }: {
   variant: AppShellVariant;
   identity: AppShellIdentity;
+  pathname: string;
 }) {
+  const isMobile = useIsMobile(768);
+  const isRegistrationsPath = pathname.startsWith("/student/registrations");
+  const isKatalogPath = pathname.startsWith("/student/katalog");
+  const isProfilePath = pathname.startsWith("/student/profile");
+  const isEventDetailPath = pathname.startsWith("/student/events");
+
+  // Hide AppHeader on mobile for registrations, katalog, profile, and event detail pages (they have their own custom headers)
+  if (isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath)) {
+    return null;
+  }
   const profileHref = PROFILE_HREF[variant];
   const avatar = (
     <span
@@ -203,9 +252,6 @@ function AppHeader({
             className="flex size-8 items-center justify-center rounded-[var(--radius-full)] bg-primary text-h4 font-bold text-on-primary"
           >
             R
-          </span>
-          <span className="text-h3 font-bold tracking-tight text-text">
-            Ruang Tumbuh
           </span>
         </Link>
 

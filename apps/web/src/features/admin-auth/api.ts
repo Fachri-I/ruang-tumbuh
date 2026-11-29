@@ -16,6 +16,7 @@ export async function adminLogin(input: LoginRequest): Promise<Account> {
   const { data } = await apiFetch<AdminLoginResponse>("/admin/auth/login", {
     method: "POST",
     body: input,
+    admin: true,
   });
 
   return data.account;
@@ -23,7 +24,7 @@ export async function adminLogin(input: LoginRequest): Promise<Account> {
 
 /** A-36: idempoten; cookie admin dihapus API. */
 export async function adminLogout(): Promise<void> {
-  await apiFetch<void>("/admin/auth/logout", { method: "POST" });
+  await apiFetch<void>("/admin/auth/logout", { method: "POST", admin: true });
 }
 
 /**
@@ -33,7 +34,7 @@ export async function adminLogout(): Promise<void> {
  */
 export async function getAdminMe(): Promise<Account | null> {
   try {
-    const { data } = await apiFetch<Account>("/admin/auth/me");
+    const { data } = await apiFetch<Account>("/admin/auth/me", { admin: true });
 
     return data;
   } catch (error) {

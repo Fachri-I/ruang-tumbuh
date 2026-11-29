@@ -87,9 +87,9 @@ function cardBadge(state: CardState, requiresSelection: boolean): CardBadge {
 }
 
 type Cta =
-  | { kind: "submit"; label: string; disabled: boolean }
-  | { kind: "button"; label: string; onClick?: () => void; disabled?: boolean }
-  | { kind: "link"; label: string; href: string }
+  | { kind: "submit"; label: string; disabled: boolean; isSimple: boolean }
+  | { kind: "button"; label: string; onClick?: () => void; disabled?: boolean; isSimple: boolean }
+  | { kind: "link"; label: string; href: string; isSimple: boolean }
   | null;
 
 function CardSkeleton() {
@@ -115,17 +115,28 @@ export interface RegistrationCardProps {
   /** Event data already fetched by the Server Component, used to avoid
    * hydration mismatch by rendering the same HTML on server and client. */
   eventData?: EventDetail;
+  /** Callback to open registration dialog (for event detail pages) */
+  onOpenDialog?: (event: EventDetail) => void;
+  /** Initial session data from Server Component to avoid "Belum login" flash */
+  initialSession?: import("@ruang-tumbuh/shared").Account | null;
 }
 
 /**
  * Kartu pendaftaran P-02 (FRONTEND 5.3): 13 state UIUX menjadi 10 jenis dari
  * `resolveCardState`. Data acara di-*hydrate* dari Server Component, sedangkan
  * sesi (A-07) dan pendaftaran (A-16) dimuat klien agar halaman tetap ISR.
+ * Render segera dengan eventData, sesi update di background.
  */
-export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) {
+export function RegistrationCard({
+  eventId,
+  eventData,
+  onOpenDialog,
+  initialSession,
+}: RegistrationCardProps) {
   const eventQuery = useEvent(eventId);
   const sessionQuery = useSession();
-  const session = sessionQuery.data ?? null;
+  // Use initialSession from server as fallback before query resolves
+  const session = sessionQuery.data ?? initialSession ?? null;
   const isStudent = session?.accountType === "STUDENT";
   const registrationQuery = useMyRegistrationForEvent(eventId, isStudent);
 
@@ -139,7 +150,8 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
     tone: "success" | "danger";
     message: string;
   } | null>(null);
-  const event = eventQuery.data ?? eventData;
+  // Prioritaskan eventData dari server (ISR), fallback ke client query
+  const event = eventData ?? eventQuery.data;
   const fields: DynamicFormField[] = event?.dynamicFormSchema ?? [];
   const fieldsKey = fields.map((field) => field.field).join("|");
 
@@ -149,11 +161,12 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
     setFormError(null);
   }, [eventId, fieldsKey]);
 
-  if (eventQuery.isPending && !event) {
+  // Hanya skeleton jika TIDAK ADA eventData DAN query pending
+  if (eventQuery.isPending && !eventData) {
     return <CardSkeleton />;
   }
 
-  if (eventQuery.isError || !event) {
+  if ((eventQuery.isError || !event) && !eventData) {
     return (
       <ErrorState
         error={
@@ -166,16 +179,17 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
     );
   }
 
-  if (sessionQuery.isPending || (isStudent && registrationQuery.isLoading)) {
-    return <CardSkeleton />;
-  }
+  // event sudah pasti defined di sini (guard di atas)
+  const currentEvent = event!;
 
+  // JANGAN tunggu sessionQuery — render dengan session=null (akan show "Belum login")
+  // Session akan update di background dan trigger re-render via React Query
   const state = resolveCardState(
-    event,
+    currentEvent,
     session,
     registrationQuery.data ?? null,
   );
-  const badge = cardBadge(state, event.requiresSelection);
+  const badge = cardBadge(state, currentEvent.requiresSelection);
   const hasForm = fields.length > 0;
 
   function handleChange(field: string, value: string | boolean) {
@@ -283,37 +297,67 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
 
   let cta: Cta = null;
 
-  // Solid category "from" color for "Dengan seleksi" button (persis design-stitch)
-  const categoryFromColor = `bg-[var(--color-cat-${event.category.toLowerCase()}-from)] text-white`;
+// Solid category "from" color for "Dengan seleksi" button (persis design-stitch)
+  const categoryFromColor = `bg-[var(--color-cat-${currentEvent.category.toLowerCase()}-from)] text-white`;
+
+  // Simple variant: tanpa form, bukan reregister, bukan selection → h-11 rounded-lg (design-stitch line 206)
+  const isSimpleButton =
+    state.kind === "can_register" &&
+    !hasForm &&
+    !state.reregister &&
+    state.mode !== "selection";
+
+  // Check if we should use dialog (event detail page with form/selection)
+  const shouldUseDialog =
+    onOpenDialog &&
+    state.kind === "can_register" &&
+    (hasForm || state.mode === "selection");
 
   switch (state.kind) {
     case "can_register":
-      cta = hasForm
-        ? {
-            kind: "submit",
-            label: state.reregister
-              ? "Daftar lagi"
-              : state.mode === "selection"
-              ? "Ajukan pendaftaran"
-              : "Daftar sekarang",
-            disabled: register.isPending,
-          }
-        : {
-            kind: "button",
-            label: state.reregister
-              ? "Daftar lagi"
-              : state.mode === "selection"
-              ? "Ajukan pendaftaran"
-              : "Daftar sekarang",
-            onClick: () => void submitRegistration(),
-            disabled: register.isPending,
-          };
+      if (shouldUseDialog) {
+        cta = {
+          kind: "button",
+          label: state.reregister
+            ? "Daftar lagi"
+            : state.mode === "selection"
+            ? "Ajukan pendaftaran"
+            : "Daftar sekarang",
+          onClick: () => onOpenDialog!(currentEvent),
+          disabled: register.isPending,
+          isSimple: false,
+        };
+      } else if (hasForm) {
+        cta = {
+          kind: "submit",
+          label: state.reregister
+            ? "Daftar lagi"
+            : state.mode === "selection"
+            ? "Ajukan pendaftaran"
+            : "Daftar sekarang",
+          disabled: register.isPending,
+          isSimple: false,
+        };
+      } else {
+        cta = {
+          kind: "button",
+          label: state.reregister
+            ? "Daftar lagi"
+            : state.mode === "selection"
+            ? "Ajukan pendaftaran"
+            : "Daftar sekarang",
+          onClick: () => void submitRegistration(),
+          disabled: register.isPending,
+          isSimple: isSimpleButton,
+        };
+      }
       break;
     case "login_required":
       cta = {
         kind: "link",
         label: "Masuk untuk mendaftar",
         href: `/login?next=${encodeURIComponent(`/events/${eventId}`)}`,
+        isSimple: false,
       };
       break;
     case "email_unverified":
@@ -321,6 +365,7 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
         kind: "link",
         label: "Verifikasi email",
         href: `/verify-email?next=${encodeURIComponent(`/events/${eventId}`)}`,
+        isSimple: false,
       };
       break;
     case "registered":
@@ -328,6 +373,7 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
         kind: "link",
         label: "Lihat tiket",
         href: `/student/registrations/${state.registration.id}`,
+        isSimple: false,
       };
       break;
     case "pending":
@@ -348,13 +394,14 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
             });
           }
         },
+        isSimple: false,
       };
       break;
     case "quota_full":
-      cta = { kind: "button", label: "Kuota penuh", disabled: true };
+      cta = { kind: "button", label: "Kuota penuh", disabled: true, isSimple: false };
       break;
     case "registration_closed":
-      cta = { kind: "button", label: "Pendaftaran ditutup", disabled: true };
+      cta = { kind: "button", label: "Pendaftaran ditutup", disabled: true, isSimple: false };
       break;
     default:
       cta = null;
@@ -363,12 +410,17 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
   function renderCta(compact = false) {
     if (!cta) return null;
 
+    const buttonClasses = cta.isSimple
+      ? "h-11 px-5 rounded-lg"
+      : "min-h-[44px] px-5 rounded-xl";
+
     if (cta.kind === "link") {
       return (
         <Link
           href={cta.href}
           className={cn(
-            "inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold w-full",
+            "inline-flex items-center justify-center font-h4 text-body font-semibold w-full",
+            buttonClasses,
             "bg-primary text-white hover:bg-primary-hover transition-all shadow-sm",
             "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
             compact && "shadow-sm"
@@ -386,7 +438,8 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
           type="submit"
           form={FORM_ID}
           className={cn(
-            "w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center",
+            "w-full font-h4 text-body font-semibold flex items-center justify-center",
+            buttonClasses,
             canRegisterState.mode === "selection"
               ? `${categoryFromColor} hover:opacity-90`
               : "bg-primary text-white hover:bg-primary-hover",
@@ -413,7 +466,10 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
           variant="danger-outline"
           onClick={cta.onClick}
           disabled={isDisabled}
-          className="w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center"
+          className={cn(
+            "w-full font-h4 text-body font-semibold flex items-center justify-center",
+            buttonClasses
+          )}
         >
           {cta.label}
         </Button>
@@ -427,7 +483,8 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
           onClick={cta.onClick}
           disabled={true}
           className={cn(
-            "w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center cursor-not-allowed select-none",
+            "w-full font-h4 text-body font-semibold flex items-center justify-center cursor-not-allowed select-none",
+            buttonClasses,
             state.kind === "quota_full" || state.kind === "registration_closed"
               ? "bg-cat-lainnya-bg text-text-subtle"
               : "border border-border bg-surface text-primary-ink hover:bg-primary-soft"
@@ -438,15 +495,21 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
       );
     }
 
-    // default primary (login_required, etc.)
+    // default primary (login_required, can_register selection/button, etc.)
+    const isSelectionCta =
+      state.kind === "can_register" && state.mode === "selection";
     return (
       <Button
         onClick={cta.onClick}
         disabled={isDisabled}
         className={cn(
-          "w-full min-h-[44px] px-5 rounded-xl font-h4 text-body font-semibold flex items-center justify-center",
-          "bg-primary text-white hover:bg-primary-hover transition-all shadow-sm",
-          "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          "w-full font-h4 text-body font-semibold flex items-center justify-center",
+          buttonClasses,
+          isSelectionCta
+            ? `${categoryFromColor} hover:opacity-90`
+            : "bg-primary text-white hover:bg-primary-hover",
+          "transition-all shadow-sm",
+          "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
         )}
       >
         {cta.label}
@@ -454,37 +517,24 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
     );
   }
 
-  // Determine if this is the "simple" variant (no border, shadow-slate-900/5)
-  const isSimpleVariant =
-    state.kind === "can_register" &&
-    !hasForm &&
-    !state.reregister &&
-    state.mode !== "selection";
-
+  // Semua varian pakai border border-border persis design-stitch
   return (
     <>
       <section
         aria-labelledby="registration-heading"
-        className={cn(
-          "flex flex-col gap-6 rounded-xl shadow-sm",
-          isSimpleVariant
-            ? "bg-surface p-6 shadow-slate-900/5"
-            : "border border-border bg-surface p-6"
-        )}
+        className="flex flex-col gap-3.5 md:gap-6 rounded-xl border border-border bg-surface p-4 md:p-6 shadow-sm"
       >
         <div className="flex items-start justify-between gap-3">
           <h2
             id="registration-heading"
-            className={cn(
-              "font-h3 text-h3 text-text",
-              "md:font-h3 md:text-h3 font-h4 text-[16px] font-semibold"
-            )}
+            className="font-h4 text-[16px] font-semibold text-text md:font-h3 md:text-h3"
           >
             Pendaftaran
           </h2>
           <span
+            suppressHydrationWarning
             className={cn(
-              "inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-label font-semibold",
+              "inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 font-label text-micro font-semibold select-none",
               BADGE_CLASS[badge.tone],
             )}
           >
@@ -494,40 +544,36 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
 
         {state.kind !== "event_cancelled" ? (
           <>
-            {/* Quota Meter — persis design-stitch */}
-            <div className="flex flex-col gap-2.5 md:gap-2.5 gap-1.5">
-              <div className="flex items-center justify-between">
-                <span className={cn("font-body text-body font-medium text-text", "md:font-body md:text-body font-small text-small")}>
-                  {event.currentRegistered} / {event.maxQuota} terisi
+            {/* Quota Meter — persis design-stitch (responsif) */}
+            <div className="flex flex-col gap-1.5 md:gap-2.5">
+              <div className="flex items-center justify-between text-small font-small md:text-body md:font-body">
+                <span className="text-text-muted md:hidden">Kuota peserta</span>
+                <span className="hidden md:inline font-medium text-text">
+                  {currentEvent.currentRegistered} / {currentEvent.maxQuota} terisi
                 </span>
-                <span className="font-label text-label text-text-subtle">
-                  {Math.round((event.currentRegistered / Math.max(1, event.maxQuota)) * 100)}%
+                <span className="font-semibold text-text md:hidden">
+                  {currentEvent.currentRegistered} / {currentEvent.maxQuota} terisi
+                </span>
+                <span className="hidden md:inline font-label text-label text-text-subtle">
+                  {Math.round((currentEvent.currentRegistered / Math.max(1, currentEvent.maxQuota)) * 100)}%
                 </span>
               </div>
-              <div
-                className={cn(
-                  "w-full rounded-full h-2.5 overflow-hidden",
-                  "md:bg-slate-100 md:h-2.5 bg-surface-container h-2"
-                )}
-              >
+              <div className="w-full bg-slate-100 rounded-full h-2 md:h-2.5 overflow-hidden">
                 <div
-                  className={cn(
-                    "bg-primary h-2.5 rounded-full transition-all duration-500 ease-out",
-                    "md:bg-primary md:h-2.5 bg-primary-container h-full"
-                  )}
-                  style={{ width: `${Math.round((event.currentRegistered / Math.max(1, event.maxQuota)) * 100)}%` }}
+                  className="bg-primary h-2 md:h-2.5 rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${Math.round((currentEvent.currentRegistered / Math.max(1, currentEvent.maxQuota)) * 100)}%` }}
                 />
               </div>
             </div>
 
             {/* Deadline — persis design-stitch */}
-            <p className={cn("flex items-center gap-2 text-text-muted", "md:text-text-muted text-small font-small text-text-muted")}>
+            <p className="flex items-center gap-2 text-small font-small text-text-muted md:text-body md:font-body">
               <span className="material-symbols-outlined text-[18px] text-text-subtle select-none shrink-0" aria-hidden="true">
                 schedule
               </span>
-              <span className={cn("font-small text-small", "md:font-small md:text-small")}>
+              <span>
                 Batas pendaftaran:{" "}
-                <DateTime value={event.registrationDeadline} mode="full" />
+                <DateTime value={currentEvent.registrationDeadline} mode="full" />
               </span>
             </p>
           </>
@@ -654,29 +700,38 @@ export function RegistrationCard({ eventId, eventData }: RegistrationCardProps) 
               </p>
             ) : null}
 
-            <form
-              id={FORM_ID}
-              noValidate
-              onSubmit={(submitEvent) => {
-                submitEvent.preventDefault();
-                void submitRegistration();
-              }}
-              className="flex flex-col gap-4"
-            >
-              {hasForm ? (
-                <DynamicFormRenderer
-                  fields={fields}
-                  values={values}
-                  errors={fieldErrors}
-                  onChange={handleChange}
-                  disabled={register.isPending}
-                />
-              ) : null}
+            {shouldUseDialog ? (
+              // Dialog mode: only show CTA button, form is in dialog
+              <div className="flex flex-col gap-3">
+                {formError ? <Alert tone="warning">{formError}</Alert> : null}
+                {renderCta()}
+              </div>
+            ) : (
+              // Inline form mode (default for other pages)
+              <form
+                id={FORM_ID}
+                noValidate
+                onSubmit={(submitEvent) => {
+                  submitEvent.preventDefault();
+                  void submitRegistration();
+                }}
+                className="flex flex-col gap-4"
+              >
+                {hasForm ? (
+                  <DynamicFormRenderer
+                    fields={fields}
+                    values={values}
+                    errors={fieldErrors}
+                    onChange={handleChange}
+                    disabled={register.isPending}
+                  />
+                ) : null}
 
-              {formError ? <Alert tone="warning">{formError}</Alert> : null}
+                {formError ? <Alert tone="warning">{formError}</Alert> : null}
 
-              {renderCta()}
-            </form>
+                {renderCta()}
+              </form>
+            )}
           </>
         ) : (
           <div className="flex flex-col gap-3">

@@ -25,6 +25,7 @@ import {
 } from "../page-params";
 import { RegistrationRow } from "./registration-row";
 import { cn } from "@/lib/utils";
+import { StudentBottomNav } from "@/features/shared/components/StudentBottomNav";
 
 interface Notice {
   tone: "success" | "danger";
@@ -213,7 +214,7 @@ function MobileRegistrationCard({
             className="w-4 h-4 text-text-subtle shrink-0"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.5"
+            strokeWidth="1.5"
             viewBox="0 0 24 24"
           >
             <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
@@ -427,7 +428,7 @@ export function RegistrationsView() {
             </div>
           ) : null}
 
-          {/* Pill Tabs */}
+          {/* Pill Tabs - match design-stitch desktop exactly */}
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {tabItems.map((tabItem) => (
               <button
@@ -437,15 +438,14 @@ export function RegistrationsView() {
                 aria-selected={tabItem.value === tab}
                 onClick={() => goToTab(tabItem.value as RegistrationTab)}
                 className={cn(
-                  "font-bold text-sm rounded-full px-4 py-2 transition-colors",
+                  "font-h4 text-h4 rounded-full px-4 py-2 transition-colors",
                   tabItem.value === tab
                     ? "bg-primary-container text-on-primary"
                     : "bg-surface text-text-muted border border-border hover:bg-surface-container-low",
                 )}
               >
-                {tabItem.label} {tabItem.count !== undefined && (
-                  <span className="ml-1">{tabItem.count}</span>
-                )}
+                {tabItem.label}
+                {tabItem.count !== undefined && ` ${tabItem.count}`}
               </button>
             ))}
           </div>
@@ -477,7 +477,7 @@ export function RegistrationsView() {
                   title="Belum ada pendaftaran"
                   description="Jelajahi berbagai kegiatan kampus dan daftarkan diri Anda."
                   action={
-                    <Link href="/" className={buttonVariants()}>
+                    <Link href="/student/katalog" className={buttonVariants()}>
                       Lihat katalog
                     </Link>
                   }
@@ -522,43 +522,25 @@ export function RegistrationsView() {
          MOBILE LAYOUT
          ============================================================ */}
       <section className="lg:hidden">
-        <main className="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-canvas min-h-[100dvh]">
-          {/* Fixed Header */}
-          <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-            <div className="h-16 px-margin flex items-center justify-between">
-              <div className="flex items-center gap-space-sm">
-                <button
-                  aria-label="Kembali"
-                  className="w-11 h-11 -ml-space-xs flex items-center justify-center text-text hover:text-primary transition-colors"
-                  onClick={() => window.history.back()}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-[22px]">arrow_back</span>
-                </button>
-                <div className="flex flex-col">
-                  <span className="text-text font-h4 font-bold tracking-tight leading-none">
-                    Ruang Tumbuh
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
-                </div>
+        <main className="flex-1 flex flex-col relative w-full pt-4 pb-safe bg-canvas min-h-[100dvh]">
+          {/* Sticky Header - match catalog dashboard pattern */}
+          <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
+            <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
+              <div className="flex flex-col">
+                <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
+                  Pendaftaran saya
+                </h1>
+                <p className="font-body text-body text-text-muted mt-1 leading-snug">
+                  Kelola dan pantau status pendaftaran kegiatan Anda.
+                </p>
               </div>
             </div>
           </header>
 
-          <div className="flex flex-col w-full max-w-[375px] mx-auto pb-20 px-margin">
-            {/* Page Title */}
-            <div className="mb-4">
-              <h1 className="font-h2 text-h2 text-text">
-                Pendaftaran saya
-              </h1>
-            </div>
+          <div className="flex flex-col w-full max-w-[375px] mx-auto pb-20 px-4">
 
             {/* Horizontal Scroll Tabs */}
-            <div className="flex space-x-2 overflow-x-auto no-scrollbar mb-4 -mx-margin px-margin">
+            <div className="flex space-x-2 overflow-x-auto no-scrollbar mt-5 mb-4 -mx-margin px-margin">
               {tabItems.map((tabItem) => (
                 <button
                   key={tabItem.value}
@@ -613,7 +595,7 @@ export function RegistrationsView() {
                     title="Belum ada pendaftaran"
                     description="Jelajahi berbagai kegiatan kampus dan daftarkan diri Anda."
                     action={
-                      <Link href="/" className={buttonVariants()}>
+                      <Link href="/student/katalog" className={buttonVariants()}>
                         Lihat katalog
                       </Link>
                     }
@@ -645,41 +627,8 @@ export function RegistrationsView() {
             </div>
           </div>
 
-          {/* Bottom Navigation */}
-          <nav className="fixed bottom-0 left-0 right-0 z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]">
-            <div className="h-14 px-margin grid grid-cols-3">
-              <Link
-                href="/student/registrations"
-                className={cn(
-                  "flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors",
-                  tab === "all" ? "text-primary-ink" : "text-text-muted",
-                )}
-              >
-                <span className="material-symbols-outlined text-[22px]">confirmation_number</span>
-                <span className="font-micro text-micro font-semibold">
-                  Pendaftaran Saya
-                </span>
-              </Link>
-              <Link
-                href="/"
-                className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 text-text-muted transition-colors"
-              >
-                <span className="material-symbols-outlined text-[22px]">explore</span>
-                <span className="font-micro text-micro font-semibold">
-                  Katalog
-                </span>
-              </Link>
-              <Link
-                href="/student/profile"
-                className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 text-text-muted transition-colors"
-              >
-                <span className="material-symbols-outlined text-[22px]">person</span>
-                <span className="font-micro text-micro font-semibold">
-                  Profil
-                </span>
-              </Link>
-            </div>
-          </nav>
+          {/* Bottom Navigation - Shared StudentBottomNav */}
+          <StudentBottomNav />
         </main>
       </section>
 

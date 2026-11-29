@@ -30,20 +30,22 @@ export function rateLimitedLoginMessage(retryAfter?: number): string {
   return `Terlalu banyak percobaan masuk. Coba lagi dalam ${minutes} menit.`;
 }
 
+export type LoginFormVariant = "desktop" | "mobile";
+
 export interface LoginFormProps {
   /** `?next=` dari P-02; hanya dipakai bila lolos `safeRedirect` (S-17). */
   next?: string | null;
+  /** Variant tampilan: "desktop" (dengan demo chips) atau "mobile" (clean) */
+  variant?: LoginFormVariant;
 }
 
 /**
  * Form A-05 (F-04) - design-stitch exact match.
- * - Email/NIM input dengan chip akun demo
- * - Password input dengan toggle visibility
- * - Checkbox "Ingat saya" + link "Lupa kata sandi?"
- * - Tombol "Masuk" dengan ikon panah
+ * Desktop: Email/NIM input dengan chip akun demo, subtitle, ChevronRight di tombol
+ * Mobile: Email Kampus / Akun input dengan hint, tanpa demo chips, tombol "Masuk" saja
  * Server menentukan jenis akun dari email. Pesan `INVALID_CREDENTIALS` selalu generik.
  */
-export function LoginForm({ next }: LoginFormProps) {
+export function LoginForm({ next, variant = "desktop" }: LoginFormProps) {
   const router = useRouter();
   const mutation = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,18 +56,11 @@ export function LoginForm({ next }: LoginFormProps) {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setValue,
   } = useForm<LoginRequest & { remember?: boolean }>({
     resolver: zodResolver(LoginRequestSchema.extend({ remember: z.boolean().optional() })),
     mode: "onBlur",
     defaultValues: { email: "", password: "", remember: false },
   });
-
-  // Demo account chips
-  const demoAccounts = [
-    { label: "Mahasiswa", email: "mahasiswa@students.ac.id" },
-    { label: "Penyelenggara", email: "penyelenggara@organisasi.ac.id" },
-  ];
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
@@ -97,46 +92,46 @@ export function LoginForm({ next }: LoginFormProps) {
     }
   });
 
+  const isMobile = variant === "mobile";
+
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-space-md">
       {formError ? <Alert tone="danger">{formError}</Alert> : null}
 
-      {/* Email / NIM Field with Demo Chips */}
-      <div className="flex flex-col gap-[8px]">
-        <div className="flex items-center justify-between">
-          <label htmlFor="login-email" className="text-[13.5px] font-semibold text-[#0F172A]">
-            Email atau NIM
-          </label>
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] font-normal text-[#94A3B8]">Akun demo:</span>
-            {demoAccounts.map((account) => (
-              <button
-                key={account.label}
-                type="button"
-                onClick={() => setValue("email", account.email)}
-                className="h-[26px] px-[10px] border border-[#2563EB] rounded-[6px] bg-white text-[12px] text-[#2563EB] hover:bg-[#EFF6FF] cursor-pointer font-normal"
-              >
-                {account.label}
-              </button>
-            ))}
+      {/* Email Field */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="login-email" className="font-label text-label text-text font-semibold flex items-center justify-between">
+          <span>{isMobile ? "Email Kampus / Akun" : "Email atau NIM"}</span>
+          {isMobile && (
+            <span className="font-micro text-micro text-text-subtle font-normal">
+              Contoh: npm@kampus.ac.id
+            </span>
+          )}
+        </label>
+        <div className="relative flex items-center">
+          <div className="absolute left-3.5 pointer-events-none text-text-subtle">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
           </div>
+          <input
+            {...register("email")}
+            id="login-email"
+            type="text"
+            placeholder={isMobile ? "nama@email.com atau NPM" : "Masukkan email atau NIM"}
+            autoComplete="username"
+            className={`w-full h-11 pl-10 pr-space-md rounded-xl bg-canvas border text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none transition-all ${
+              errors.email
+                ? "border-border-strong focus:border-primary-container focus:ring-2 focus:ring-primary-soft"
+                : "border-border focus:border-primary-container focus:ring-2 focus:ring-primary-soft"
+            }`}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "login-email-error" : undefined}
+          />
         </div>
-        <input
-          {...register("email")}
-          id="login-email"
-          type="text"
-          placeholder="Masukkan email atau NIM"
-          autoComplete="username"
-          className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-            errors.email
-              ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-              : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-          }`}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? "login-email-error" : undefined}
-        />
         {errors.email && (
-          <p id="login-email-error" className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
+          <p id="login-email-error" className="flex items-center gap-[4px] font-micro text-micro text-danger">
             <TriangleExclamationPoint aria-hidden="true" className="size-4 shrink-0" />
             {errors.email.message}
           </p>
@@ -144,8 +139,8 @@ export function LoginForm({ next }: LoginFormProps) {
       </div>
 
       {/* Password Field with Toggle */}
-      <div className="flex flex-col gap-[8px]">
-        <label htmlFor="login-password" className="text-[13.5px] font-semibold text-[#0F172A]">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="login-password" className="font-label text-label text-text font-semibold">
           Kata Sandi
         </label>
         <div className="relative">
@@ -155,10 +150,10 @@ export function LoginForm({ next }: LoginFormProps) {
             type={showPassword ? "text" : "password"}
             placeholder="Masukkan kata sandi"
             autoComplete="current-password"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] pr-[46px] text-[14px] outline-none transition-colors ${
+            className={`w-full h-11 pl-space-md pr-11 rounded-xl bg-canvas border text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none transition-all ${
               errors.password
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                ? "border-border-strong focus:border-primary-container focus:ring-2 focus:ring-primary-soft"
+                : "border-border focus:border-primary-container focus:ring-2 focus:ring-primary-soft"
             }`}
             aria-invalid={errors.password ? true : undefined}
             aria-describedby={errors.password ? "login-password-error" : undefined}
@@ -168,17 +163,17 @@ export function LoginForm({ next }: LoginFormProps) {
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-[8px] flex items-center justify-center w-[34px] h-[34px] bg-transparent rounded-[8px] text-[#94A3B8] hover:text-[#2563EB] cursor-pointer"
+            className="absolute inset-y-0 right-3 flex items-center justify-center w-9 h-9 bg-transparent rounded-lg text-text-subtle hover:text-primary hover:bg-primary-soft/30 cursor-pointer"
           >
             {showPassword ? (
-              <EyeOff aria-hidden="true" className="size-[18px]" strokeWidth={2} />
+              <EyeOff aria-hidden="true" className="size-5" strokeWidth={2} />
             ) : (
-              <Eye aria-hidden="true" className="size-[18px]" strokeWidth={2} />
+              <Eye aria-hidden="true" className="size-5" strokeWidth={2} />
             )}
           </button>
         </div>
         {errors.password && (
-          <p id="login-password-error" className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
+          <p id="login-password-error" className="flex items-center gap-[4px] font-micro text-micro text-danger">
             <TriangleExclamationPoint aria-hidden="true" className="size-4 shrink-0" />
             {errors.password.message}
           </p>
@@ -186,21 +181,21 @@ export function LoginForm({ next }: LoginFormProps) {
       </div>
 
       {/* Remember me + Forgot password */}
-      <div className="flex items-center justify-between text-[14px] mt-[4px] mb-[24px]">
+      <div className="flex items-center justify-between text-[14px] mt-[4px]">
         <label className="flex items-center gap-[8px] cursor-pointer">
           <input
             type="checkbox"
             {...register("remember")}
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="size-4 accent-[#2563EB]"
+            className="size-4 accent-primary"
             aria-describedby="remember-hint"
           />
-          <span className="text-[#1E293B]">Ingat saya</span>
+          <span className="text-text">Ingat saya</span>
         </label>
         <Link
           href="/forgot-password"
-          className="font-semibold text-[#2563EB] hover:underline"
+          className="font-semibold text-primary hover:underline"
         >
           Lupa kata sandi?
         </Link>
@@ -209,16 +204,20 @@ export function LoginForm({ next }: LoginFormProps) {
       {/* Submit Button */}
       <Button
         type="submit"
-        className="h-[52px] w-full rounded-[12px] bg-[#2563EB] text-white text-[15px] font-semibold shadow-[0_6px_16px_rgba(37,99,235,0.28)] hover:bg-[#1D4ED8] active:translate-y-[1px] transition-colors flex items-center justify-center gap-2"
+        className={`w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center ${
+          isSubmitting
+            ? "bg-primary-container text-on-primary cursor-wait"
+            : "bg-primary-container text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to"
+        }`}
         disabled={isSubmitting}
         aria-busy={isSubmitting}
       >
         {isSubmitting ? (
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
         ) : (
           <>
             Masuk
-            <ChevronRight aria-hidden="true" className="size-4" strokeWidth={2} />
+            {!isMobile && <ChevronRight aria-hidden="true" className="size-4" strokeWidth={2} />}
           </>
         )}
       </Button>

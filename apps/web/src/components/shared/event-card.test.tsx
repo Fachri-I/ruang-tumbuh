@@ -63,11 +63,11 @@ describe("EventCard", () => {
 
     // Tidak ada img element (next/image tidak dipakai)
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    // Cek gradien pakai CSS variable pattern
+    // Cek gradien pakai hardcoded color classes (design-stitch)
     const posterDiv = container.querySelector(".aspect-video");
     expect(posterDiv).not.toBeNull();
-    expect(posterDiv).toHaveClass("from-[var(--color-cat-seminar-from)]");
-    expect(posterDiv).toHaveClass("to-[var(--color-cat-seminar-to)]");
+    expect(posterDiv).toHaveClass("from-cat-seminar-from");
+    expect(posterDiv).toHaveClass("to-cat-seminar-to");
   });
 
   it("menampilkan badge status untuk acara yang tidak dibuka", () => {

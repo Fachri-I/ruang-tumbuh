@@ -15,19 +15,10 @@ import type { StudentProfile } from "@/lib/types/contracts";
 import { TextField } from "@/features/auth/components/text-field";
 import { useUpdateStudentProfile } from "../hooks";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/lib/api/errors";
-import { useResendVerification } from "@/features/auth/hooks";
-import { formatCountdown, useCooldown } from "@/features/auth/use-cooldown";
-
-type ProfileFormValues = z.input<typeof UpdateStudentProfileRequestSchema>;
 
 const SAVED_MESSAGE = "Data diri tersimpan.";
 
-type Feedback =
-  | { kind: "sent"; message: string }
-  | { kind: "rate-limited"; message: string }
-  | { kind: "error"; message: string }
-  | null;
+type ProfileFormValues = z.input<typeof UpdateStudentProfileRequestSchema>;
 
 /**
  * Kartu "Data diri" P-10 (F-16): nama dan NIM dapat diubah, email hanya baca
@@ -96,12 +87,12 @@ export function ProfileForm({
   const desktopCard = (
     <section
       aria-labelledby="profile-data-heading"
-      className="rounded-xl border border-border bg-surface p-6 shadow-sm flex flex-col gap-6"
+      className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm flex flex-col gap-5"
     >
       {/* Card Header */}
-      <div className="flex items-center justify-between pb-3">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
         <div className="flex items-center gap-3">
-          <User aria-hidden="true" className="size-6 text-primary-ink" strokeWidth={1.75} />
+          <User aria-hidden="true" className="size-6 text-[#2563EB]" strokeWidth={1.75} />
           <h2 id="profile-data-heading" className="text-[20px] leading-[28px] font-semibold text-[#0F172A]">
             Data diri
           </h2>
@@ -113,7 +104,31 @@ export function ProfileForm({
 
       {/* Email Verification Banner (if not verified) */}
       {!isEmailVerified && (
-        <EmailVerificationBanner email={profile.email} />
+        <div className="flex items-center justify-between p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
+          <div className="flex items-center gap-2.5">
+            <svg
+              className="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" x2="12" y1="9" y2="13" />
+              <line x1="12" x2="12.01" y1="17" y2="17" />
+            </svg>
+            <span className="text-[14px] leading-[20px] font-medium">Email Anda belum terverifikasi.</span>
+          </div>
+          <button
+            type="button"
+            className="text-[13px] font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] px-2.5 py-1 rounded transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={false}
+          >
+            Verifikasi email
+          </button>
+        </div>
       )}
 
       {/* Form */}
@@ -147,7 +162,7 @@ export function ProfileForm({
           {/* Email - readonly with verification badge */}
           <div className="flex flex-col gap-1.5">
             <label className="text-[14px] leading-[20px] font-semibold text-[#0F172A]">Email</label>
-            <div className="min-h-[44px] px-3.5 rounded-lg bg-white px-3.5 flex items-center justify-between border border-[#CBD5E1] text-[14px] text-[#0F172A]">
+            <div className="min-h-[44px] px-3.5 rounded-lg bg-[#F8FAFC] px-3.5 flex items-center justify-between border border-[#CBD5E1] text-[14px] text-[#0F172A]">
               <span className="text-[14px] text-[#0F172A] select-all truncate pr-2">
                 {profile.email}
               </span>
@@ -158,46 +173,46 @@ export function ProfileForm({
                     ? "bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]"
                     : "bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]"
                 )}>
-                  {isEmailVerified ? (
-                    <>
-                      <svg
-                        className="w-3.5 h-3.5 text-[#047857] shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                      <span>Terverifikasi</span>
-                    </>
-                  ) : (
-                    <>
-                      <svg
-                        className="w-3.5 h-3.5 text-[#B45309] shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        viewBox="0 0 24 24"
-                        aria-hidden="true">
-                        <line x1="12" x2="12" y1="9" y2="13" />
-                        <line x1="12" x2="12.01" y1="17" y2="17" />
-                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                      </svg>
-                      <span>Belum terverifikasi</span>
-                    </>
-                  )}
-                </span>
+                {isEmailVerified ? (
+                  <>
+                    <svg
+                      className="w-3.5 h-3.5 text-[#047857] shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>Terverifikasi</span>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      className="w-3.5 h-3.5 text-[#B45309] shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <line x1="12" x2="12" y1="9" y2="13" />
+                      <line x1="12" x2="12.01" y1="17" y2="17" />
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    </svg>
+                    <span>Belum terverifikasi</span>
+                  </>
+                )}
+              </span>
             </div>
           </div>
         </div>
 
         {/* Submit Button */}
-        <div className="pt-2 flex">
+        <div className="pt-2 flex justify-end">
           <Button
             type="submit"
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white min-h-[44px] px-6 rounded-lg font-semibold text-[14px] transition-colors inline-flex items-center justify-center cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
@@ -230,7 +245,7 @@ export function ProfileForm({
   const mobileCard = (
     <section
       aria-labelledby="profile-data-heading"
-      className="bg-surface rounded-xl p-4 shadow-sm space-y-4"
+      className="bg-white rounded-xl p-4 shadow-sm space-y-4"
     >
       <h2 className="font-h4 text-h4 text-text font-semibold">Data diri</h2>
 
@@ -267,7 +282,7 @@ export function ProfileForm({
             autoComplete="name"
             placeholder="Masukkan nama lengkap"
             className={cn(
-              "h-11 w-full px-3.5 rounded-lg bg-surface text-text font-body text-body placeholder:text-text-subtle focus:outline-none shadow-[inset_0_0_0_1px_#CBD5E1] focus:shadow-[inset_0_0_0_2px_#2563eb]",
+              "h-11 w-full px-3.5 rounded-lg bg-white text-black font-body text-body placeholder:text-gray-400 focus:outline-none shadow-[inset_0_0_0_1px_#CBD5E1] focus:shadow-[inset_0_0_0_2px_#2563eb]",
               errors.fullName ? "border-[#B91C1C] text-[#B91C1C]" : "border border-[#CBD5E1]"
             )}
             aria-invalid={errors.fullName ? true : undefined}
@@ -290,7 +305,7 @@ export function ProfileForm({
             autoComplete="off"
             placeholder="Masukkan NIM"
             className={cn(
-              "h-11 w-full px-3.5 rounded-lg bg-surface text-text font-body text-body placeholder:text-text-subtle focus:outline-none shadow-[inset_0_0_0_1px_#CBD5E1] focus:shadow-[inset_0_0_0_2px_#2563eb]",
+              "h-11 w-full px-3.5 rounded-lg bg-white text-black font-body text-body placeholder:text-gray-400 focus:outline-none shadow-[inset_0_0_0_1px_#CBD5E1] focus:shadow-[inset_0_0_0_2px_#2563eb]",
               errors.nim ? "border-[#B91C1C] text-[#B91C1C]" : "border border-[#CBD5E1]"
             )}
             aria-invalid={errors.nim ? true : undefined}
@@ -304,8 +319,8 @@ export function ProfileForm({
         {/* Email - readonly with verification badge */}
         <div className="flex flex-col space-y-1.5">
           <label className="font-label text-label text-text font-semibold">Email</label>
-          <div className="h-11 w-full px-3.5 rounded-lg bg-canvas flex items-center justify-between shadow-[inset_0_0_0_1px_#CBD5E1]">
-            <span className="font-body text-body text-text select-all truncate pr-2">
+          <div className="h-11 w-full px-3.5 rounded-lg bg-[#F8FAFC] flex items-center justify-between shadow-[inset_0_0_0_1px_#CBD5E1]">
+            <span className="font-body text-body text-black select-all truncate pr-2">
               {profile.email}
             </span>
             <span
@@ -377,11 +392,17 @@ export function ProfileForm({
             }
           })();
         }}
-        className="w-full h-11 bg-primary-container text-on-primary rounded-lg font-h4 text-h4 font-semibold hover:bg-primary-hover active:bg-primary transition-colors duration-150 flex items-center justify-center"
+        className="w-full h-11 bg-[#2563EB] text-white rounded-lg font-h4 text-h4 font-semibold hover:bg-[#1D4ED8] active:bg-[#2563EB] transition-colors duration-150 flex items-center justify-center"
         disabled={isSubmitting}
       >
         {isSubmitting ? (
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin mr-2" />
+          <span className="flex items-center gap-2">
+            <svg aria-hidden="true" className="size-4 animate-spin" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" strokeOpacity="0.25" stroke="currentColor" strokeWidth="2" />
+              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Menyimpan...
+          </span>
         ) : null}
         Simpan
       </button>
@@ -401,96 +422,4 @@ export function ProfileForm({
   );
 
   return mobile ? mobileCard : desktopCard;
-}
-
-/** Banner verifikasi email di dalam kartu Data Diri (desktop) */
-function EmailVerificationBanner({ email }: { email: string }) {
-  const resend = useResendVerification();
-  const [cooldown, setCooldown] = useCooldown();
-  const [feedback, setFeedback] = useState<Feedback>(null);
-
-  async function handleResend() {
-    setFeedback(null);
-
-    try {
-      await resend.mutateAsync({ email });
-      setCooldown(60);
-      setFeedback({
-        kind: "sent",
-        message: "Tautan baru dikirim. Periksa kotak masuk Anda.",
-      });
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 429) {
-        setCooldown(error.retryAfter ?? 60);
-        setFeedback({
-          kind: "rate-limited",
-          message: "Terlalu banyak permintaan. Coba lagi nanti.",
-        });
-
-        return;
-      }
-
-      setFeedback({
-        kind: "error",
-        message:
-          error instanceof ApiError
-            ? error.message
-            : "Terjadi kesalahan. Coba lagi.",
-      });
-    }
-  }
-
-  const disabled = cooldown > 0 || resend.isPending;
-
-  return (
-    <div className="flex items-center justify-between p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
-      <div className="flex items-center gap-2.5">
-        <svg
-          className="size-5 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-          <line x1="12" x2="12" y1="9" y2="13" />
-          <line x1="12" x2="12.01" y1="17" y2="17" />
-        </svg>
-        <span className="text-[14px] leading-[20px] font-medium">Email Anda belum terverifikasi.</span>
-      </div>
-      <button
-        type="button"
-        className="text-[13px] font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] px-2.5 py-1 rounded transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-        onClick={handleResend}
-        disabled={disabled}
-        aria-busy={resend.isPending}
-      >
-        {resend.isPending ? (
-          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-        ) : cooldown > 0 ? (
-          `Kirim ulang dalam ${formatCountdown(cooldown)}`
-        ) : (
-          "Kirim ulang tautan"
-        )}
-      </button>
-      {feedback ? (
-        <p
-          role={feedback.kind === "sent" ? "status" : "alert"}
-          className={cn(
-            "text-micro font-medium",
-            feedback.kind === "sent"
-              ? "text-success-ink"
-              : feedback.kind === "rate-limited"
-                ? "text-warning-ink"
-                : "text-danger-ink"
-          )}
-        >
-          {feedback.message}
-        </p>
-      ) : null}
-    </div>
-  );
 }

@@ -21,6 +21,8 @@ export interface ApiFetchOptions {
   query?: QueryRecord;
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  /** Jika true, tambahkan x-forwarded-host untuk route admin (HostGuard). */
+  admin?: boolean;
 }
 
 const API_PREFIX = "/api/v1";
@@ -31,6 +33,16 @@ const API_PREFIX = "/api/v1";
  */
 function apiBaseUrl(): string {
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+}
+
+/** Host admin untuk header x-forwarded-host (client-side). */
+function adminHostHeader(): string | undefined {
+  return process.env.NEXT_PUBLIC_ADMIN_HOST;
+}
+
+/** Origin admin untuk OriginGuard CSRF (client-side). */
+function adminOriginHeader(): string | undefined {
+  return process.env.NEXT_PUBLIC_ADMIN_ORIGIN;
 }
 
 export function toQueryString(query?: QueryRecord): string {
@@ -76,7 +88,14 @@ export async function apiFetch<T>(
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...(hasBody ? { "Content-Type": "application/json" } : {}),
-    ...(method !== "GET" ? { Origin: originHeader() ?? "" } : {}),
+    // OriginGuard butuh Origin header untuk non-GET (CSRF protection, S-02)
+    ...(method !== "GET"
+      ? options.admin && adminOriginHeader()
+        ? { Origin: adminOriginHeader()! }
+        : { Origin: originHeader() ?? "" }
+      : {}),
+    // HostGuard butuh x-forwarded-host untuk route admin (A-35, A-37)
+    ...(options.admin && adminHostHeader() ? { "x-forwarded-host": adminHostHeader()! } : {}),
     ...options.headers,
   };
 

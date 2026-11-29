@@ -118,8 +118,8 @@ describe("AppShell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("menandai Katalog aktif pada detail acara", () => {
-    pathname.current = "/events/abc";
+  it("menandai Katalog aktif pada dashboard mahasiswa (/student)", () => {
+    pathname.current = "/student";
 
     renderWithClient(
       <AppShell variant="student" identity={{ displayName: "Nabila Rahma" }}>
@@ -130,6 +130,20 @@ describe("AppShell", () => {
     expect(
       screen.getAllByRole("link", { name: "Katalog" })[0],
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("tidak menandai Katalog aktif pada halaman publik /events", () => {
+    pathname.current = "/events/abc";
+
+    renderWithClient(
+      <AppShell variant="student" identity={{ displayName: "Nabila Rahma" }}>
+        <p>Konten</p>
+      </AppShell>,
+    );
+
+    expect(
+      screen.getAllByRole("link", { name: "Katalog" })[0],
+    ).not.toHaveAttribute("aria-current", "page");
   });
 
   it("menampilkan penanda portal dan menu penyelenggara", () => {

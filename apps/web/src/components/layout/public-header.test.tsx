@@ -12,6 +12,7 @@ const nav = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: nav.push }),
+  usePathname: () => "/",
 }));
 
 function jsonResponse(status: number, body: unknown): Response {

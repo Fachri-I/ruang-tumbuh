@@ -11,10 +11,13 @@ import { cn } from "@/lib/utils";
 export function EventBreadcrumb() {
   return (
     <Link
-      href="/"
-      className="inline-flex items-center gap-2 font-h4 text-primary-ink hover:underline transition-all"
+      href="/student/katalog"
+      className="inline-flex items-center gap-1.5 md:gap-2 text-primary-ink font-body font-semibold text-[14px] md:font-h4 md:text-body hover:underline active:opacity-80 md:active:opacity-100 transition-all"
     >
-      <span className="material-symbols-outlined text-[20px] select-none" aria-hidden="true">
+      <span
+        className="material-symbols-outlined text-[18px] md:text-[20px] select-none"
+        aria-hidden="true"
+      >
         arrow_back
       </span>
       <span>Kembali ke katalog</span>
@@ -22,21 +25,75 @@ export function EventBreadcrumb() {
   );
 }
 
-const EVENT_STATUS_TONE_CLASS: Record<string, string> = {
-  success: "bg-success-bg text-success-ink border border-success-border",
-  warning: "bg-warning-bg text-warning-ink border border-warning-border",
-  danger: "bg-danger-bg text-danger-ink border border-danger-border",
-  info: "bg-info-bg text-info-ink border border-info-border",
-  neutral: "bg-canvas text-text-muted border border-border",
+const EVENT_STATUS_TONE_CLASS: Record<
+  string,
+  { desktop: string; mobile: string }
+> = {
+  success: {
+    desktop:
+      "bg-success-bg text-success-ink shadow-[inset_0_0_0_1px] shadow-success-border",
+    mobile: "bg-success-bg text-success-ink border border-success-border",
+  },
+  warning: {
+    desktop:
+      "bg-warning-bg text-warning-ink shadow-[inset_0_0_0_1px] shadow-warning-border",
+    mobile: "bg-warning-bg text-warning-ink border border-warning-border",
+  },
+  danger: {
+    desktop:
+      "bg-danger-bg text-danger-ink shadow-[inset_0_0_0_1px] shadow-danger-border",
+    mobile: "bg-danger-bg text-danger-ink border border-danger-border",
+  },
+  info: {
+    desktop:
+      "bg-info-bg text-info-ink shadow-[inset_0_0_0_1px] shadow-info-border",
+    mobile: "bg-info-bg text-info-ink border border-info-border",
+  },
+  neutral: {
+    desktop:
+      "bg-canvas text-text-muted shadow-[inset_0_0_0_1px] shadow-border",
+    mobile: "bg-canvas text-text-muted border border-border",
+  },
 };
 
-/** Badge kategori — persis design-stitch (px-3 py-1 rounded-full desktop, px-2.5 py-0.5 mobile). */
+const CATEGORY_STYLE: Record<
+  EventDetail["category"],
+  { badge: string; gradient: string }
+> = {
+  SEMINAR: {
+    badge: "bg-cat-seminar-bg text-cat-seminar-ink",
+    gradient: "from-cat-seminar-from to-cat-seminar-to",
+  },
+  WORKSHOP: {
+    badge: "bg-cat-workshop-bg text-cat-workshop-ink",
+    gradient: "from-cat-workshop-from to-cat-workshop-to",
+  },
+  KEPANITIAAN: {
+    badge: "bg-cat-kepanitiaan-bg text-cat-kepanitiaan-ink",
+    gradient: "from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
+  },
+  LAINNYA: {
+    badge: "bg-cat-lainnya-bg text-cat-lainnya-ink",
+    gradient: "from-cat-lainnya-from to-cat-lainnya-to",
+  },
+};
+
+const CATEGORY_ICON: Record<EventDetail["category"], string> = {
+  SEMINAR: "menu_book",
+  WORKSHOP: "palette",
+  KEPANITIAAN: "groups",
+  LAINNYA: "event",
+};
+
 function CategoryBadge({ category }: { category: EventDetail["category"] }) {
+  const style = CATEGORY_STYLE[category];
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center px-3 py-1 font-label text-label rounded-full select-none md:px-3 md:py-1 px-2.5 py-0.5 md:text-label md:text-label text-[12px] font-semibold",
-        "bg-[var(--color-cat-" + category.toLowerCase() + "-bg)] text-[var(--color-cat-" + category.toLowerCase() + "-ink)]"
+        "inline-flex shrink-0 items-center rounded-full select-none",
+        "px-2.5 py-0.5 text-[12px] font-semibold font-label",
+        "md:px-3 md:py-1 md:text-label md:font-label",
+        style.badge,
       )}
     >
       {CATEGORY_LABELS[category]}
@@ -44,62 +101,79 @@ function CategoryBadge({ category }: { category: EventDetail["category"] }) {
   );
 }
 
-/** Badge status event — persis design-stitch (shadow inset, tanpa titik). */
-function EventStatusBadge({ status }: { status: EventDetail["displayStatus"] }) {
+/** Badge status — render responsif agar cocok desktop (inset shadow) & mobile (border). */
+function StatusBadge({ status }: { status: EventDetail["displayStatus"] }) {
   const label = STATUS_LABELS.event[status];
   const tone = STATUS_TONE.event[status];
-  const toneClass = EVENT_STATUS_TONE_CLASS[tone];
+  const toneClass =
+    EVENT_STATUS_TONE_CLASS[tone] ?? EVENT_STATUS_TONE_CLASS.neutral!;
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center px-3 py-1 font-label text-label rounded-full select-none shadow-[inset_0_0_0_1px] md:px-3 md:py-1 px-2.5 py-0.5 text-[12px] font-semibold",
-        toneClass
-      )}
-    >
-      {label}
-    </span>
+    <>
+      <span
+        className={cn(
+          "hidden md:inline-flex shrink-0 items-center px-3 py-1 font-label text-label rounded-full select-none",
+          toneClass.desktop,
+        )}
+      >
+        {label}
+      </span>
+      <span
+        className={cn(
+          "inline-flex md:hidden shrink-0 items-center px-2.5 py-0.5 font-label text-[12px] font-semibold rounded-full select-none",
+          toneClass.mobile,
+        )}
+      >
+        {label}
+      </span>
+    </>
   );
 }
 
-/** Badge "Dengan seleksi" — persis design-stitch. */
 function SelectionBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center px-3 py-1 font-label text-label rounded-full select-none shadow-[inset_0_0_0_1px] md:px-3 md:py-1 px-2.5 py-0.5 text-[12px] font-semibold bg-info-bg text-info-ink border border-info-border">
-      Dengan seleksi
-    </span>
+    <>
+      <span className="hidden md:inline-flex shrink-0 items-center px-3 py-1 bg-info-bg text-info-ink font-label text-label rounded-full shadow-[inset_0_0_0_1px] shadow-info-border select-none">
+        Dengan seleksi
+      </span>
+      <span className="inline-flex md:hidden shrink-0 items-center px-2.5 py-0.5 bg-info-bg text-info-ink border border-info-border font-label text-[12px] font-semibold rounded-full select-none">
+        Dengan seleksi
+      </span>
+    </>
   );
 }
 
 function InfoRow({
   iconName,
+  mobileIconName,
   label,
   children,
-  isMobile = false,
 }: {
   iconName: "calendar_today" | "location_on" | "corporate_fare";
+  mobileIconName?: "calendar_today" | "location_on" | "apartment";
   label: string;
   children: ReactNode;
-  isMobile?: boolean;
 }) {
   return (
-    <div className={cn("flex items-start min-w-0", isMobile ? "gap-3" : "gap-3.5")}>
-      {/* Icon container persis design-stitch: w-9 h-9 rounded-lg bg-canvas */}
-      <div className="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center shrink-0">
+    <div className="flex items-start gap-3 md:gap-3.5 min-w-0">
+      <div className="shrink-0 md:w-9 md:h-9 md:rounded-lg md:bg-canvas flex items-start md:items-center justify-center text-text-subtle">
         <span
-          className={cn(
-            "material-symbols-outlined text-text-subtle",
-            isMobile ? "text-[20px] mt-0.5" : "text-[20px]"
-          )}
+          className="material-symbols-outlined text-[20px] mt-0.5 md:mt-0 select-none md:hidden"
+          aria-hidden="true"
+        >
+          {mobileIconName ?? iconName}
+        </span>
+        <span
+          className="material-symbols-outlined text-[20px] select-none hidden md:block"
           aria-hidden="true"
         >
           {iconName}
         </span>
       </div>
-      <div className="flex flex-col min-w-0 pt-0.5">
-        <span className={cn("font-micro text-micro text-text-subtle uppercase tracking-wider", isMobile ? "text-text-muted" : "text-text-subtle")}>
+      <div className="flex flex-col min-w-0 md:pt-0.5">
+        <span className="font-micro text-micro text-text-muted md:text-text-subtle uppercase tracking-wider">
           {label}
         </span>
-        <span className={cn("font-body text-body text-text font-medium mt-0.5", isMobile ? "font-semibold text-text" : "")}>
+        <span className="font-body text-body text-text font-semibold md:font-medium mt-0.5">
           {children}
         </span>
       </div>
@@ -108,24 +182,22 @@ function InfoRow({
 }
 
 /**
- * Kolom utama P-02: poster 16:9 dengan overlay gradient + ikon,
- * kategori/status pills persis design-stitch, judul, info card dengan
- * divider bg-canvas, dan deskripsi Markdown yang disanitasi (S-15).
- * Dirender Server Component agar HTML sudah lengkap di ISR.
+ * Kolom utama P-02: poster, pill, judul, info card, dan deskripsi Markdown
+ * yang disanitasi (S-15). Dirender Server Component agar HTML sudah lengkap di ISR.
  */
 export function EventDetailContent({ event }: { event: EventDetail }) {
-  const IconComponent = event.category === "SEMINAR" ? "menu_book" :
-    event.category === "WORKSHOP" ? "palette" :
-    event.category === "KEPANITIAAN" ? "groups" : "event";
+  const categoryStyle = CATEGORY_STYLE[event.category];
+  const iconName = CATEGORY_ICON[event.category];
 
   return (
-    <article className="flex min-w-0 flex-1 flex-col gap-[var(--space-8)]">
-      <div className="flex flex-col gap-6">
+    <article className="flex min-w-0 flex-1 flex-col gap-6 md:gap-8">
+      <div className="flex flex-col gap-4 md:gap-6">
         {/* Poster 16:9 — persis design-stitch */}
         <div
           className={cn(
             "relative w-full overflow-hidden shadow-sm",
-            "aspect-video rounded-xl bg-gradient-to-br from-cat-seminar-from to-cat-seminar-to"
+            "aspect-[16/9] md:aspect-video rounded-xl bg-gradient-to-r md:bg-gradient-to-br",
+            categoryStyle.gradient,
           )}
         >
           {event.posterUrl ? (
@@ -138,39 +210,32 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
           ) : (
             <>
               <div
-                className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/10 pointer-events-none"
+                className="absolute inset-0 bg-white/5 opacity-40 md:bg-gradient-to-t md:from-black/20 md:via-transparent md:to-white/10 md:opacity-100 pointer-events-none"
+                aria-hidden="true"
               />
-              <div
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center",
-                  "w-20 h-20 rounded-2xl bg-surface/10 backdrop-blur-sm flex items-center justify-center text-on-primary shadow-sm"
-                )}
-              >
-                <span
-                  className="material-symbols-outlined text-[44px] select-none"
-                  aria-hidden="true"
-                >
-                  {IconComponent}
-                </span>
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-14 h-14 md:w-20 md:h-20 rounded-full md:rounded-2xl bg-white/10 md:bg-surface/10 backdrop-blur-sm flex items-center justify-center text-white md:text-on-primary shadow-sm">
+                  <span
+                    className="material-symbols-outlined text-[32px] md:text-[44px] select-none"
+                    aria-hidden="true"
+                  >
+                    {iconName}
+                  </span>
+                </div>
               </div>
             </>
           )}
         </div>
 
         {/* Category, Status, & "Dengan seleksi" pills row — persis design-stitch */}
-        <div className="flex flex-wrap items-center gap-2.5 md:gap-2.5 gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:gap-2.5">
           <CategoryBadge category={event.category} />
-          <EventStatusBadge status={event.displayStatus} />
+          <StatusBadge status={event.displayStatus} />
           {event.requiresSelection && <SelectionBadge />}
         </div>
 
-        {/* Title — persis design-stitch: desktop font-h1 text-h1, mobile font-h2 text-[24px] leading-[32px] */}
-        <h1
-          className={cn(
-            "font-bold text-text",
-            "md:font-h1 md:text-h1 font-h2 text-[24px] leading-[32px] tracking-[-0.02em]"
-          )}
-        >
+        {/* Title — persis design-stitch */}
+        <h1 className="font-h2 text-[24px] leading-[32px] font-bold tracking-[-0.02em] text-text md:font-h1 md:text-h1 md:font-bold md:tracking-[-0.02em]">
           {event.title}
         </h1>
       </div>
@@ -178,54 +243,49 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
       {/* Info Card — persis design-stitch */}
       <section
         aria-label="Informasi acara"
-        className={cn(
-          "bg-surface rounded-xl shadow-sm shadow-slate-900/5 flex flex-col",
-          "md:p-5 md:gap-4 p-4 gap-3.5"
-        )}
+        className="bg-surface rounded-xl shadow-sm border border-border md:border-0 p-4 md:p-5 flex flex-col gap-3.5 md:gap-4"
       >
         <InfoRow
           iconName="calendar_today"
+          mobileIconName="calendar_today"
           label="Waktu"
-          children={<DateTime value={event.eventDate} mode="full" />}
-          isMobile
-        />
-        <div className="h-px bg-canvas w-full" />
-        <InfoRow
-          iconName="location_on"
-          label="Lokasi"
-          children={event.location}
-          isMobile
-        />
-        <div className="h-px bg-canvas w-full" />
+        >
+          <DateTime value={event.eventDate} mode="full" />
+        </InfoRow>
+        <div className="hidden md:block h-px bg-canvas w-full" />
+        <InfoRow iconName="location_on" mobileIconName="location_on" label="Lokasi">
+          {event.location}
+        </InfoRow>
+        <div className="hidden md:block h-px bg-canvas w-full" />
         <InfoRow
           iconName="corporate_fare"
+          mobileIconName="apartment"
           label="Penyelenggara"
-          children={event.organizer.name}
-          isMobile
-        />
+        >
+          {event.organizer.name}
+        </InfoRow>
       </section>
 
       {/* Description Section — persis design-stitch */}
       <section
         aria-labelledby="event-about-heading"
-        className="flex flex-col gap-4 pt-2"
+        className="flex flex-col gap-3 md:gap-4 pt-0 md:pt-2"
       >
         <h2
           id="event-about-heading"
-          className="font-h2 text-h2 text-text font-bold tracking-tight"
+          className="font-h3 text-[20px] font-bold text-text md:font-h2 md:text-h2 md:font-bold md:tracking-tight"
         >
           Tentang kegiatan
         </h2>
         {event.description.trim() ? (
-          <div
-            className={cn(
-              "flex flex-col gap-4 font-body-lg text-body-lg text-text-muted leading-relaxed",
-            )}
-          >
-            <MarkdownContent source={event.description} className="text-text-muted" />
+          <div className="flex flex-col gap-3 md:gap-4 text-text-muted font-body-lg text-[16px] leading-[24px] md:text-body-lg md:leading-relaxed">
+            <MarkdownContent
+              source={event.description}
+              className="text-text-muted"
+            />
           </div>
         ) : (
-          <p className="font-body-lg text-body-lg text-text-muted leading-relaxed">
+          <p className="text-text-muted font-body-lg text-[16px] leading-[24px] md:text-body-lg md:leading-relaxed">
             Penyelenggara belum menuliskan deskripsi kegiatan.
           </p>
         )}

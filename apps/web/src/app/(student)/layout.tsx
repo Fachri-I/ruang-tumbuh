@@ -17,9 +17,8 @@ export const metadata: Metadata = {
  * (sidebar 260 px, rail 80 px, bottom nav). Email belum terverifikasi tetap
  * boleh masuk (3.5 nomor 1); API menolak pendaftaran acara, bukan halaman ini.
  *
- * Halaman `/student/katalog` (P-01) menggunakan layout desain-stitch mandiri
- * (tanpa sidebar/header AppShell) agar tampilan cocok persis dengan sumber
- * desain. AppShell hanya digunakan untuk halaman lain di bawah /student.
+ * Semua halaman mahasiswa menggunakan AppShell. Katalog sekarang inline
+ * di dashboard `/student` (tabbed layout), bukan halaman terpisah.
  */
 export default async function StudentLayout({
   children,
@@ -33,24 +32,17 @@ export default async function StudentLayout({
   if (decision.action === "redirect") redirect(decision.to);
   if (!session) redirect("/login");
 
-  // Katalog dashboard pakai layout mandiri (tanpa AppShell chrome).
-  const isKatalog = path === "/student/katalog" || path.startsWith("/student/katalog/");
-
   return (
     <>
-      {!isKatalog ? (
-        <AppShell
-          variant="student"
-          identity={{
-            displayName: session.displayName,
-            email: session.email,
-          }}
-        >
-          {children}
-        </AppShell>
-      ) : (
+      <AppShell
+        variant="student"
+        identity={{
+          displayName: session.displayName,
+          email: session.email,
+        }}
+      >
         {children}
-      )}
+      </AppShell>
       <PwaRegistrar enabled={process.env.NODE_ENV === "production"} />
     </>
   );

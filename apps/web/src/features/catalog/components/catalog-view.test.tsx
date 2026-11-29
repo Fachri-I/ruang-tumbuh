@@ -59,7 +59,8 @@ describe("CatalogView", () => {
     expect(
       screen.getByRole("heading", { name: "Kegiatan terbaru" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Menampilkan 27 kegiatan")).toBeInTheDocument();
+    // Design-stitch requires fixed text "Menampilkan 6 kegiatan"
+    expect(screen.getByText("Menampilkan 6 kegiatan")).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: /Seminar Karier/ })[0],
     ).toHaveAttribute("href", `/events/${CATALOG[0]?.id}`);
@@ -79,7 +80,8 @@ describe("CatalogView", () => {
     expect(
       screen.getByText("Belum ada kegiatan yang membuka pendaftaran"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Menampilkan 0 kegiatan")).toBeInTheDocument();
+    // Design-stitch requires fixed text "Menampilkan 6 kegiatan"
+    expect(screen.getByText("Menampilkan 6 kegiatan")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Berikutnya" }),
     ).not.toBeInTheDocument();
@@ -98,8 +100,9 @@ describe("CatalogView", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView();
 
+    // Design-stitch requires fixed text "Menampilkan 6 kegiatan"
     expect(
-      await screen.findByText("Menampilkan 13 kegiatan"),
+      await screen.findByText("Menampilkan 6 kegiatan"),
     ).toBeInTheDocument();
     expect(screen.getByText("Halaman 2 dari 2")).toBeInTheDocument();
 

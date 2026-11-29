@@ -1,9 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/feedback/alert";
-import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
 import { useLogout } from "@/features/auth/hooks";
 import { createPortal } from "react-dom";
@@ -56,7 +54,7 @@ export function LogoutCard({ mobile = false }: LogoutCardProps) {
       <>
         <section
           aria-labelledby="profile-logout-heading"
-          className="bg-surface rounded-xl p-4 shadow-sm space-y-4"
+          className="bg-white rounded-xl p-4 shadow-sm space-y-4"
         >
           <div className="space-y-1">
             <h2 id="profile-logout-heading" className="font-h4 text-h4 text-text font-semibold">
@@ -72,16 +70,16 @@ export function LogoutCard({ mobile = false }: LogoutCardProps) {
               setError(null);
               setOpen(true);
             }}
-            className="w-full h-11 bg-surface text-danger rounded-lg font-h4 text-h4 font-semibold shadow-[inset_0_0_0_1px_#B91C1C] hover:bg-danger-bg active:bg-danger-border transition-colors duration-150 flex items-center justify-center gap-2"
+            className="w-full h-11 bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] rounded-lg font-h4 text-h4 font-semibold shadow-[inset_0_0_0_1px_#B91C1C] hover:bg-[#FEF2F2] transition-colors duration-150 flex items-center justify-center gap-2"
             disabled={logout.isPending}
           >
             <svg
-              className="w-4 h-4 text-danger"
+              className="w-4 h-4 text-[#B91C1C]"
               fill="none"
               stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.5}
               viewBox="0 0 24 24"
               aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -109,17 +107,20 @@ export function LogoutCard({ mobile = false }: LogoutCardProps) {
     <>
       <section
         aria-labelledby="profile-logout-heading"
-        className="rounded-xl border border-border bg-surface p-6 shadow-sm flex flex-col gap-6"
+        className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm flex flex-col gap-4"
       >
         {/* Card Header */}
         <div className="flex items-center justify-between pb-3">
           <div className="flex items-center gap-3">
-            <LogOut aria-hidden="true" className="size-6 text-danger" strokeWidth={1.75} />
+            <svg className="size-6 text-[#B91C1C]" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.364 5.636a9 9 0 0 1 0 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 0 1 0 7.072m0 0l-2.829-2.829" />
+              <line x1="12" x2="12" y1="2" y2="12"></line>
+            </svg>
             <div>
-              <h2 id="profile-logout-heading" className="text-[20px] leading-[28px] font-semibold text-[#0F172A]">
-                Keluar
+              <h2 id="profile-logout-heading" className="text-[16px] leading-[22px] font-semibold text-[#0F172A]">
+                Sesi Akun
               </h2>
-              <p className="text-[14px] leading-[20px] text-[#475569]">
+              <p className="text-[13px] leading-[18px] text-[#64748B]">
                 Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
               </p>
             </div>
@@ -133,10 +134,14 @@ export function LogoutCard({ mobile = false }: LogoutCardProps) {
             setError(null);
             setOpen(true);
           }}
-          className="bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] min-h-[44px] px-6 rounded-lg font-semibold text-[14px] inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20"
+          className="w-full bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] min-h-[44px] px-4 rounded-lg font-semibold text-[14px] inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20"
           disabled={logout.isPending}
         >
-          <LogOut aria-hidden="true" className="w-4 h-4 text-[#B91C1C] shrink-0" strokeWidth={2} />
+          <svg className="w-4 h-4 text-[#B91C1C] shrink-0" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+          </svg>
           <span>Keluar</span>
         </button>
 
@@ -170,40 +175,38 @@ function LogoutModal({
       aria-labelledby="modal-title"
     >
       <div
-        className="w-full max-w-[480px] bg-surface rounded-xl p-6 shadow-[0_20px_25px_-5px_rgba(15,23,42,0.10),0_8px_10px_-6px_rgba(15,23,42,0.06)] flex flex-col gap-6"
+        className="w-full max-w-[480px] bg-white rounded-xl p-6 shadow-[0_20px_25px_-5px_rgba(15,23,42,0.10),0_8px_10px_-6px_rgba(15,23,42,0.06)] flex flex-col gap-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title & Content */}
         <div className="flex flex-col gap-2">
           <h2
             id="modal-title"
-            className="font-h2 text-h2 text-text font-bold"
+            className="font-h2 text-h2 text-black font-bold"
           >
             Keluar dari akun?
           </h2>
-          <p className="font-body text-body text-text-muted">
+          <p className="font-body text-body text-gray-600">
             Keluar dari sesi akun Ruang Tumbuh pada perangkat ini.
           </p>
         </div>
 
         {/* Dialog Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-2">
-          <Button
+          <button
             type="button"
-            variant="secondary"
-            className="min-h-[44px] px-5 rounded-lg font-semibold text-body"
+            className="min-h-[44px] px-5 rounded-lg font-semibold text-[14px] bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
             onClick={onClose}
           >
             Kembali
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant="danger"
-            className="min-h-[44px] px-5 rounded-lg font-semibold text-body"
+            className="min-h-[44px] px-5 rounded-lg font-semibold text-[14px] bg-[#B91C1C] text-white hover:bg-[#991B1B] transition-colors cursor-pointer"
             onClick={onConfirm}
           >
             Keluar
-          </Button>
+          </button>
         </div>
       </div>
     </div>

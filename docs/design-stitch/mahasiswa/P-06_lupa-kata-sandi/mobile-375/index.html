@@ -1,104 +1,470 @@
 <!DOCTYPE html>
 
-<html class="light" lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-surface": "#131b2e", "on-error-container": "#93000a", "cat-workshop-ink": "#7E22CE", "warning-ink": "#B45309", "on-error": "#ffffff", "cat-workshop-bg": "#F3E8FF", "surface-container-high": "#e2e7ff", "cat-kepanitiaan-to": "#9A3412", "on-secondary-container": "#fffbff", "tertiary-container": "#bc4800", "on-primary-fixed-variant": "#003ea8", "text-muted": "#475569", "tertiary-fixed-dim": "#ffb596", "warning-border": "#FDE68A", "info-bg": "#F0F9FF", "cat-seminar-from": "#2563EB", "warning-bg": "#FFFBEB", "on-primary-container": "#eeefff", "primary-fixed": "#dbe1ff", "surface-bright": "#faf8ff", "cat-workshop-to": "#6B21A8", "cat-seminar-bg": "#DBEAFE", "on-tertiary-container": "#ffede6", "secondary-fixed": "#f0dbff", "on-primary": "#ffffff", "text": "#0F172A", "cat-kepanitiaan-bg": "#FFEDD5", "inverse-on-surface": "#eef0ff", "danger-border": "#FECACA", "success-bg": "#ECFDF5", "surface-variant": "#dae2fd", "tertiary-fixed": "#ffdbcd", "tertiary": "#943700", "primary-soft": "#EFF6FF", "on-secondary": "#ffffff", "info-ink": "#0369A1", "error": "#ba1a1a", "secondary": "#8126d1", "on-secondary-fixed-variant": "#6800b4", "cat-kepanitiaan-ink": "#C2410C", "cat-seminar-to": "#1E40AF", "outline-variant": "#c3c6d7", "on-tertiary": "#ffffff", "canvas": "#F8FAFC", "surface-container-low": "#f2f3ff", "on-surface-variant": "#434655", "surface-container": "#eaedff", "secondary-fixed-dim": "#ddb8ff", "cat-seminar-ink": "#1D4ED8", "success-border": "#A7F3D0", "surface-container-lowest": "#ffffff", "background": "#faf8ff", "primary-hover": "#1D4ED8", "on-secondary-fixed": "#2c0051", "danger": "#B91C1C", "error-container": "#ffdad6", "outline": "#737686", "primary-fixed-dim": "#b4c5ff", "on-tertiary-fixed": "#360f00", "surface": "#FFFFFF", "on-tertiary-fixed-variant": "#7d2d00", "surface-container-highest": "#dae2fd", "on-primary-fixed": "#00174b", "success-ink": "#047857", "cat-lainnya-bg": "#E2E8F0", "border": "#E2E8F0", "secondary-container": "#9b47ec", "cat-workshop-from": "#9333EA", "cat-lainnya-from": "#475569", "inverse-primary": "#b4c5ff", "danger-bg": "#FEF2F2", "primary-ink": "#1D4ED8", "primary": "#004ac6", "border-strong": "#CBD5E1", "surface-tint": "#0053db", "danger-hover": "#991B1B", "cat-lainnya-ink": "#334155", "primary-container": "#2563eb", "inverse-surface": "#283044", "cat-lainnya-to": "#1E293B", "surface-dim": "#d2d9f4", "info-border": "#BAE6FD", "on-background": "#131b2e", "cat-kepanitiaan-from": "#C2410C", "text-subtle": "#64748B" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "margin-lg": "2rem", "space-2xl": "2rem", "space-lg": "1rem", "margin-md": "1.5rem", "space-xl": "1.5rem", "space-xs": "0.25rem", "space-3xl": "3rem", "margin": "1rem", "unit": "4px", "gutter-lg": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem" }, fontFamily: { "h1": ["Plus Jakarta Sans"], "h4": ["Plus Jakarta Sans"], "display-mobile": ["Plus Jakarta Sans"], "small": ["Plus Jakarta Sans"], "micro": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "h2": ["Plus Jakarta Sans"], "label": ["Plus Jakarta Sans"], "h3": ["Plus Jakarta Sans"] }, fontSize: { "h1": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }], "h4": ["16px", { lineHeight: "24px", fontWeight: "600" }], "display-mobile": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" }], "small": ["13px", { lineHeight: "18px", fontWeight: "400" }], "micro": ["11px", { lineHeight: "14px", fontWeight: "600" }], "display": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "800" }], "body": ["14px", { lineHeight: "20px", fontWeight: "400" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "h2": ["24px", { lineHeight: "32px", fontWeight: "700" }], "label": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "600" }], "h3": ["20px", { lineHeight: "28px", fontWeight: "600" }] } } } };</script><style>@layer base{html,body{width:100vw;min-height:100vh;margin:0;padding:0;}body{overscroll-behavior:none;background-color:#F8FAFC;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_stack" name="shell-type"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-surface": "#131b2e",
+            "on-error-container": "#93000a",
+            "cat-workshop-ink": "#7E22CE",
+            "warning-ink": "#B45309",
+            "on-error": "#ffffff",
+            "cat-workshop-bg": "#F3E8FF",
+            "surface-container-high": "#e2e7ff",
+            "cat-kepanitiaan-to": "#9A3412",
+            "on-secondary-container": "#fffbff",
+            "tertiary-container": "#bc4800",
+            "on-primary-fixed-variant": "#003ea8",
+            "text-muted": "#475569",
+            "tertiary-fixed-dim": "#ffb596",
+            "warning-border": "#FDE68A",
+            "info-bg": "#F0F9FF",
+            "cat-seminar-from": "#2563EB",
+            "warning-bg": "#FFFBEB",
+            "on-primary-container": "#eeefff",
+            "primary-fixed": "#dbe1ff",
+            "surface-bright": "#faf8ff",
+            "cat-workshop-to": "#6B21A8",
+            "cat-seminar-bg": "#DBEAFE",
+            "on-tertiary-container": "#ffede6",
+            "secondary-fixed": "#f0dbff",
+            "on-primary": "#ffffff",
+            "text": "#0F172A",
+            "cat-kepanitiaan-bg": "#FFEDD5",
+            "inverse-on-surface": "#eef0ff",
+            "danger-border": "#FECACA",
+            "success-bg": "#ECFDF5",
+            "surface-variant": "#dae2fd",
+            "tertiary-fixed": "#ffdbcd",
+            "tertiary": "#943700",
+            "primary-soft": "#EFF6FF",
+            "on-secondary": "#ffffff",
+            "info-ink": "#0369A1",
+            "error": "#ba1a1a",
+            "secondary": "#8126d1",
+            "on-secondary-fixed-variant": "#6800b4",
+            "cat-kepanitiaan-ink": "#C2410C",
+            "cat-seminar-to": "#1E40AF",
+            "outline-variant": "#c3c6d7",
+            "on-tertiary": "#ffffff",
+            "canvas": "#F8FAFC",
+            "surface-container-low": "#f2f3ff",
+            "on-surface-variant": "#434655",
+            "surface-container": "#eaedff",
+            "secondary-fixed-dim": "#ddb8ff",
+            "cat-seminar-ink": "#1D4ED8",
+            "success-border": "#A7F3D0",
+            "surface-container-lowest": "#ffffff",
+            "background": "#faf8ff",
+            "primary-hover": "#1D4ED8",
+            "on-secondary-fixed": "#2c0051",
+            "danger": "#B91C1C",
+            "error-container": "#ffdad6",
+            "outline": "#737686",
+            "primary-fixed-dim": "#b4c5ff",
+            "on-tertiary-fixed": "#360f00",
+            "surface": "#FFFFFF",
+            "on-tertiary-fixed-variant": "#7d2d00",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#00174b",
+            "success-ink": "#047857",
+            "cat-lainnya-bg": "#E2E8F0",
+            "border": "#E2E8F0",
+            "secondary-container": "#9b47ec",
+            "cat-workshop-from": "#9333EA",
+            "cat-lainnya-from": "#475569",
+            "inverse-primary": "#b4c5ff",
+            "danger-bg": "#FEF2F2",
+            "primary-ink": "#1D4ED8",
+            "primary": "#004ac6",
+            "border-strong": "#CBD5E1",
+            "surface-tint": "#0053db",
+            "danger-hover": "#991B1B",
+            "cat-lainnya-ink": "#334155",
+            "primary-container": "#2563eb",
+            "inverse-surface": "#283044",
+            "cat-lainnya-to": "#1E293B",
+            "surface-dim": "#d2d9f4",
+            "info-border": "#BAE6FD",
+            "on-background": "#131b2e",
+            "cat-kepanitiaan-from": "#C2410C",
+            "text-subtle": "#64748B"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "gutter": "1rem",
+            "margin-lg": "2rem",
+            "space-2xl": "2rem",
+            "space-lg": "1rem",
+            "margin-md": "1.5rem",
+            "space-xl": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-3xl": "3rem",
+            "margin": "1rem",
+            "unit": "4px",
+            "gutter-lg": "1.5rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem"
+          },
+          fontFamily: {
+            "h1": ["Plus Jakarta Sans"],
+            "h4": ["Plus Jakarta Sans"],
+            "display-mobile": ["Plus Jakarta Sans"],
+            "small": ["Plus Jakarta Sans"],
+            "micro": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "label": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"]
+          },
+          fontSize: {
+            "h1": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "h4": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+            "display-mobile": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "small": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+            "micro": ["11px", { lineHeight: "14px", fontWeight: "600" }],
+            "display": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "800" }],
+            "body": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "h2": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "label": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "h3": ["20px", { lineHeight: "28px", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+        background-color: #F8FAFC;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
     body {
       min-height: max(884px, 100dvh);
     }
   </style>
-  </head><body class="bg-canvas text font-body flex flex-col items-center min-h-screen selection:bg-primary-soft selection:text-primary-ink"><div class="w-full max-w-[375px] min-h-screen flex flex-col relative bg-canvas shadow-[0_0_24px_rgba(15,23,42,0.03)]"><header class="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Kembali" class="w-11 h-11 -ml-space-xs flex items-center justify-center text-text hover:text-primary transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center"><span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span></div><span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span></div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex-1 flex flex-col w-full px-gutter pt-16 pb-space-2xl bg-canvas"><div class="flex flex-col w-full">
-<!-- Interactive Presentation Mode Toggle -->
-<div class="w-full flex items-center justify-between pb-space-md mb-space-lg">
-<span class="font-label text-label uppercase tracking-wider text-text-subtle">Status Layar</span>
-<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-soft text-primary-ink font-label text-label hover:bg-cat-seminar-bg transition-colors" id="toggle-state-btn" type="button">
-<span class="material-symbols-outlined text-[15px]" id="toggle-icon">swap_horiz</span>
-<span id="toggle-text">Lihat Varian Terkirim</span>
+</head>
+<body class="bg-canvas text font-body flex flex-col items-center min-h-screen selection:bg-primary-soft selection:text-primary-ink">
+<div class="w-full max-w-[375px] min-h-screen flex flex-col relative bg-canvas shadow-[0_0_24px_rgba(15,23,42,0.03)]">
+<!-- Unified App Header -->
+<header class="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe">
+<div class="h-14 px-gutter flex items-center justify-between border-b border-border bg-canvas/90 backdrop-blur-md">
+<div class="flex items-center gap-2">
+<button aria-label="Kembali" class="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-lg text-text hover:bg-surface-container transition-all" onclick="history.back()" type="button">
+<svg class="w-5 h-5 text-text" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+</svg>
 </button>
-</div>
-<!-- State 1: Input Form (Default State) -->
-<div class="flex flex-col w-full transition-opacity duration-200" id="state-form">
-<!-- Brand Mark Header -->
-<div class="flex items-center gap-space-sm mb-space-xl">
+<div class="flex items-center gap-space-sm">
 <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
 <span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
 </div>
 <span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
 </div>
-<!-- Title -->
-<h1 class="font-h2 text-h2 font-bold text-text mb-space-xl">Lupa kata sandi</h1>
-<!-- Form -->
-<form class="flex flex-col w-full" id="reset-request-form" onsubmit="event.preventDefault(); window.ruangTumbuhShowSuccess();">
-<!-- Email Field -->
-<div class="flex flex-col gap-space-xs mb-space-xl">
-<label class="font-label text-label text-text" for="email-input">Email</label>
-<div class="relative w-full">
-<input class="w-full h-11 px-space-md rounded-xl bg-surface text-text font-body text-body placeholder:text-text-subtle border border-border-strong focus:outline-none focus:border-primary-container transition-all" id="email-input" name="email" placeholder="nama@email.com" required="" type="email"/>
+</div>
+<a class="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-container transition-all text-small font-medium" href="#bantuan">
+<svg class="w-3.5 h-3.5 text-text-subtle" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span>Bantuan</span>
+</a>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col w-full px-gutter pt-16 pb-space-2xl bg-canvas">
+<div class="flex flex-col w-full">
+<!-- Title and Introduction -->
+<div class="pt-3 pb-space-md flex flex-col gap-1">
+<h1 class="font-h2 text-h2 font-bold text-text tracking-tight mt-1">Atur kata sandi baru</h1>
+<p class="font-small text-small text-text-muted leading-relaxed">Masukkan kata sandi baru untuk akun mahasiswa Anda.</p>
+</div>
+<!-- Background Architectural Campus Illustration (Campus Key Vault / Observatory Tower) -->
+<div class="relative w-full flex items-center justify-center -mb-8 pointer-events-none select-none z-0 opacity-80">
+<svg class="w-full max-w-[340px] h-36" fill="none" viewbox="0 0 340 130" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="skyGlowReset" x1="170" x2="170" y1="0" y2="130">
+<stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.65"></stop>
+<stop offset="100%" stop-color="#EFF6FF" stop-opacity="0.05"></stop>
+</lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="roofGradReset" x1="170" x2="170" y1="10" y2="50">
+<stop offset="0%" stop-color="#3B82F6" stop-opacity="0.20"></stop>
+<stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.45"></stop>
+</lineargradient>
+</defs>
+<circle cx="170" cy="44" fill="url(#skyGlowReset)" r="48"></circle>
+<!-- Left Wing -->
+<path d="M32 66L78 56V124H32V66Z" fill="#F8FAFC" stroke="#93C5FD" stroke-linejoin="round" stroke-width="1.4"></path>
+<path d="M78 56L118 60V124H78V56Z" fill="#EFF6FF" stroke="#60A5FA" stroke-linejoin="round" stroke-width="1.4"></path>
+<rect fill="#DBEAFE" height="18" rx="2.5" stroke="#3B82F6" stroke-width="1.3" width="14" x="48" y="76"></rect>
+<line stroke="#3B82F6" stroke-opacity="0.6" stroke-width="1" x1="55" x2="55" y1="76" y2="94"></line>
+<rect fill="#FFFFFF" height="16" rx="2.5" stroke="#93C5FD" stroke-width="1.2" width="14" x="48" y="100"></rect>
+<rect fill="#DBEAFE" height="20" rx="2.5" stroke="#2563EB" stroke-width="1.3" width="16" x="88" y="74"></rect>
+<line stroke="#2563EB" stroke-opacity="0.7" stroke-width="1" x1="96" x2="96" y1="74" y2="94"></line>
+<rect fill="#FFFFFF" height="16" rx="2.5" stroke="#60A5FA" stroke-width="1.2" width="16" x="88" y="100"></rect>
+<!-- Right Wing -->
+<path d="M308 66L262 56V124H308V66Z" fill="#F8FAFC" stroke="#93C5FD" stroke-linejoin="round" stroke-width="1.4"></path>
+<path d="M262 56L222 60V124H262V56Z" fill="#EFF6FF" stroke="#60A5FA" stroke-linejoin="round" stroke-width="1.4"></path>
+<rect fill="#DBEAFE" height="18" rx="2.5" stroke="#3B82F6" stroke-width="1.3" width="14" x="278" y="76"></rect>
+<line stroke="#3B82F6" stroke-opacity="0.6" stroke-width="1" x1="285" x2="285" y1="76" y2="94"></line>
+<rect fill="#FFFFFF" height="16" rx="2.5" stroke="#93C5FD" stroke-width="1.2" width="14" x="278" y="100"></rect>
+<rect fill="#DBEAFE" height="20" rx="2.5" stroke="#2563EB" stroke-width="1.3" width="16" x="236" y="74"></rect>
+<line stroke="#2563EB" stroke-opacity="0.7" stroke-width="1" x1="244" x2="244" y1="74" y2="94"></line>
+<rect fill="#FFFFFF" height="16" rx="2.5" stroke="#60A5FA" stroke-width="1.2" width="16" x="236" y="100"></rect>
+<!-- Main Building Core -->
+<rect fill="#FFFFFF" height="76" stroke="#3B82F6" stroke-width="1.5" width="104" x="118" y="48"></rect>
+<polygon fill="url(#roofGradReset)" points="170,14 112,48 228,48" stroke="#2563EB" stroke-linejoin="round" stroke-width="1.8"></polygon>
+<polygon fill="none" points="170,21 124,45 216,45" stroke="#60A5FA" stroke-opacity="0.7" stroke-width="1"></polygon>
+<line stroke="#1D4ED8" stroke-linecap="round" stroke-width="2" x1="108" x2="232" y1="48" y2="48"></line>
+<!-- Campus Key Vault / Shield Emblem in Gable -->
+<circle cx="170" cy="33" fill="#EFF6FF" r="8" stroke="#2563EB" stroke-width="1.4"></circle>
+<rect fill="#2563EB" height="5" rx="1" width="6" x="167" y="32"></rect>
+<path d="M168 32V30.5C168 29.4 168.9 28.5 170 28.5C171.1 28.5 172 29.4 172 30.5V32" fill="none" stroke="#2563EB" stroke-width="1.2"></path>
+<!-- Columns -->
+<g stroke="#3B82F6" stroke-width="1.3">
+<rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="126" y="51"></rect>
+<line stroke="#2563EB" stroke-width="1.5" x1="124" x2="136" y1="51" y2="51"></line>
+<line stroke="#2563EB" stroke-width="1.5" x1="124" x2="136" y1="111" y2="111"></line>
+<rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="145" y="51"></rect>
+<line stroke="#2563EB" stroke-width="1.5" x1="143" x2="155" y1="51" y2="51"></line>
+<line stroke="#2563EB" stroke-width="1.5" x1="143" x2="155" y1="111" y2="111"></line>
+<rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="187" y="51"></rect>
+<line stroke="#2563EB" stroke-width="1.5" x1="185" x2="197" y1="51" y2="51"></line>
+<line stroke="#2563EB" stroke-width="1.5" x1="185" x2="197" y1="111" y2="111"></line>
+<rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="206" y="51"></rect>
+<line stroke="#2563EB" stroke-width="1.5" x1="204" x2="216" y1="51" y2="51"></line>
+<line stroke="#2563EB" stroke-width="1.5" x1="204" x2="216" y1="111" y2="111"></line>
+</g>
+<!-- Vault Portal / Keyhole Arch -->
+<path d="M160 118V68C160 62.5 164.5 58 170 58C175.5 58 180 62.5 180 68V118H160Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"></path>
+<circle cx="170" cy="80" fill="#1D4ED8" r="3.5"></circle>
+<line stroke="#1D4ED8" stroke-width="1.5" x1="170" x2="170" y1="83" y2="90"></line>
+<rect fill="#DBEAFE" height="14" rx="3" stroke="#3B82F6" stroke-width="1" width="6" x="136" y="60"></rect>
+<rect fill="#DBEAFE" height="14" rx="3" stroke="#3B82F6" stroke-width="1" width="6" x="198" y="60"></rect>
+<!-- Base Steps & Podium -->
+<rect fill="#EFF6FF" height="4" rx="1" stroke="#60A5FA" stroke-width="1.2" width="128" x="106" y="118"></rect>
+<rect fill="#DBEAFE" height="3" rx="1" stroke="#3B82F6" stroke-width="1.2" width="152" x="94" y="122"></rect>
+<line stroke="#93C5FD" stroke-linecap="round" stroke-width="1.5" x1="20" x2="320" y1="124" y2="124"></line>
+<path d="M24 124C24 116 30 112 36 112C36 119 32 124 24 124Z" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1"></path>
+<path d="M316 124C316 116 310 112 304 112C304 119 308 124 316 124Z" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1"></path>
+</svg>
+</div>
+<!-- Main Form Card -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm border border-border transition-all duration-300 relative z-10">
+<!-- Optional inline status feedback -->
+<div class="hidden mb-space-md p-space-md bg-success-bg rounded-xl border border-success-border flex items-start gap-space-sm transition-all" id="successBanner">
+<svg class="w-5 h-5 text-success-ink shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<polyline points="8 12 11 15 16 9"></polyline>
+</svg>
+<div>
+<p class="font-small text-small text-success-ink font-semibold">Kata sandi berhasil disimpan!</p>
+<p class="font-micro text-micro text-success-ink/80 mt-0.5">Silakan masuk menggunakan kata sandi baru Anda.</p>
 </div>
 </div>
-<!-- Action Button -->
-<button class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-cat-seminar-to text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center gap-space-xs transition-colors shadow-sm" type="submit">
-<span>Kirim tautan</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+<form class="flex flex-col gap-space-md" id="resetPasswordForm" onsubmit="handleFormSubmit(event)">
+<!-- Kata Sandi Baru -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-text font-semibold" for="newPassword">
+                Kata sandi baru
+              </label>
+<div class="relative flex items-center">
+<div class="absolute left-3.5 pointer-events-none text-text-subtle">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+</div>
+<input class="w-full h-11 pl-10 pr-11 rounded-xl bg-canvas border border-border-strong text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-soft transition-all" id="newPassword" placeholder="Masukkan kata sandi baru" required="" type="password"/>
+<button aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-0 top-0 bottom-0 w-11 flex items-center justify-center text-text-subtle hover:text-text focus:outline-none" onclick="togglePasswordVisibility('newPassword', 'iconNewPwd')" type="button">
+<svg class="w-4 h-4" fill="none" id="iconNewPwd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+</div>
+<p class="font-micro text-micro text-text-subtle flex items-center gap-1 mt-0.5">
+<svg class="w-3.5 h-3.5 text-text-subtle shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="16" y2="12"></line>
+<line x1="12" x2="12.01" y1="8" y2="8"></line>
+</svg>
+<span>Minimal 8 karakter, huruf dan angka.</span>
+</p>
+</div>
+<!-- Konfirmasi Kata Sandi -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-text font-semibold" for="confirmPassword">
+                Konfirmasi kata sandi
+              </label>
+<div class="relative flex items-center">
+<div class="absolute left-3.5 pointer-events-none text-text-subtle">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+</div>
+<input class="w-full h-11 pl-10 pr-11 rounded-xl bg-canvas border border-border-strong text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-soft transition-all" id="confirmPassword" placeholder="Ulangi kata sandi baru" required="" type="password"/>
+<button aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-0 top-0 bottom-0 w-11 flex items-center justify-center text-text-subtle hover:text-text focus:outline-none" onclick="togglePasswordVisibility('confirmPassword', 'iconConfirmPwd')" type="button">
+<svg class="w-4 h-4" fill="none" id="iconConfirmPwd" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+</div>
+<div class="hidden items-center gap-1 mt-0.5 text-danger font-micro text-micro font-medium" id="confirmErrorText">
+<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+<span>Konfirmasi tidak cocok</span>
+</div>
+</div>
+<!-- Primary Submit Button -->
+<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary font-h4 text-h4 font-semibold shadow-sm hover:bg-primary-hover active:bg-cat-seminar-to transition-all flex items-center justify-center gap-2 mt-1" id="savePasswordBtn" type="submit">
+<span>Simpan kata sandi</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="5" x2="19" y1="12" y2="12"></line>
+<polyline points="12 5 19 12 12 19"></polyline>
+</svg>
 </button>
 </form>
-</div>
-<!-- Divider & Variant Frame Indicator -->
-<div class="w-full my-space-2xl flex items-center gap-space-sm">
-<div class="flex-1 h-px bg-border"></div>
-<span class="font-micro text-micro tracking-widest uppercase font-semibold text-text-muted px-space-xs">VARIAN: TAUTAN TERKIRIM</span>
-<div class="flex-1 h-px bg-border"></div>
-</div>
-<!-- State 2: Success Variant Specimen -->
-<div class="flex flex-col w-full" id="state-sent">
-<!-- Brand Mark Header -->
-<div class="flex items-center gap-space-sm mb-space-xl">
-<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-<span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-</div>
-<span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-</div>
-<!-- Title -->
-<h1 class="font-h2 text-h2 font-bold text-text mb-space-xl">Lupa kata sandi</h1>
-<!-- Success Alert -->
-<div class="w-full p-space-md rounded-xl bg-success-bg border border-success-border flex items-start gap-space-sm">
-<span class="material-symbols-outlined text-success-ink text-[20px] shrink-0 mt-0.5">check_circle</span>
-<p class="font-body text-body text-success-ink leading-relaxed">
-        Jika alamat itu terdaftar, kami telah mengirim tautan pengaturan ulang.
-      </p>
+<!-- Back Navigation Link -->
+<div class="mt-space-lg pt-space-md border-t border-border text-center">
+<p class="font-small text-small text-text-muted">
+<a class="font-label text-label text-primary-ink font-semibold hover:underline inline-flex items-center gap-1" href="#masuk">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+<span>Kembali ke halaman masuk</span>
+</a>
+</p>
 </div>
 </div>
+<!-- Sleek Variant Preview Control -->
+<div class="mt-space-xl p-space-md bg-surface/70 backdrop-blur-sm rounded-xl border border-border flex items-center justify-between gap-space-sm shadow-[0_1px_3px_rgba(15,23,42,0.02)]">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full transition-colors" id="variantDot" style="background-color: #B91C1C;"></span>
+<span class="font-micro text-micro font-medium text-text-muted" id="variantLabel">Pratinjau Status: Konfirmasi tidak cocok</span>
+</div>
+<button class="px-2.5 py-1 rounded-lg bg-surface border border-border text-text text-micro font-semibold hover:bg-surface-container active:scale-95 transition-all shadow-xs" id="testVariantBtn" onclick="toggleMismatchState()" type="button">
+            Uji Varian Error
+          </button>
+</div>
+</div>
+</main>
 </div>
 <script>
-  (function() {
-    var formState = document.getElementById('state-form');
-    var sentState = document.getElementById('state-sent');
-    var toggleBtn = document.getElementById('toggle-state-btn');
-    var toggleText = document.getElementById('toggle-text');
-    var toggleIcon = document.getElementById('toggle-icon');
+    let isErrorState = false;
 
-    window.ruangTumbuhShowSuccess = function() {
-      if (sentState) {
-        sentState.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        sentState.classList.add('scale-[1.01]');
-        setTimeout(function() {
-          sentState.classList.remove('scale-[1.01]');
-        }, 300);
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+      } else {
+        input.type = 'password';
+        icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
       }
-    };
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function() {
-        var isShowingBoth = !formState.classList.contains('hidden');
-        if (isShowingBoth) {
-          formState.classList.add('hidden');
-          toggleText.textContent = "Lihat Form Input";
-          toggleIcon.textContent = "edit_note";
-        } else {
-          formState.classList.remove('hidden');
-          toggleText.textContent = "Lihat Varian Terkirim";
-          toggleIcon.textContent = "swap_horiz";
-        }
-      });
     }
-  })();
-</script></main></div></body></html>
+
+    function toggleMismatchState() {
+      isErrorState = !isErrorState;
+      const confirmInput = document.getElementById('confirmPassword');
+      const newPwdInput = document.getElementById('newPassword');
+      const errText = document.getElementById('confirmErrorText');
+      const btn = document.getElementById('testVariantBtn');
+      const dot = document.getElementById('variantDot');
+      const successBanner = document.getElementById('successBanner');
+
+      successBanner.classList.add('hidden');
+
+      if (isErrorState) {
+        newPwdInput.value = 'PelitaBangsa2025';
+        confirmInput.value = 'PelitaBangsa2024';
+        confirmInput.className = 'w-full h-11 pl-10 pr-11 rounded-xl bg-danger-bg/40 border border-danger-border text-danger font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-danger-border transition-all';
+        errText.classList.remove('hidden');
+        errText.classList.add('flex');
+        btn.textContent = 'Reset Form';
+        btn.classList.add('bg-danger-bg', 'text-danger', 'border-danger-border');
+        dot.style.backgroundColor = '#B91C1C';
+      } else {
+        newPwdInput.value = '';
+        confirmInput.value = '';
+        confirmInput.className = 'w-full h-11 pl-10 pr-11 rounded-xl bg-canvas border border-border-strong text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-soft transition-all';
+        errText.classList.add('hidden');
+        errText.classList.remove('flex');
+        btn.textContent = 'Uji Varian Error';
+        btn.classList.remove('bg-danger-bg', 'text-danger', 'border-danger-border');
+        dot.style.backgroundColor = '#94A3B8';
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const newPwd = document.getElementById('newPassword').value;
+      const confirmPwd = document.getElementById('confirmPassword').value;
+      const confirmInput = document.getElementById('confirmPassword');
+      const errText = document.getElementById('confirmErrorText');
+      const successBanner = document.getElementById('successBanner');
+
+      if (newPwd !== confirmPwd) {
+        confirmInput.className = 'w-full h-11 pl-10 pr-11 rounded-xl bg-danger-bg/40 border border-danger-border text-danger font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-danger-border transition-all';
+        errText.classList.remove('hidden');
+        errText.classList.add('flex');
+        successBanner.classList.add('hidden');
+      } else {
+        confirmInput.className = 'w-full h-11 pl-10 pr-11 rounded-xl bg-canvas border border-border-strong text-text font-body text-body placeholder:text-text-subtle shadow-sm focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-soft transition-all';
+        errText.classList.add('hidden');
+        errText.classList.remove('flex');
+        successBanner.classList.remove('hidden');
+      }
+    }
+  </script>
+</body></html>

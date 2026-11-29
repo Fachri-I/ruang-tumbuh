@@ -40,7 +40,7 @@ describe("ForgotPasswordView", () => {
     renderView();
 
     expect(
-      screen.getByRole("heading", { name: "Lupa kata sandi" }),
+      screen.getByRole("heading", { name: "Atur kata sandi baru" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(

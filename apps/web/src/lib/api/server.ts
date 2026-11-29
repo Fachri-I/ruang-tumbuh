@@ -35,6 +35,8 @@ export async function serverFetch<T>(
 
   if (options.admin) {
     headers["x-forwarded-host"] = env.ADMIN_HOST;
+    // OriginGuard requires Origin header for non-GET methods (CSRF protection)
+    headers.origin = env.WEB_URL;
   }
 
   const response = await fetch(

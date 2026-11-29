@@ -43,7 +43,7 @@ describe("ProfileForm (P-10)", () => {
     const user = userEvent.setup();
     renderForm();
 
-    const name = screen.getByLabelText("Nama lengkap");
+    const name = screen.getByLabelText("Nama Lengkap");
     const nim = screen.getByLabelText("NIM (opsional)");
 
     await user.clear(name);
@@ -61,7 +61,7 @@ describe("ProfileForm (P-10)", () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.clear(screen.getByLabelText("Nama lengkap"));
+    await user.clear(screen.getByLabelText("Nama Lengkap"));
     await user.click(screen.getByRole("button", { name: "Simpan" }));
 
     expect(

@@ -6,70 +6,91 @@
       min-height: max(884px, 100dvh);
     }
   </style>
-  </head><body class="bg-canvas text font-body flex flex-col items-center min-h-screen selection:bg-primary-soft selection:text-primary-ink"><div class="w-full max-w-[375px] min-h-screen flex flex-col relative bg-canvas shadow-[0_0_24px_rgba(15,23,42,0.03)]"><header class="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Kembali" class="w-11 h-11 -ml-space-xs flex items-center justify-center text-text hover:text-primary transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center"><span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span></div><span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span></div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex-1 flex flex-col w-full px-gutter pt-16 pb-space-2xl bg-canvas"><div class="flex flex-col w-full">
-<div class="flex flex-col w-full pt-space-md pb-space-xl">
-<div class="flex items-center gap-space-sm mb-space-xl">
-<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-<span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-</div>
-<span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-</div>
-<div class="flex flex-col gap-space-sm mb-space-lg">
-<h1 class="font-h2 text-h2 text-text font-bold tracking-tight">Verifikasi email Anda dulu</h1>
-<p class="font-body text-body text-text-muted">
-        Kami telah mengirimkan tautan verifikasi ke <span class="font-h4 text-body text-text font-semibold">mahasiswa@example.ac.id</span>. Silakan periksa kotak masuk atau spam Anda.
-      </p>
-</div>
-<div class="flex items-center gap-space-sm p-space-md rounded-xl bg-success-bg text-success-ink mb-space-lg shadow-sm">
-<span class="material-symbols-outlined text-[20px] text-success-ink shrink-0">check_circle</span>
-<span class="font-body text-body font-medium text-success-ink">Tautan baru terkirim.</span>
-</div>
-<button class="w-full h-11 rounded-xl bg-cat-lainnya-bg text-text-subtle font-h4 text-h4 font-semibold flex items-center justify-center cursor-not-allowed mb-space-md transition-colors" disabled="" type="button">
-      Kirim ulang dalam 00:45
-    </button>
-<div class="flex justify-center mb-space-2xl">
-<a class="font-h4 text-body text-primary-ink font-semibold hover:underline flex items-center gap-space-xs py-space-xs" href="#">
-<span class="material-symbols-outlined text-[18px]">arrow_back</span>
-        Ke halaman masuk
-      </a>
-</div>
-</div>
-<div class="flex flex-col w-full gap-space-2xl pt-space-lg">
-<div class="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
-<span class="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">VARIAN: SIAP KIRIM ULANG</span>
-<button class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors" type="button">
-        Kirim ulang
-      </button>
-</div>
-<div class="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
-<span class="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">VARIAN: BERHASIL</span>
-<div class="flex items-center gap-space-sm p-space-md rounded-xl bg-success-bg text-success-ink mb-space-md shadow-sm">
-<span class="material-symbols-outlined text-[20px] text-success-ink shrink-0">check_circle</span>
-<span class="font-body text-body font-medium text-success-ink">Email terverifikasi.</span>
-</div>
-<button class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors" type="button">
-        Masuk
-      </button>
-</div>
-<div class="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
-<span class="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">VARIAN: TAUTAN TIDAK VALID</span>
-<div class="flex items-center gap-space-sm p-space-md rounded-xl bg-danger-bg text-danger mb-space-md shadow-sm">
-<span class="material-symbols-outlined text-[20px] text-danger shrink-0">error</span>
-<span class="font-body text-body font-medium text-danger">Tautan tidak valid atau sudah kedaluwarsa.</span>
-</div>
-<button class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary-hover active:bg-primary-ink text-on-primary font-h4 text-h4 font-semibold flex items-center justify-center shadow-sm transition-colors" type="button">
-        Kirim tautan baru
-      </button>
-</div>
-<div class="flex flex-col w-full p-space-lg rounded-xl bg-surface-container-lowest shadow-sm">
-<span class="font-label text-label uppercase tracking-wider text-text-subtle mb-space-md">VARIAN: TERLALU SERING</span>
-<div class="flex items-center gap-space-sm p-space-md rounded-xl bg-warning-bg text-warning-ink mb-space-md shadow-sm">
-<span class="material-symbols-outlined text-[20px] text-warning-ink shrink-0">warning</span>
-<span class="font-body text-body font-medium text-warning-ink">Terlalu banyak permintaan. Coba lagi nanti.</span>
-</div>
-<button class="w-full h-11 rounded-xl bg-cat-lainnya-bg text-text-subtle font-h4 text-h4 font-semibold flex items-center justify-center cursor-not-allowed transition-colors" disabled="" type="button">
-        Kirim ulang dalam 02:00
-      </button>
-</div>
-</div>
-</div></main></div></body></html>
+</head><body class="bg-canvas text font-body flex flex-col items-center min-h-screen selection:bg-primary-soft selection:text-primary-ink"><div class="w-full max-w-[375px] min-h-screen flex flex-col relative bg-canvas shadow-[0_0_24px_rgba(15,23,42,0.03)]"><header class="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe"><div class="h-14 px-gutter flex items-center justify-between border-b border-border bg-canvas/90 backdrop-blur-md"><div class="flex items-center gap-2"><button aria-label="Kembali" class="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-lg text-text hover:bg-surface-container transition-all" onclick="history.back()" type="button"><svg class="w-5 h-5 text-text" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg></button><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm"><span class="font-h4 text-h4 font-bold text-on-primary leading-none">R</span></div><span class="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span></div></div><a class="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-container transition-all text-small font-medium" href="#bantuan"><svg class="w-3.5 h-3.5 text-text-subtle" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" x2="12.01" y1="17" y2="17"></line></svg><span>Bantuan</span></a></div></header><main class="flex-1 flex flex-col w-full px-gutter pt-16 pb-space-2xl bg-canvas"><div class="flex flex-col w-full"><div class="pt-3 pb-space-md flex flex-col gap-1"><h1 class="font-h2 text-h2 font-bold text-text tracking-tight mt-1">Verifikasi email Anda dulu</h1><p class="font-small text-small text-text-muted leading-relaxed">Kami telah mengirimkan tautan verifikasi ke <span class="font-semibold text-text">mahasiswa@example.ac.id</span>. Silakan periksa kotak masuk atau spam Anda.</p></div><div class="relative w-full flex items-center justify-center -mb-8 pointer-events-none select-none z-0 opacity-80"><svg class="w-full max-w-[340px] h-36" fill="none" viewbox="0 0 340 130" xmlns="http://www.w3.org/2000/svg"><defs><lineargradient gradientunits="userSpaceOnUse" id="skyGlowMail" x1="170" x2="170" y1="0" y2="130"><stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.65"></stop><stop offset="100%" stop-color="#EFF6FF" stop-opacity="0.05"></stop></lineargradient><lineargradient gradientunits="userSpaceOnUse" id="roofGradMail" x1="170" x2="170" y1="10" y2="50"><stop offset="0%" stop-color="#3B82F6" stop-opacity="0.20"></stop><stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.45"></stop></lineargradient></defs><circle cx="170" cy="44" fill="url(#skyGlowMail)" r="48"></circle><path d="M32 66L78 56V124H32V66Z" fill="#F8FAFC" stroke="#93C5FD" stroke-linejoin="round" stroke-width="1.4"></path><path d="M78 56L118 60V124H78V56Z" fill="#EFF6FF" stroke="#60A5FA" stroke-linejoin="round" stroke-width="1.4"></path><rect fill="#DBEAFE" height="18" rx="2.5" stroke="#3B82F6" stroke-width="1.3" width="14" x="48" y="76"></rect><line stroke="#3B82F6" stroke-opacity="0.6" stroke-width="1" x1="55" x2="55" y1="76" y2="94"></line><rect fill="#FFFFFF" height="16" rx="2.5" stroke="#93C5FD" stroke-width="1.2" width="14" x="48" y="100"></rect><rect fill="#DBEAFE" height="20" rx="2.5" stroke="#2563EB" stroke-width="1.3" width="16" x="88" y="74"></rect><line stroke="#2563EB" stroke-opacity="0.7" stroke-width="1" x1="96" x2="96" y1="74" y2="94"></line><rect fill="#FFFFFF" height="16" rx="2.5" stroke="#60A5FA" stroke-width="1.2" width="16" x="88" y="100"></rect><path d="M308 66L262 56V124H308V66Z" fill="#F8FAFC" stroke="#93C5FD" stroke-linejoin="round" stroke-width="1.4"></path><path d="M262 56L222 60V124H262V56Z" fill="#EFF6FF" stroke="#60A5FA" stroke-linejoin="round" stroke-width="1.4"></path><rect fill="#DBEAFE" height="18" rx="2.5" stroke="#3B82F6" stroke-width="1.3" width="14" x="278" y="76"></rect><line stroke="#3B82F6" stroke-opacity="0.6" stroke-width="1" x1="285" x2="285" y1="76" y2="94"></line><rect fill="#FFFFFF" height="16" rx="2.5" stroke="#93C5FD" stroke-width="1.2" width="14" x="278" y="100"></rect><rect fill="#DBEAFE" height="20" rx="2.5" stroke="#2563EB" stroke-width="1.3" width="16" x="236" y="74"></rect><line stroke="#2563EB" stroke-opacity="0.7" stroke-width="1" x1="244" x2="244" y1="74" y2="94"></line><rect fill="#FFFFFF" height="16" rx="2.5" stroke="#60A5FA" stroke-width="1.2" width="16" x="236" y="100"></rect><rect fill="#FFFFFF" height="76" stroke="#3B82F6" stroke-width="1.5" width="104" x="118" y="48"></rect><polygon fill="url(#roofGradMail)" points="170,14 112,48 228,48" stroke="#2563EB" stroke-linejoin="round" stroke-width="1.8"></polygon><polygon fill="none" points="170,21 124,45 216,45" stroke="#60A5FA" stroke-opacity="0.7" stroke-width="1"></polygon><line stroke="#1D4ED8" stroke-linecap="round" stroke-width="2" x1="108" x2="232" y1="48" y2="48"></line><circle cx="170" cy="33" fill="#EFF6FF" r="8" stroke="#2563EB" stroke-width="1.4"></circle><rect fill="#DBEAFE" height="7" rx="1.5" stroke="#2563EB" stroke-width="1" width="10" x="165" y="29.5"></rect><path d="M165 30.5L170 33.5L175 30.5" stroke="#2563EB" stroke-width="1"></path><g stroke="#3B82F6" stroke-width="1.3"><rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="126" y="51"></rect><line stroke="#2563EB" stroke-width="1.5" x1="124" x2="136" y1="51" y2="51"></line><line stroke="#2563EB" stroke-width="1.5" x1="124" x2="136" y1="111" y2="111"></line><rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="145" y="51"></rect><line stroke="#2563EB" stroke-width="1.5" x1="143" x2="155" y1="51" y2="51"></line><line stroke="#2563EB" stroke-width="1.5" x1="143" x2="155" y1="111" y2="111"></line><rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="187" y="51"></rect><line stroke="#2563EB" stroke-width="1.5" x1="185" x2="197" y1="51" y2="51"></line><line stroke="#2563EB" stroke-width="1.5" x1="185" x2="197" y1="111" y2="111"></line><rect fill="#EFF6FF" height="60" rx="1.5" width="8" x="206" y="51"></rect><line stroke="#2563EB" stroke-width="1.5" x1="204" x2="216" y1="51" y2="51"></line><line stroke="#2563EB" stroke-width="1.5" x1="204" x2="216" y1="111" y2="111"></line></g><path d="M160 118V68C160 62.5 164.5 58 170 58C175.5 58 180 62.5 180 68V118H160Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"></path><rect fill="#EFF6FF" height="12" rx="2" stroke="#1D4ED8" stroke-width="1.2" width="14" x="163" y="78"></rect><path d="M163 79.5L170 84L177 79.5" stroke="#1D4ED8" stroke-width="1.2"></path><rect fill="#DBEAFE" height="14" rx="3" stroke="#3B82F6" stroke-width="1" width="6" x="136" y="60"></rect><rect fill="#DBEAFE" height="14" rx="3" stroke="#3B82F6" stroke-width="1" width="6" x="198" y="60"></rect><rect fill="#EFF6FF" height="4" rx="1" stroke="#60A5FA" stroke-width="1.2" width="128" x="106" y="118"></rect><rect fill="#DBEAFE" height="3" rx="1" stroke="#3B82F6" stroke-width="1.2" width="152" x="94" y="122"></rect><line stroke="#93C5FD" stroke-linecap="round" stroke-width="1.5" x1="20" x2="320" y1="124" y2="124"></line><path d="M24 124C24 116 30 112 36 112C36 119 32 124 24 124Z" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1"></path><path d="M316 124C316 116 310 112 304 112C304 119 308 124 316 124Z" fill="#BFDBFE" stroke="#3B82F6" stroke-width="1"></path></svg></div><div class="bg-surface rounded-2xl p-space-lg shadow-sm border border-border transition-all duration-300 relative z-10"><div class="mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-success-bg border-success-border text-success-ink" id="statusAlert"><svg class="w-5 h-5 shrink-0 mt-0.5 text-success-ink" fill="none" id="statusIcon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l2.5 2.5L16 9"></path></svg><div class="flex-1"><p class="font-body text-body font-semibold leading-tight text-success-ink" id="statusTitle">Tautan baru terkirim.</p><p class="font-micro text-micro mt-0.5 opacity-90 hidden" id="statusDesc"></p></div></div><div class="flex flex-col gap-space-md"><button class="w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-cat-lainnya-bg text-text-subtle cursor-not-allowed" disabled="" id="actionBtn" type="button"><span id="actionBtnText">Kirim ulang dalam 00:45</span></button><div class="mt-space-sm pt-space-md border-t border-border text-center"><a class="font-label text-label text-primary-ink font-semibold hover:underline inline-flex items-center gap-1.5 py-1" href="#masuk"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg><span>Ke halaman masuk</span></a></div></div></div><div class="mt-space-xl p-space-md bg-surface/80 backdrop-blur-sm rounded-xl border border-border flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary-container" id="variantDot"></span><span class="font-micro text-micro font-semibold uppercase tracking-wider text-text-subtle">Varian Status</span></div><span class="font-micro text-micro text-text-muted" id="currentVariantLabel">Countdown</span></div><div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"><button class="px-2.5 py-1 rounded-full text-micro font-semibold border transition-all whitespace-nowrap bg-primary-soft text-primary-ink border-primary-container/30" id="varBtnCountdown" onclick="setVariant('countdown')" type="button">Default</button><button class="px-2.5 py-1 rounded-full text-micro font-medium border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-container transition-all whitespace-nowrap" id="varBtnReady" onclick="setVariant('ready')" type="button">Siap kirim ulang</button><button class="px-2.5 py-1 rounded-full text-micro font-medium border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-container transition-all whitespace-nowrap" id="varBtnSuccess" onclick="setVariant('success')" type="button">Berhasil</button><button class="px-2.5 py-1 rounded-full text-micro font-medium border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-container transition-all whitespace-nowrap" id="varBtnInvalid" onclick="setVariant('invalid')" type="button">Tautan tidak valid</button><button class="px-2.5 py-1 rounded-full text-micro font-medium border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-container transition-all whitespace-nowrap" id="varBtnRateLimit" onclick="setVariant('ratelimit')" type="button">Terlalu sering</button></div></div></div></main><script>
+  function setVariant(type) {
+    const alertBox = document.getElementById('statusAlert');
+    const alertIcon = document.getElementById('statusIcon');
+    const alertTitle = document.getElementById('statusTitle');
+    const alertDesc = document.getElementById('statusDesc');
+    const actionBtn = document.getElementById('actionBtn');
+    const actionBtnText = document.getElementById('actionBtnText');
+    const currentLabel = document.getElementById('currentVariantLabel');
+    const dot = document.getElementById('variantDot');
+
+    const buttons = {
+      countdown: document.getElementById('varBtnCountdown'),
+      ready: document.getElementById('varBtnReady'),
+      success: document.getElementById('varBtnSuccess'),
+      invalid: document.getElementById('varBtnInvalid'),
+      ratelimit: document.getElementById('varBtnRateLimit')
+    };
+
+    Object.values(buttons).forEach(btn => {
+      btn.className = 'px-2.5 py-1 rounded-full text-micro font-medium border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-container transition-all whitespace-nowrap';
+    });
+
+    if (buttons[type]) {
+      buttons[type].className = 'px-2.5 py-1 rounded-full text-micro font-semibold border transition-all whitespace-nowrap bg-primary-soft text-primary-ink border-primary-container/30';
+    }
+
+    alertBox.classList.remove('hidden');
+    alertDesc.classList.add('hidden');
+
+    if (type === 'ready') {
+      currentLabel.textContent = 'Siap Kirim Ulang';
+      dot.className = 'w-2 h-2 rounded-full bg-primary-container';
+      alertBox.className = 'mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-info-bg border-info-border text-info-ink';
+      alertIcon.className = 'w-5 h-5 shrink-0 mt-0.5 text-info-ink';
+      alertIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
+      alertTitle.className = 'font-body text-body font-semibold leading-tight text-info-ink';
+      alertTitle.textContent = 'Belum menerima email? Periksa folder spam.';
+      actionBtn.disabled = false;
+      actionBtn.className = 'w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-primary-container text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to cursor-pointer';
+      actionBtnText.textContent = 'Kirim ulang';
+    } else if (type === 'success') {
+      currentLabel.textContent = 'Email Terverifikasi';
+      dot.className = 'w-2 h-2 rounded-full bg-success-ink';
+      alertBox.className = 'mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-success-bg border-success-border text-success-ink';
+      alertIcon.className = 'w-5 h-5 shrink-0 mt-0.5 text-success-ink';
+      alertIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><path d="M8 12l2.5 2.5L16 9"></path>';
+      alertTitle.className = 'font-body text-body font-semibold leading-tight text-success-ink';
+      alertTitle.textContent = 'Email berhasil terverifikasi.';
+      actionBtn.disabled = false;
+      actionBtn.className = 'w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-primary-container text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to cursor-pointer';
+      actionBtnText.textContent = 'Masuk ke Akun';
+    } else if (type === 'invalid') {
+      currentLabel.textContent = 'Tautan Tidak Valid';
+      dot.className = 'w-2 h-2 rounded-full bg-danger';
+      alertBox.className = 'mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-danger-bg border-danger-border text-danger';
+      alertIcon.className = 'w-5 h-5 shrink-0 mt-0.5 text-danger';
+      alertIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>';
+      alertTitle.className = 'font-body text-body font-semibold leading-tight text-danger';
+      alertTitle.textContent = 'Tautan tidak valid atau sudah kedaluwarsa.';
+      actionBtn.disabled = false;
+      actionBtn.className = 'w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-primary-container text-on-primary hover:bg-primary-hover active:bg-cat-seminar-to cursor-pointer';
+      actionBtnText.textContent = 'Kirim tautan baru';
+    } else if (type === 'ratelimit') {
+      currentLabel.textContent = 'Terlalu Sering';
+      dot.className = 'w-2 h-2 rounded-full bg-warning-ink';
+      alertBox.className = 'mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-warning-bg border-warning-border text-warning-ink';
+      alertIcon.className = 'w-5 h-5 shrink-0 mt-0.5 text-warning-ink';
+      alertIcon.innerHTML = '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>';
+      alertTitle.className = 'font-body text-body font-semibold leading-tight text-warning-ink';
+      alertTitle.textContent = 'Terlalu banyak permintaan. Coba lagi nanti.';
+      actionBtn.disabled = true;
+      actionBtn.className = 'w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-cat-lainnya-bg text-text-subtle cursor-not-allowed';
+      actionBtnText.textContent = 'Kirim ulang dalam 02:00';
+    } else {
+      currentLabel.textContent = 'Default (Countdown)';
+      dot.className = 'w-2 h-2 rounded-full bg-success-ink';
+      alertBox.className = 'mb-space-md p-space-md rounded-xl border flex items-start gap-space-sm transition-all bg-success-bg border-success-border text-success-ink';
+      alertIcon.className = 'w-5 h-5 shrink-0 mt-0.5 text-success-ink';
+      alertIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><path d="M8 12l2.5 2.5L16 9"></path>';
+      alertTitle.className = 'font-body text-body font-semibold leading-tight text-success-ink';
+      alertTitle.textContent = 'Tautan baru terkirim.';
+      actionBtn.disabled = true;
+      actionBtn.className = 'w-full h-11 rounded-xl font-h4 text-h4 font-semibold shadow-sm transition-all flex items-center justify-center gap-2 bg-cat-lainnya-bg text-text-subtle cursor-not-allowed';
+      actionBtnText.textContent = 'Kirim ulang dalam 00:45';
+    }
+  }
+</script></div></body></html>

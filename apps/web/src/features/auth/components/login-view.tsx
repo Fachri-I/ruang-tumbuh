@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Alert } from "@/components/feedback/alert";
 import { LoginForm } from "./login-form";
-import { Building2 } from "lucide-react";
+import { Landmark, HelpCircle } from "lucide-react";
 
 export interface LoginViewProps {
   /** `?next=` dari halaman yang membutuhkan login (P-02, guard). */
@@ -18,28 +18,28 @@ export interface LoginViewProps {
  * Acuan visual: `docs/design-stitch/mahasiswa/P-04_login/desktop/index.html`
  *
  * Mobile: single column dengan fixed header, form di dalam card bg-surface
- * rounded-xl p-gutter shadow-sm. Tidak ada panel kiri building illustration.
+ * rounded-2xl p-space-lg shadow-sm border. Ada ilustrasi gedung kampus dekoratif.
  * Acuan visual: `docs/design-stitch/mahasiswa/P-04_login/mobile-375/index.html`
  */
 export function LoginView({ next, reason }: LoginViewProps) {
   return (
     <main className="relative min-h-[100dvh] flex">
       {/* LEFT PANEL - Gradient blue with illustration (hidden on mobile < 900px) */ }
-      <aside className="hidden lg:block relative w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px] lg:p-[56px_64px] flex flex-col text-white">
-        {/* Decorative circles */}
+      <aside className="hidden lg:flex relative w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px] lg:p-[56px_64px_0] flex-col text-white">
+        {/* Decorative circles */ }
         <span className="absolute top-[-300px] right-[-120px] size-[520px] rounded-full border border-white/12 pointer-events-none" aria-hidden="true" />
         <span className="absolute bottom-[-480px] left-[-200px] size-[760px] rounded-full border border-white/12 pointer-events-none" aria-hidden="true" />
 
-        {/* Logo */}
+        {/* Logo */ }
         <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
           <span className="size-10 rounded-[10px] bg-white text-[#2563EB] grid place-items-center">
-            <Building2 aria-hidden="true" className="size-[22px]" strokeWidth={2} />
+            <Landmark aria-hidden="true" className="size-[22px]" strokeWidth={2} />
           </span>
           RuangTumbuh
         </div>
 
-        {/* Hero content */}
-        <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[460px] pt-[80px]">
+        {/* Hero content */ }
+        <div className="relative z-10 mt-auto mb-auto max-w-[460px] pt-[80px]">
           <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-white/80 mb-[14px]">
             Ruang Bertumbuh Mahasiswa
           </div>
@@ -51,11 +51,11 @@ export function LoginView({ next, reason }: LoginViewProps) {
           </p>
         </div>
 
-        {/* Decorative pills */}
-        <span className="absolute bottom-[260px] left-[110px] size-14 rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
-        <span className="absolute bottom-[280px] right-[150px] size-14 rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
+        {/* Decorative pills */ }
+        <span className="absolute bottom-[260px] left-[110px] w-16 h-[14px] rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
+        <span className="absolute bottom-[280px] right-[150px] w-14 h-[14px] rounded-full bg-white/22 pointer-events-none" aria-hidden="true" />
 
-        {/* Building illustration */}
+        {/* Building illustration */ }
         <svg
           className="relative z-10 w-full max-w-[440px] mx-auto block flex-none h-auto mt-auto"
           viewBox="0 0 440 240"
@@ -108,35 +108,35 @@ export function LoginView({ next, reason }: LoginViewProps) {
         </svg>
       </aside>
 
-      {/* RIGHT PANEL - Form (desktop) */}
+      {/* RIGHT PANEL - Form (desktop) */ }
       <section className="hidden lg:flex flex-1 flex items-center justify-center p-[48px] lg:p-[48px_56px] bg-white min-h-[100dvh]">
         <div className="w-full max-w-[440px]">
-          {/* Eyebrow */}
+          {/* Eyebrow */ }
           <div className="text-[12px] font-bold tracking-[0.08em] uppercase text-[#2563EB] mb-[8px]">
             Selamat datang kembali
           </div>
 
-          {/* Title */}
+          {/* Title */ }
           <h2 className="text-[32px] font-extrabold tracking-[-0.03em] text-[#0F172A] leading-[1.15]">
             Masuk ke RuangTumbuh
           </h2>
 
-          {/* Subtitle */}
+          {/* Subtitle */ }
           <p className="text-[#64748B] text-[15px] mt-[10px] mb-[28px]">
             Lanjutkan perjalanan pengembangan dirimu.
           </p>
 
-          {/* Session expired alert */}
+          {/* Session expired alert */ }
           {reason === "session_expired" && (
             <div className="mb-4">
               <Alert tone="info">Sesi berakhir. Silakan masuk lagi.</Alert>
             </div>
           )}
 
-          {/* Login Form */}
-          <LoginForm next={next} />
+          {/* Login Form */ }
+          <LoginForm next={next} variant="desktop" />
 
-          {/* Footer - Register link */}
+          {/* Footer - Register link */ }
           <p className="mt-[24px] text-center text-[14px] text-[#1E293B]">
             Belum punya akun?{" "}
             <Link
@@ -151,58 +151,183 @@ export function LoginView({ next, reason }: LoginViewProps) {
 
       {/* ============================================================
          MOBILE LAYOUT - single column, fixed header, no split panel
-         ============================================================ */}
-      <section className="lg:hidden flex-1 flex flex-col w-full px-gutter pt-16 pb-space-2xl bg-canvas min-h-[100dvh]">
-        {/* Fixed header */}
+         Acuan visual: `docs/design-stitch/mahasiswa/P-04_login/mobile-375/index.html`
+         ============================================================ */ }
+      <section className="lg:hidden flex-1 flex flex-col w-full max-w-[375px] mx-auto px-gutter pt-16 pb-space-2xl bg-canvas min-h-[100dvh]">
+        {/* Fixed header */ }
         <header className="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe">
-          <div className="h-16 px-gutter flex items-center justify-between">
+          <div className="h-14 px-gutter flex items-center justify-between border-b border-border bg-canvas/90 backdrop-blur-md">
             <div className="flex items-center gap-space-sm">
-              <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm shrink-0">
                 <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
               </div>
-              <span className="font-h3 text-h3 font-bold text-text tracking-tight truncate max-w-[150px]">
+              <span className="font-h4 text-h4 font-bold text-text tracking-tight">
                 Ruang Tumbuh
               </span>
             </div>
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
-            </div>
+            <Link
+              href="/bantuan"
+              className="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-container transition-all font-label text-label"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-text-subtle" aria-hidden="true" strokeWidth={2} />
+              <span>Bantuan</span>
+            </Link>
           </div>
         </header>
 
         <main className="flex-1 flex flex-col w-full">
           <div className="flex flex-col w-full">
-            {/* Top row: logo + demo toggle (kept minimal without demo controls) */}
-            <div className="flex items-center justify-between mb-space-md">
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-                  <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-                </div>
-                <span className="font-h3 text-h3 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-              </div>
+            {/* Title & Subtitle */ }
+            <div className="pt-3 pb-space-md flex flex-col gap-1">
+              <h1 className="font-h2 text-h2 font-bold text-text tracking-tight mt-1">
+                Masuk ke Akun Anda
+              </h1>
+              <p className="font-small text-small text-text-muted leading-relaxed">
+                Akses ribuan kegiatan kampus, seminar, workshop, dan kepanitiaan terverifikasi.
+              </p>
             </div>
 
-            {/* Login Card */}
-            <div className="bg-surface rounded-xl p-gutter shadow-sm transition-all duration-300">
-              <div className="mb-space-lg">
-                <h1 className="font-h2 text-h2 font-bold text-text">Masuk</h1>
-              </div>
+            {/* Decorative Campus Building Illustration */ }
+            <div className="relative w-full flex items-center justify-center -mb-8 pointer-events-none select-none z-0 opacity-80">
+              <svg className="w-full max-w-[340px] h-36" viewBox="0 0 340 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="skyGlow" x1="170" y1="0" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.65" />
+                    <stop offset="100%" stopColor="#EFF6FF" stopOpacity="0.05" />
+                  </linearGradient>
+                  <linearGradient id="roofGrad" x1="170" y1="10" x2="170" y2="50" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.4" />
+                  </linearGradient>
+                </defs>
 
-              {/* Error alert */}
+                {/* Subtle ambient glow circle behind main dome/pediment */ }
+                <circle cx="170" cy="44" r="48" fill="url(#skyGlow)" />
+
+                {/* Left Wing */ }
+                <path d="M28 62L76 52V124H28V62Z" fill="#F8FAFC" stroke="#93C5FD" strokeWidth="1.4" strokeLinejoin="round" />
+                <path d="M76 52L116 58V124H76V52Z" fill="#EFF6FF" stroke="#60A5FA" strokeWidth="1.4" strokeLinejoin="round" />
+                {/* Left Wing Windows */ }
+                <rect x="44" y="72" width="14" height="18" rx="2.5" fill="#DBEAFE" stroke="#3B82F6" strokeWidth="1.3" />
+                <line x1="51" y1="72" x2="51" y2="90" stroke="#3B82F6" strokeWidth="1" strokeOpacity="0.6" />
+                <rect x="44" y="98" width="14" height="18" rx="2.5" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+                <rect x="86" y="72" width="16" height="20" rx="2.5" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.3" />
+                <line x1="94" y1="72" x2="94" y2="92" stroke="#2563EB" strokeWidth="1" strokeOpacity="0.7" />
+                <line x1="86" y1="82" x2="102" y2="82" stroke="#2563EB" strokeWidth="1" strokeOpacity="0.7" />
+                <rect x="86" y="100" width="16" height="18" rx="2.5" fill="#FFFFFF" stroke="#60A5FA" strokeWidth="1.2" />
+
+                {/* Right Wing */ }
+                <path d="M312 62L264 52V124H312V62Z" fill="#F8FAFC" stroke="#93C5FD" strokeWidth="1.4" strokeLinejoin="round" />
+                <path d="M264 52L224 58V124H264V52Z" fill="#EFF6FF" stroke="#60A5FA" strokeWidth="1.4" strokeLinejoin="round" />
+                {/* Right Wing Windows */ }
+                <rect x="282" y="72" width="14" height="18" rx="2.5" fill="#DBEAFE" stroke="#3B82F6" strokeWidth="1.3" />
+                <line x1="289" y1="72" x2="289" y2="90" stroke="#3B82F6" strokeWidth="1" strokeOpacity="0.6" />
+                <rect x="282" y="98" width="14" height="18" rx="2.5" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+                <rect x="238" y="72" width="16" height="20" rx="2.5" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.3" />
+                <line x1="246" y1="72" x2="246" y2="92" stroke="#2563EB" strokeWidth="1" strokeOpacity="0.7" />
+                <line x1="238" y1="82" x2="254" y2="82" stroke="#2563EB" strokeWidth="1" strokeOpacity="0.7" />
+                <rect x="238" y="100" width="16" height="18" rx="2.5" fill="#FFFFFF" stroke="#60A5FA" strokeWidth="1.2" />
+
+                {/* Center Main Hall Body */ }
+                <rect x="116" y="46" width="108" height="78" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="1.5" />
+
+                {/* Main Pediment / Triangular Roof */ }
+                <polygon points="170,12 110,46 230,46" fill="url(#roofGrad)" stroke="#2563EB" strokeWidth="1.8" strokeLinejoin="round" />
+                {/* Inner Pediment Arch & Cornice */ }
+                <polygon points="170,19 122,43 218,43" fill="none" stroke="#60A5FA" strokeWidth="1" strokeOpacity="0.7" />
+                <line x1="106" y1="46" x2="234" y2="46" stroke="#1D4ED8" strokeWidth="2" strokeLinecap="round" />
+
+                {/* Campus Clock / Star Emblem in Gable */ }
+                <circle cx="170" cy="33" r="6.5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.4" />
+                <circle cx="170" cy="33" r="2" fill="#2563EB" />
+                <line x1="170" y1="29" x2="170" y2="33" stroke="#2563EB" strokeWidth="1" />
+                <line x1="170" y1="33" x2="173" y2="33" stroke="#2563EB" strokeWidth="1" />
+
+                {/* Architectural Columns / Pillars */ }
+                <g stroke="#3B82F6" strokeWidth="1.3">
+                  {/* Column 1 */ }
+                  <rect x="124" y="49" width="8" height="62" rx="1.5" fill="#EFF6FF" />
+                  <line x1="122" y1="49" x2="134" y2="49" stroke="#2563EB" strokeWidth="1.5" />
+                  <line x1="122" y1="111" x2="134" y2="111" stroke="#2563EB" strokeWidth="1.5" />
+
+                  {/* Column 2 */ }
+                  <rect x="144" y="49" width="8" height="62" rx="1.5" fill="#EFF6FF" />
+                  <line x1="142" y1="49" x2="154" y2="49" stroke="#2563EB" strokeWidth="1.5" />
+                  <line x1="142" y1="111" x2="154" y2="111" stroke="#2563EB" strokeWidth="1.5" />
+
+                  {/* Column 3 */ }
+                  <rect x="188" y="49" width="8" height="62" rx="1.5" fill="#EFF6FF" />
+                  <line x1="186" y1="49" x2="198" y2="49" stroke="#2563EB" strokeWidth="1.5" />
+                  <line x1="186" y1="111" x2="198" y2="111" stroke="#2563EB" strokeWidth="1.5" />
+
+                  {/* Column 4 */ }
+                  <rect x="208" y="49" width="8" height="62" rx="1.5" fill="#EFF6FF" />
+                  <line x1="206" y1="49" x2="218" y2="49" stroke="#2563EB" strokeWidth="1.5" />
+                  <line x1="206" y1="111" x2="218" y2="111" stroke="#2563EB" strokeWidth="1.5" />
+                </g>
+
+                {/* Central Grand Arched Portal */ }
+                <path d="M160 118V68C160 62.4772 164.477 58 170 58C175.523 58 180 62.4772 180 68V118H160Z" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.5" />
+                {/* Arched Fanlight & Door Details */ }
+                <path d="M163 68C163 64.134 166.134 61 170 61C173.866 61 177 64.134 177 68H163Z" fill="#BFDBFE" stroke="#1D4ED8" strokeWidth="1" />
+                <line x1="170" y1="68" x2="170" y2="118" stroke="#2563EB" strokeWidth="1.2" />
+                <line x1="160" y1="84" x2="180" y2="84" stroke="#3B82F6" strokeWidth="1" strokeOpacity="0.6" />
+
+                {/* Second Story Accent Windows (Between Pillars) */ }
+                <rect x="134" y="58" width="8" height="15" rx="4" fill="#DBEAFE" stroke="#3B82F6" strokeWidth="1" />
+                <rect x="198" y="58" width="8" height="15" rx="4" fill="#DBEAFE" stroke="#3B82F6" strokeWidth="1" />
+
+                {/* Ground Steps & Baseline Base */ }
+                <rect x="104" y="118" width="132" height="4" rx="1" fill="#EFF6FF" stroke="#60A5FA" strokeWidth="1.2" />
+                <rect x="92" y="122" width="156" height="3" rx="1" fill="#DBEAFE" stroke="#3B82F6" strokeWidth="1.2" />
+                <line x1="16" y1="124" x2="324" y2="124" stroke="#93C5FD" strokeWidth="1.5" strokeLinecap="round" />
+
+                {/* Campus Botanical Accents flanking the building */ }
+                <path d="M20 124C20 116 26 112 32 112C32 119 28 124 20 124Z" fill="#BFDBFE" stroke="#3B82F6" strokeWidth="1" />
+                <path d="M320 124C320 116 314 112 308 112C308 119 312 124 320 124Z" fill="#BFDBFE" stroke="#3B82F6" strokeWidth="1" />
+              </svg>
+            </div>
+
+            {/* Login Card - Clean and minimal */ }
+            <div className="bg-surface rounded-2xl p-space-lg shadow-sm border border-border transition-all duration-300 relative">
+              {/* Error alert - hidden by default, shown when reason matches */ }
               {reason === "session_expired" ? (
-                <div className="mb-space-md p-space-md bg-danger-bg rounded-xl flex items-center gap-space-sm">
-                  <span className="material-symbols-outlined text-danger text-[20px] shrink-0">
-                    error
-                  </span>
-                  <p className="font-small text-small text-danger font-medium">
-                    Sesi berakhir. Silakan masuk lagi.
-                  </p>
+                <div className="mb-space-md p-space-md bg-danger-bg rounded-xl border border-danger-border flex items-start gap-space-sm transition-all" style={{ display: 'flex' }}>
+                  <svg className="w-5 h-5 text-danger shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                  </svg>
+                  <div>
+                    <p className="font-small text-small text-danger font-semibold">
+                      Sesi berakhir. Silakan masuk lagi.
+                    </p>
+                    <p className="font-micro text-micro text-danger/80 mt-0.5">
+                      Silakan masuk kembali untuk melanjutkan.
+                    </p>
+                  </div>
                 </div>
-              ) : null}
+              ) : (
+                <div className="hidden mb-space-md p-space-md bg-danger-bg rounded-xl border border-danger-border flex items-start gap-space-sm transition-all" id="errorAlert">
+                  <svg className="w-5 h-5 text-danger shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                  </svg>
+                  <div>
+                    <p className="font-small text-small text-danger font-semibold">
+                      Email atau kata sandi tidak cocok
+                    </p>
+                    <p className="font-micro text-micro text-danger/80 mt-0.5">
+                      Silakan periksa kembali email kampus dan kata sandi Anda.
+                    </p>
+                  </div>
+                </div>
+              )}
 
-              <LoginForm next={next} />
+              <LoginForm next={next} variant="mobile" />
 
-              {/* Footer - Register link */}
+              {/* Footer - Register link */ }
               <div className="mt-space-lg text-center">
                 <p className="font-small text-small text-text-muted">
                   Belum punya akun?{" "}

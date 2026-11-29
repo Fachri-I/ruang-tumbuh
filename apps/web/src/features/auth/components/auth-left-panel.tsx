@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2 } from "lucide-react";
+import { Landmark } from "lucide-react";
 
 /**
  * Panel kiri gradien biru + ilustrasi gedung (design-stitch exact match untuk P-03).
@@ -10,7 +10,7 @@ import { Building2 } from "lucide-react";
 export function AuthLeftPanel() {
   return (
     <aside
-      className="relative hidden lg:block w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px_64px_0] flex flex-col text-white"
+      className="relative hidden lg:flex w-1/2 min-h-[100dvh] overflow-hidden bg-gradient-to-br from-[#2F6DF2] via-[#2563EB] to-[#1D62E8] p-[56px_64px_0] flex-col text-white"
       aria-hidden="true"
     >
       {/* Decorative circles */}
@@ -24,13 +24,13 @@ export function AuthLeftPanel() {
       {/* Logo */}
       <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
         <span className="size-10 rounded-[10px] bg-white text-[#2563EB] grid place-items-center">
-          <Building2 aria-hidden="true" className="size-[22px]" strokeWidth={2} />
+          <Landmark aria-hidden="true" className="size-[22px]" strokeWidth={2} />
         </span>
         RuangTumbuh
       </div>
 
       {/* Hero content */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[460px] pt-[80px]">
+      <div className="relative z-10 mt-auto mb-auto max-w-[460px] pt-[80px]">
         <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-white/80 mb-[14px]">
           Ruang Bertumbuh Mahasiswa
         </div>
@@ -43,8 +43,8 @@ export function AuthLeftPanel() {
       </div>
 
       {/* Decorative pills */}
-      <span className="absolute bottom-[260px] left-[110px] size-[64px] h-[14px] rounded-full bg-white/22 pointer-events-none" />
-      <span className="absolute bottom-[280px] right-[150px] size-[56px] h-[14px] rounded-full bg-white/22 pointer-events-none" />
+      <span className="absolute bottom-[260px] left-[110px] w-16 h-[14px] rounded-full bg-white/22 pointer-events-none" />
+      <span className="absolute bottom-[280px] right-[150px] w-14 h-[14px] rounded-full bg-white/22 pointer-events-none" />
 
       {/* Building illustration */}
       <svg

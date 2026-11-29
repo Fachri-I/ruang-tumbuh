@@ -228,26 +228,26 @@ export function TicketView({ registrationId }: { registrationId: string }) {
   const desktopContent = (
     <>
       {/* Top Bar: Back Link + Status Pill */}
-      <div className="w-full flex items-center justify-between mb-4 px-1">
+      <div className="w-full max-w-[420px] mx-auto flex items-center justify-between mb-4 px-1">
         <BackLink />
         <StatusPill label={pillConfig.label} tone={pillConfig.tone} />
       </div>
 
-      {/* Ticket Card */}
+      {/* Ticket Card - slightly wider ticket shape with side gaps on desktop */}
       <div
-        className="w-full rounded-2xl bg-surface shadow-md overflow-hidden relative transition-all duration-300 hover:shadow-xl"
+        className="w-full max-w-[420px] mx-auto rounded-2xl bg-surface shadow-md overflow-hidden relative transition-all duration-300 hover:shadow-xl"
       >
-        {/* 1. 16:9 Seminar Gradient Poster */}
+        {/* 1. Gradient Poster - adjusted for better proportion */}
         <div
           className={cn(
-            "relative w-full aspect-[16/9] bg-gradient-to-br",
+            "relative w-full aspect-[4/3] bg-gradient-to-br",
             categoryGradient,
-            "p-6 flex flex-col justify-between overflow-hidden"
+            "p-4 flex flex-col justify-between overflow-hidden"
           )}
         >
           {/* Subtle Vector Graphic Elements Inside Poster */}
           <svg
-            className="absolute -right-10 -bottom-10 w-64 h-64 text-surface/10 pointer-events-none"
+            className="absolute -right-8 -bottom-8 w-48 h-48 text-surface/10 pointer-events-none"
             fill="currentColor"
             viewBox="0 0 200 200"
           >
@@ -269,7 +269,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
                 categoryBadgeBg
               )}
             >
-              {event.category.charAt(0) + event.category.slice(1).toLowerCase()}
+              {event.category.charAt(0) + event.category.slice(1).toUpperCase()}
             </span>
             <span
               className="material-symbols-outlined text-on-primary/80 text-[20px]"
@@ -278,10 +278,10 @@ export function TicketView({ registrationId }: { registrationId: string }) {
             </span>
           </div>
           <div className="z-10 mt-auto">
-            <p className="font-micro text-micro text-on-primary/75 uppercase tracking-wider mb-1">
+            <p className="font-label text-label text-on-primary/75 uppercase tracking-wider mb-1">
               Tiket Akses Masuk
             </p>
-            <h2 className="font-h2 text-h2 text-on-primary leading-tight font-bold">
+            <h2 className="font-h3 text-h3 text-on-primary leading-tight font-bold">
               {event.title}
             </h2>
           </div>
@@ -292,15 +292,15 @@ export function TicketView({ registrationId }: { registrationId: string }) {
           {/* Attendee Primary Profile Block */}
           <div className="bg-canvas p-4 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-full bg-primary-soft text-primary-ink flex items-center justify-center flex-shrink-0">
                 <span
-                  className="material-symbols-outlined text-[22px]"
+                  className="material-symbols-outlined text-[24px]"
                 >
                   person
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="font-micro text-micro text-text-subtle uppercase tracking-wider font-semibold">
+                <p className="font-label text-label text-text-subtle uppercase tracking-wider font-semibold">
                   Peserta
                 </p>
                 <h4 className="font-h4 text-h4 text-text font-bold truncate">
@@ -309,7 +309,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
               </div>
             </div>
             <div className="text-right pl-3 flex-shrink-0">
-              <p className="font-micro text-micro text-text-subtle uppercase tracking-wider font-semibold">
+              <p className="font-label text-label text-text-subtle uppercase tracking-wider font-semibold">
                 NIM
               </p>
               <p className="font-body text-body text-text font-semibold">
@@ -322,12 +322,12 @@ export function TicketView({ registrationId }: { registrationId: string }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
               <span
-                className="material-symbols-outlined text-primary-container text-[20px] mt-0.5"
+                className="material-symbols-outlined text-primary-container text-[22px] mt-0.5"
               >
                 calendar_today
               </span>
               <div>
-                <p className="font-micro text-micro text-text-subtle uppercase tracking-wider">
+                <p className="font-label text-label text-text-subtle uppercase tracking-wider">
                   Waktu Pelaksanaan
                 </p>
                 <p className="font-small text-small text-text font-semibold mt-0.5 leading-snug">
@@ -337,12 +337,12 @@ export function TicketView({ registrationId }: { registrationId: string }) {
             </div>
             <div className="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
               <span
-                className="material-symbols-outlined text-primary-container text-[20px] mt-0.5"
+                className="material-symbols-outlined text-primary-container text-[22px] mt-0.5"
               >
                 location_on
               </span>
               <div>
-                <p className="font-micro text-micro text-text-subtle uppercase tracking-wider">
+                <p className="font-label text-label text-text-subtle uppercase tracking-wider">
                   Lokasi Acara
                 </p>
                 <p className="font-small text-small text-text font-semibold mt-0.5 leading-snug">
@@ -532,21 +532,8 @@ export function TicketView({ registrationId }: { registrationId: string }) {
   // ============================================================
   const mobileContent = (
     <>
-      {/* Top Navigation & Status */}
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <Link
-          href="/student/registrations"
-          className="inline-flex items-center gap-1.5 text-text-muted hover:text-text transition-colors group"
-        >
-          <span
-            className="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform"
-          >
-            arrow_back
-          </span>
-          <span className="font-small text-small font-semibold text-text-muted group-hover:text-text">
-            Kembali ke Pendaftaran Saya
-          </span>
-        </Link>
+      {/* Status Badge */}
+      <div className="flex justify-end">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-ink shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-success-ink animate-pulse" />
           <span className="font-micro text-micro font-semibold">
@@ -557,25 +544,28 @@ export function TicketView({ registrationId }: { registrationId: string }) {
 
       {/* Ticket Card Container */}
       <div className="relative w-full rounded-xl bg-surface shadow-sm overflow-hidden flex flex-col">
-        {/* 16:9 Gradient Header Banner */}
+        {/* Gradient Header Banner - adjusted proportion */}
         <div
           className={cn(
-            "relative w-full aspect-[16/9] bg-gradient-to-br",
+            "relative w-full max-w-full aspect-[4/3] bg-gradient-to-br",
             categoryGradient,
-            "p-5 flex flex-col justify-between overflow-hidden"
+            "p-4 flex flex-col justify-between overflow-hidden"
           )}
         >
-          {/* Decorative Backdrop Geometry */}
-          <div className="absolute -right-6 -bottom-10 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none" />
-          <div className="absolute right-4 top-4 text-white/10 pointer-events-none select-none">
-            <span className="material-symbols-outlined text-[88px] leading-none">
+          {/* Decorative Backdrop Geometry - constrained to prevent overflow */}
+          <div className="absolute right-0 -bottom-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
+          <div className="absolute right-3 top-3 text-white/10 pointer-events-none select-none">
+            <span className="material-symbols-outlined text-[64px] leading-none max-w-full">
               confirmation_number
             </span>
           </div>
           {/* Top Tag row */}
           <div className="flex items-center justify-between relative z-10">
             <span
-              className="px-2.5 py-1 rounded-full bg-cat-seminar-bg text-cat-seminar-ink font-micro text-micro font-semibold uppercase tracking-wider shadow-sm"
+              className={cn(
+                "px-2.5 py-1 rounded-full font-micro text-micro font-semibold uppercase tracking-wider shadow-sm",
+                categoryBadgeBg
+              )}
             >
               {event.category.charAt(0) + event.category.slice(1).toUpperCase()}
             </span>
@@ -587,10 +577,10 @@ export function TicketView({ registrationId }: { registrationId: string }) {
           </div>
           {/* Header Titles */}
           <div className="relative z-10 flex flex-col space-y-1">
-            <span className="text-white/80 font-micro text-micro font-semibold tracking-wider uppercase">
+            <span className="text-white/80 font-label text-label font-semibold tracking-wider uppercase">
               TIKET AKSES MASUK
             </span>
-            <h2 className="text-white font-h2 text-h2 font-bold tracking-tight drop-shadow-sm leading-snug">
+            <h2 className="text-white font-h3 text-h3 font-bold tracking-tight drop-shadow-sm leading-snug">
               {event.title}
             </h2>
           </div>
@@ -600,7 +590,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
         <div className="p-5 flex flex-col space-y-4 bg-surface">
           {/* Participant Info */}
           <div className="flex flex-col bg-surface-container-low p-3.5 rounded-lg space-y-1">
-            <span className="text-text-muted font-micro text-micro uppercase tracking-wider font-semibold">
+            <span className="text-text-muted font-label text-label uppercase tracking-wider font-semibold">
               Peserta
             </span>
             <span className="text-text font-h4 text-h4 font-bold leading-tight">
@@ -620,7 +610,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
                 </span>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-text-muted font-micro text-micro uppercase tracking-wider font-semibold">
+                <span className="text-text-muted font-label text-label uppercase tracking-wider font-semibold">
                   Waktu Pelaksanaan
                 </span>
                 <span className="text-text font-body text-body font-semibold truncate">
@@ -635,7 +625,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
                 </span>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-text-muted font-micro text-micro uppercase tracking-wider font-semibold">
+                <span className="text-text-muted font-label text-label uppercase tracking-wider font-semibold">
                   Lokasi Acara
                 </span>
                 <span className="text-text font-body text-body font-semibold truncate">
@@ -795,58 +785,42 @@ export function TicketView({ registrationId }: { registrationId: string }) {
 
       {/* Mobile */}
       <section className="lg:hidden">
-        <main className="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-canvas min-h-[100dvh]">
-          {/* Fixed Header */}
-          <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-            <div className="h-16 px-margin flex items-center justify-between">
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
-                  <span className="text-on-primary font-h3 font-bold leading-none select-none">
-                    R
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-text font-h4 font-bold tracking-tight leading-none">
-                    Ruang Tumbuh
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-on-primary text-[18px]">
-                    person
-                  </span>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-primary-soft flex items-center justify-center select-none">
-                  <span className="text-primary-ink font-micro font-bold">
-                    MA
-                  </span>
-                </div>
+        <main className="flex-1 flex flex-col relative w-full pt-4 pb-safe bg-canvas min-h-[100dvh]">
+          {/* Sticky Header - match catalog/registrations pattern */}
+          <header className="sticky top-0 w-full max-w-[375px] mx-auto z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
+            <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
+              <div className="flex flex-col">
+                <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
+                  Detail Tiket
+                </h1>
+                <p className="font-body text-body text-text-muted mt-1 leading-snug">
+                  Tiket akses masuk untuk kegiatan Anda.
+                </p>
               </div>
             </div>
           </header>
 
-          <main className="flex-1 flex flex-col w-full pt-16 pb-20 px-margin bg-canvas">
-            <div className="flex flex-col w-full pb-6 space-y-4">
+          <div className="flex flex-col w-full max-w-[375px] mx-auto pb-20 px-4 overflow-x-hidden">
+            <div className="flex flex-col space-y-4 max-w-full">
               {mobileContent}
             </div>
-          </main>
+          </div>
 
-          {/* Bottom Navigation */}
+          {/* Bottom Navigation - match registrations mobile pattern */}
           <nav className="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]">
             <div className="h-14 px-margin grid grid-cols-3">
               <Link
                 href="/student/registrations"
-                className="flex flex-col items-center justify-center min-w-[72px] min-h-[44px] px-space-sm py-space-xs rounded-lg text-text-subtle transition-colors duration-150"
+                className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors text-primary-ink"
               >
-                <span className="material-symbols-outlined text-[22px]">confirmation_number</span>
+                <span className="material-symbols-outlined text-[20px]">confirmation_number</span>
                 <span className="font-micro text-micro font-semibold">
                   Pendaftaran Saya
                 </span>
               </Link>
               <Link
-                href="/"
-                className="flex flex-col items-center justify-center min-w-[72px] min-h-[44px] px-space-sm py-space-xs rounded-lg text-text-subtle transition-colors duration-150"
+                href="/student/katalog"
+                className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 text-text-muted transition-colors"
               >
                 <span className="material-symbols-outlined text-[22px]">explore</span>
                 <span className="font-micro text-micro font-semibold">
@@ -855,7 +829,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
               </Link>
               <Link
                 href="/student/profile"
-                className="flex flex-col items-center justify-center min-w-[72px] min-h-[44px] px-space-sm py-space-xs rounded-lg text-text-subtle transition-colors duration-150"
+                className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 text-text-muted transition-colors"
               >
                 <span className="material-symbols-outlined text-[22px]">person</span>
                 <span className="font-micro text-micro font-semibold">
