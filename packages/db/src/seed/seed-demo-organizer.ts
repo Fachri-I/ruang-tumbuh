@@ -38,13 +38,46 @@ async function seedDemoOrganizer(): Promise<void> {
 
     // Check if organizer already exists
     const checkRes = await client.query(
-      `SELECT id FROM organizations WHERE lower(email) = $1`,
+      `SELECT id, verification_status FROM organizations WHERE lower(email) = $1`,
       [ORGANIZER_EMAIL]
     );
 
     if (checkRes.rows.length > 0) {
-      console.log(`[demo] Organizer dengan email ${ORGANIZER_EMAIL} sudah terdaftar. Melewati seeding.`);
-      await client.query("ROLLBACK");
+      const organizerId = checkRes.rows[0].id;
+      console.log(`[demo] Organizer dengan email ${ORGANIZER_EMAIL} sudah terdaftar. Memperbarui verifikasi...`);
+      
+      // Ensure verification record exists for APPROVED organizers
+      const currentStatus = checkRes.rows[0].verification_status;
+      if (currentStatus === 'APPROVED') {
+        const verCheck = await client.query(
+          `SELECT id FROM organization_verifications WHERE organization_id = $1 AND status = 'APPROVED'`,
+          [organizerId]
+        );
+        if (verCheck.rows.length === 0) {
+          await client.query(
+            `
+              INSERT INTO organization_verifications (
+                organization_id, status, created_at, reviewed_at, reviewed_by, notes
+              )
+              VALUES ($1, 'APPROVED', now() - interval '1 day', now(), NULL, 'Auto-approved demo account')
+            `,
+            [organizerId]
+          );
+          console.log(`[demo] Verification record created for existing organizer.`);
+        }
+      }
+      await client.query("COMMIT");
+      console.log("==================================================");
+      console.log(" DEMO ORGANIZER SUDAH ADA (DIPERBARUI)");
+      console.log("==================================================");
+      console.log(`  Email    : ${ORGANIZER_EMAIL}`);
+      console.log(`  Password : ${ORGANIZER_PASSWORD}`);
+      console.log(`  Nama     : ${ORGANIZER_NAME}`);
+      console.log(`  Org ID   : ${organizerId}`);
+      console.log(`  Status   : APPROVED (verified)`);
+      console.log("");
+      console.log("Login di: http://localhost:3000/login");
+      console.log("Atau panel penyelenggara: http://localhost:3000/organizer");
       return;
     }
 
@@ -68,22 +101,16 @@ async function seedDemoOrganizer(): Promise<void> {
     }
 
     // Create organization verification record (APPROVED)
-    const adminResult = await client.query<{ id: string }>(
-      `SELECT id FROM admins LIMIT 1`
+    // reviewed_by can be NULL (no admin required for demo auto-approval)
+    await client.query(
+      `
+        INSERT INTO organization_verifications (
+          organization_id, status, created_at, reviewed_at, reviewed_by, notes
+        )
+        VALUES ($1, 'APPROVED', now() - interval '1 day', now(), NULL, 'Auto-approved demo account')
+      `,
+      [organizerId]
     );
-    const adminId = adminResult.rows[0]?.id;
-
-    if (adminId) {
-      await client.query(
-        `
-          INSERT INTO organization_verifications (
-            organization_id, status, created_at, reviewed_at, reviewed_by, notes
-          )
-          VALUES ($1, 'APPROVED', now() - interval '1 day', now(), $2, 'Auto-approved demo account')
-        `,
-        [organizerId, adminId]
-      );
-    }
 
     await client.query("COMMIT");
 

@@ -15,7 +15,7 @@ const workspaceRoot = path.resolve(
 const webAppDir = fileURLToPath(new URL(".", import.meta.url));
 
 const apiInternalUrl = (
-  process.env.API_INTERNAL_URL ?? "http://localhost:4000"
+  process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000"
 ).replace(/\/+$/, "");
 
 /** Host admin tanpa port; `has` pada `headers()` juga membuang port request. */
@@ -38,8 +38,8 @@ function storageOrigin(): string | null {
  */
 const rewrites: NonNullable<NextConfig["rewrites"]> = async () => [
   {
-    source: "/api/:path*",
-    destination: `${apiInternalUrl}/api/:path*`,
+    source: "/api/v1/:path*",
+    destination: `${apiInternalUrl}/api/v1/:path*`,
   },
 ];
 

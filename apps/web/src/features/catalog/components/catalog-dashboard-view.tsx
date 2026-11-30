@@ -11,22 +11,21 @@ import { ApiError } from "@/lib/api/errors";
 import type { EventSummary } from "@/lib/types/contracts";
 import { useCatalog } from "../hooks";
 import { parseCatalogPage } from "../page-params";
-import { CatalogDashboardSkeleton } from "./catalog-dashboard-skeleton";
 import { cn } from "@/lib/utils";
 import { StudentBottomNav } from "@/features/shared/components/StudentBottomNav";
 
 const CATEGORY_GRADIENT: Record<string, string> = {
-  SEMINAR: "bg-gradient-to-br from-cat-seminar-from to-cat-seminar-to",
-  WORKSHOP: "bg-gradient-to-br from-cat-workshop-from to-cat-workshop-to",
-  KEPANITIAAN: "bg-gradient-to-br from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
-  LAINNYA: "bg-gradient-to-br from-cat-lainnya-from to-cat-lainnya-to",
+  SEMINAR: "bg-gradient-to-br from-[#2563EB] to-[#1E40AF]",
+  WORKSHOP: "bg-gradient-to-br from-[#9333EA] to-[#6B21A8]",
+  KEPANITIAAN: "bg-gradient-to-br from-[#C2410C] to-[#9A3412]",
+  LAINNYA: "bg-gradient-to-br from-[#475569] to-[#1E293B]",
 };
 
 const CATEGORY_GRADIENT_MOBILE: Record<string, string> = {
-  SEMINAR: "bg-gradient-to-tr from-cat-seminar-from to-cat-seminar-to",
-  WORKSHOP: "bg-gradient-to-tr from-cat-workshop-from to-cat-workshop-to",
-  KEPANITIAAN: "bg-gradient-to-tr from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
-  LAINNYA: "bg-gradient-to-tr from-cat-lainnya-from to-cat-lainnya-to",
+  SEMINAR: "bg-gradient-to-tr from-[#2563EB] to-[#1E40AF]",
+  WORKSHOP: "bg-gradient-to-tr from-[#9333EA] to-[#6B21A8]",
+  KEPANITIAAN: "bg-gradient-to-tr from-[#C2410C] to-[#9A3412]",
+  LAINNYA: "bg-gradient-to-tr from-[#475569] to-[#1E293B]",
 };
 
 const CATEGORY_ICON: Record<string, string> = {
@@ -139,20 +138,20 @@ export function CatalogDashboardView({
         <div className="w-full max-w-[1200px] mx-auto p-6">
           {!hideHeader && (
             <div className="flex flex-col gap-2 mb-8">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 items-center text-center">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-primary-ink font-micro text-micro">
                     NEW
                   </span>
                   <span className="font-label text-label uppercase text-text-subtle tracking-wider">
-                    Aktivitas Mahasiswa
+                    Katalog Kegiatan
                   </span>
                 </div>
                 <h1 className="font-h1 text-h1 text-text font-bold tracking-tight">
-                  Katalog Acara Kampus
+                  Temukan Kegiatan Kampus
                 </h1>
-                <p className="font-body text-body text-text-muted max-w-xl">
-                  Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
+                <p className="font-body text-body text-text-muted max-w-xl mx-auto">
+                  Lihat kegiatan terbaru dari organisasi kampus dan daftar dalam beberapa klik.
                 </p>
               </div>
               {/* Semester chip — persis design-stitch */}
@@ -255,22 +254,22 @@ export function CatalogDashboardView({
           {/* Sticky Header - mentok ke atas */}
           {!hideHeader && (
             <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
-              <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
-                <div className="flex items-center justify-between flex-wrap gap-space-xs">
+              <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg items-center text-center">
+                <div className="flex items-center justify-between flex-wrap gap-space-xs w-full justify-center">
                   <span className="inline-flex items-center px-2.5 py-1 rounded-full font-label text-micro font-semibold uppercase tracking-wider bg-primary-soft text-primary-ink">
-                    AKTIVITAS MAHASISWA
+                    KATALOG KEGIATAN
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-micro text-text-muted bg-surface shadow-sm">
                     <svg fill="none" height="13" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
                     Semester Ganjil 2026/2027
                   </span>
                 </div>
-                <div className="flex flex-col mt-0.5">
+                <div className="flex flex-col mt-0.5 items-center text-center">
                   <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
-                    Katalog Acara Kampus
+                    Temukan Kegiatan Kampus
                   </h1>
-                  <p className="font-body text-body text-text-muted mt-1 leading-snug">
-                    Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
+                  <p className="font-body text-body text-text-muted mt-1 leading-snug max-w-xl mx-auto">
+                    Lihat kegiatan terbaru dari organisasi kampus dan daftar dalam beberapa klik.
                   </p>
                 </div>
               </div>
@@ -359,6 +358,10 @@ export function CatalogDashboardView({
     </>
   );
 
+  if (isLoading) {
+    return <EventCardsSkeleton />;
+  }
+
   if (!result) {
     return (
       <div className="mt-[var(--space-8)]">
@@ -381,20 +384,20 @@ export function CatalogDashboardView({
         <div className="w-full max-w-[1200px] mx-auto p-6">
           {!hideHeader && (
             <div className="flex flex-col gap-2 mb-8">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 items-center text-center">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-primary-ink font-micro text-micro">
                     NEW
                   </span>
                   <span className="font-label text-label uppercase text-text-subtle tracking-wider">
-                    Aktivitas Mahasiswa
+                    Katalog Kegiatan
                   </span>
                 </div>
                 <h1 className="font-h1 text-h1 text-text font-bold tracking-tight">
-                  Katalog Acara Kampus
+                  Temukan Kegiatan Kampus
                 </h1>
-                <p className="font-body text-body text-text-muted max-w-xl">
-                  Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
+                <p className="font-body text-body text-text-muted max-w-xl mx-auto">
+                  Lihat kegiatan terbaru dari organisasi kampus dan daftar dalam beberapa klik.
                 </p>
               </div>
               {/* Semester chip — persis design-stitch */}
@@ -491,22 +494,22 @@ export function CatalogDashboardView({
           {/* Sticky Header - mentok ke atas */}
           {!hideHeader && (
             <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
-              <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
-                <div className="flex items-center justify-between flex-wrap gap-space-xs">
+              <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg items-center text-center">
+                <div className="flex items-center justify-between flex-wrap gap-space-xs w-full justify-center">
                   <span className="inline-flex items-center px-2.5 py-1 rounded-full font-label text-micro font-semibold uppercase tracking-wider bg-primary-soft text-primary-ink">
-                    AKTIVITAS MAHASISWA
+                    KATALOG KEGIATAN
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-micro text-text-muted bg-surface shadow-sm">
                     <svg fill="none" height="13" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
                     Semester Ganjil 2026/2027
                   </span>
                 </div>
-                <div className="flex flex-col mt-0.5">
+                <div className="flex flex-col mt-0.5 items-center text-center">
                   <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
-                    Katalog Acara Kampus
+                    Temukan Kegiatan Kampus
                   </h1>
-                  <p className="font-body text-body text-text-muted mt-1 leading-snug">
-                    Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
+                  <p className="font-body text-body text-text-muted mt-1 leading-snug max-w-xl mx-auto">
+                    Lihat kegiatan terbaru dari organisasi kampus dan daftar dalam beberapa klik.
                   </p>
                 </div>
               </div>
@@ -679,10 +682,13 @@ function CatalogDashboardCardMobile({ event }: { event: EventSummary }) {
         "relative w-full aspect-video flex items-center justify-between overflow-hidden p-space-md",
         gradientClass,
       )}>
-        <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-surface/10 rounded-full blur-xl pointer-events-none" />
+        <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none" />
         <div className="relative z-10 flex flex-col">
-          <span className="font-micro text-micro tracking-widest uppercase font-bold text-primary/75">{subcategory}</span>
-          <h2 className="font-h3 text-h3 font-bold text-primary leading-tight mt-0.5 line-clamp-1">{event.title}</h2>
+          <div className="flex items-center gap-1.5 text-white/90">
+            <span className="material-symbols-outlined text-[18px]">{CATEGORY_ICON[category] ?? "event"}</span>
+            <span className="font-micro text-micro tracking-widest uppercase font-bold text-white/80">{subcategory}</span>
+          </div>
+          <h2 className="font-h3 text-h3 font-bold text-white leading-tight mt-1 line-clamp-1">{event.title}</h2>
         </div>
       </div>
       <div className="p-4 flex flex-col gap-space-sm">

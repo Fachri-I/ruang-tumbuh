@@ -29,9 +29,9 @@ services:
       timeout: 5s
       retries: 5
 
-  # S3-compatible storage using LocalStack (version 3.x - no auth required)
+  # S3-compatible storage using LocalStack (version 2.x - stable)
   s3:
-    image: localstack/localstack:3.0
+    image: localstack/localstack:2.3
     container_name: ruang-tumbuh-s3
     restart: unless-stopped
     environment:
@@ -82,7 +82,7 @@ services:
       mailpit:
         condition: service_healthy
     env_file:
-      - .env
+      - .env.docker
     environment:
       NODE_ENV: development
       PORT: 4000
@@ -94,7 +94,7 @@ services:
       - ./packages/shared/src:/app/packages/shared/src:ro
       - ./packages/db/src:/app/packages/db/src:ro
       - ./packages/email-templates/src:/app/packages/email-templates/src:ro
-      - ./.env:/app/.env:ro
+      - ./.env.docker:/app/.env:ro
 
   # API Worker (BullMQ) - handles email queue and scheduled jobs - Development with hot reload
   api-worker:
@@ -114,7 +114,7 @@ services:
       mailpit:
         condition: service_healthy
     env_file:
-      - .env
+      - .env.docker
     environment:
       NODE_ENV: development
       PORT: 4000
@@ -124,10 +124,12 @@ services:
       - ./packages/shared/src:/app/packages/shared/src:ro
       - ./packages/db/src:/app/packages/db/src:ro
       - ./packages/email-templates/src:/app/packages/email-templates/src:ro
-      - ./.env:/app/.env:ro
+      - ./.env.docker:/app/.env:ro
     command: pnpm --filter @ruang-tumbuh/api dev:worker
 
   # Frontend (Next.js) - Development with hot reload
+  # Profile "web" - disabled by default (use local `pnpm dev` instead)
+  # Enable with: docker compose --profile web up -d
   web:
     build:
       context: .
@@ -135,6 +137,8 @@ services:
       target: development
     container_name: ruang-tumbuh-web
     restart: unless-stopped
+    profiles:
+      - web
     depends_on:
       api:
         condition: service_started
@@ -144,8 +148,10 @@ services:
       NODE_ENV: development
       PORT: 3000
       HOSTNAME: "0.0.0.0"
+      API_INTERNAL_URL: http://api:4000
+    # Port 3002 reserved for local host development (pnpm dev / fullstack-start)
     ports:
-      - "3000:3000"
+      - "3002:3000"
     volumes:
       - ./apps/web/src:/app/apps/web/src:ro
       - ./apps/web/public:/app/apps/web/public:ro

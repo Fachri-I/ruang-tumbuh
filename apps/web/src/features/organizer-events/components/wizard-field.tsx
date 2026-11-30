@@ -5,10 +5,19 @@ import { cn } from "@/lib/utils";
 
 /** Kelas input P-13; token warna dipakai agar tidak ada nilai warna mentah. */
 export const WIZARD_INPUT_CLASS =
-  "h-11 w-full rounded-[var(--radius-lg)] border border-border-strong bg-surface px-[var(--space-3)] text-body text-text placeholder:text-text-subtle focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle aria-invalid:border-danger-border aria-invalid:focus:border-danger aria-invalid:focus:ring-danger-border";
+  "w-full min-h-[44px] rounded-lg bg-surface-container-low px-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+
+export const WIZARD_INPUT_WITH_ICON_CLASS =
+  "w-full min-h-[44px] rounded-lg bg-surface-container-low pl-10 pr-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+
+export const WIZARD_SELECT_CLASS =
+  "w-full min-h-[44px] rounded-lg bg-surface-container-low px-[var(--space-4)] pr-10 font-body text-body text-on-surface appearance-none focus:bg-surface focus:outline-none transition-colors cursor-pointer disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
 
 export const WIZARD_TEXTAREA_CLASS =
-  "w-full rounded-[var(--radius-lg)] border border-border-strong bg-surface p-[var(--space-3)] text-body text-text placeholder:text-text-subtle focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle aria-invalid:border-danger-border aria-invalid:focus:border-danger aria-invalid:focus:ring-danger-border";
+  "w-full min-h-[120px] rounded-lg bg-surface-container-low p-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors resize-y disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+
+export const WIZARD_NUMBER_INPUT_CLASS =
+  "w-full min-h-[44px] rounded-lg bg-surface-container-low pl-10 pr-16 font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
 
 export interface WizardFieldProps {
   id: string;
@@ -25,6 +34,7 @@ export interface WizardFieldProps {
 /**
  * Pembungkus label + kontrol + petunjuk/galat P-13. `aria-describedby`
  * dipasang pemanggil pada kontrolnya memakai id `…-hint` dan `…-error`.
+ * Design-stitch: label menggunakan font-h4 text-h4, required marker inline.
  */
 export function WizardField({
   id,
@@ -37,29 +47,23 @@ export function WizardField({
   className,
 }: WizardFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-[var(--space-1)]", className)}>
-      <div className="flex items-baseline justify-between gap-[var(--space-2)]">
-        <label htmlFor={id} className="text-label font-semibold text-text">
+    <div className={cn("flex flex-col gap-[var(--space-2)]", className)}>
+      <div className="flex items-center justify-between gap-[var(--space-2)]">
+        <label htmlFor={id} className="font-h4 text-h4 text-on-surface font-semibold flex items-center gap-1">
           {label}
-          {required ? (
-            <>
-              <span aria-hidden="true" className="text-danger-ink">
-                {" "}
-                *
-              </span>
-              <span className="sr-only"> (wajib)</span>
-            </>
-          ) : null}
+          {required && (
+            <span aria-hidden="true" className="text-danger">*</span>
+          )}
         </label>
-        {counter ? (
-          <span className="text-micro text-text-subtle">{counter}</span>
-        ) : null}
+        {counter && (
+          <span className="font-micro text-micro text-text-subtle">{counter}</span>
+        )}
       </div>
 
       {children}
 
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-small text-text-subtle">
+        <p id={`${id}-hint`} className="font-micro text-micro text-text-subtle">
           {hint}
         </p>
       ) : null}
@@ -68,8 +72,9 @@ export function WizardField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-small text-danger-ink"
+          className="font-small text-small text-danger font-semibold flex items-center gap-1"
         >
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">info</span>
           {error}
         </p>
       ) : null}

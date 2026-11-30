@@ -92,6 +92,7 @@ export const DYNAMIC_FORM_FIELD_TYPES = [
   "number",
   "dropdown",
   "checkbox",
+  "password",
 ] as const;
 
 export const DynamicFormFieldTypeSchema = z.enum(DYNAMIC_FORM_FIELD_TYPES);

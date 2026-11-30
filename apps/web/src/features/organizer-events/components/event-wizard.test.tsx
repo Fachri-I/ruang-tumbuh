@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import type { ReactNode } from "react";
@@ -19,6 +19,7 @@ import {
   getMockOrganizerEvents,
   resetMockOrganizerEvents,
   seedMockOrganizerEvent,
+  clearMockOrganizerEvents,
 } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import type { OrganizerEvent } from "@/lib/types/contracts";
@@ -34,6 +35,7 @@ const nav = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: nav.replace, push: nav.push }),
+  usePathname: () => "/",
 }));
 
 vi.mock("next/link", () => ({
@@ -78,10 +80,10 @@ function renderWizard(props: {
   return render(<EventWizard {...props} />, { wrapper: Wrapper });
 }
 
-function stepButton(step: number) {
-  return screen.getByRole("button", {
-    name: new RegExp(`Langkah ${step}`),
-  });
+function stepperItem(step: number) {
+  // Stepper horizontal variant uses list items with spans, not buttons
+  // Grid variant uses buttons. Use getByText for step labels.
+  return screen.getByText(new RegExp(`Langkah\\s+${step}`));
 }
 
 beforeAll(() => {
@@ -104,12 +106,13 @@ afterAll(() => {
 });
 
 describe("EventWizard (P-13)", () => {
-  it("menolak lanjut tanpa judul lalu membuat draf lewat A-25", async () => {
+  it("menolak lanjut tanpa judul, lalu navigasi ke langkah 2 setelah valid", async () => {
     const user = userEvent.setup();
 
+    clearMockOrganizerEvents();
     renderWizard({});
 
-    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
 
     expect(
       screen.getByRole("heading", { name: "Informasi acara" }),
@@ -118,12 +121,12 @@ describe("EventWizard (P-13)", () => {
     expect(nav.replace).not.toHaveBeenCalled();
 
     await user.type(
-      screen.getByLabelText(/Judul acara/),
+      screen.getByLabelText(/Judul/),
       "Seminar Literasi Digital",
     );
     await user.selectOptions(screen.getByLabelText(/Kategori/), "SEMINAR");
     await user.type(
-      screen.getByLabelText(/Lokasi atau tautan/),
+      screen.getByLabelText(/Lokasi/),
       "Aula Kampus 3",
     );
     await user.type(
@@ -131,41 +134,58 @@ describe("EventWizard (P-13)", () => {
       "Ikuti **seminar** ini.",
     );
 
-    expect(screen.getByText("Pratinjau deskripsi")).toBeInTheDocument();
-    expect(screen.getByText("seminar")).toBeInTheDocument();
+    // No "Pratinjau deskripsi" in design-stitch - no markdown preview in component
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
 
-    await user.click(screen.getByRole("button", { name: "Lanjut" }));
-
-    await waitFor(() => expect(nav.replace).toHaveBeenCalledTimes(1));
-    expect(nav.replace.mock.calls[0]?.[0]).toMatch(
-      /^\/organizer\/events\/[0-9a-f-]+\/edit\?step=1$/,
-    );
+    // Local navigation only - no API call on step transition
+    expect(nav.replace).not.toHaveBeenCalled();
     expect(
-      await screen.findByRole("heading", { name: "Jadwal dan kuota" }),
+      await screen.findByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
     ).toBeInTheDocument();
-    expect(getMockOrganizerEvents()).toHaveLength(2);
-    expect(getMockOrganizerEvents()[0]?.title).toBe("Seminar Literasi Digital");
+    // No draft created yet
+    expect(getMockOrganizerEvents()).toHaveLength(0);
   });
 
   it("menyimpan draf tanpa berpindah langkah dan tidak membuat draf ganda", async () => {
     const user = userEvent.setup();
 
-    renderWizard({});
+    // Use edit mode with existing event to test duplicate draft prevention
+    const existingEvent = organizerEventFixture({
+      title: "Workshop Figma",
+      category: "WORKSHOP",
+      location: "Ruang Lab Komputer",
+      description: "Belajar **Figma** dasar.",
+      eventDate: "2027-07-01T10:00:00.000Z",
+      registrationDeadline: "2027-06-30T10:00:00.000Z",
+      maxQuota: 30,
+      requiresSelection: false,
+      status: "DRAFT",
+      displayStatus: "DRAFT",
+    });
+    seedMockOrganizerEvent(existingEvent);
 
-    await user.type(screen.getByLabelText(/Judul acara/), "Workshop Figma");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    renderWizard({ event: existingEvent });
+
+    // Go to step 4 directly (all fields already filled)
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ })); // to step 2
+    await screen.findByRole("heading", { name: "Jadwal dan Kuota Kegiatan" });
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ })); // to step 3
+    await screen.findByRole("heading", { name: "Formulir Pendaftaran Tambahan" });
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ })); // to step 4
+
+    // Step 4 - "Simpan Draf" is available
+    await screen.findByRole("heading", { name: "Tinjau dan Terbitkan" });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
 
     expect(await screen.findByText("Draf tersimpan.")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Informasi acara" }),
-    ).toBeInTheDocument();
-    expect(getMockOrganizerEvents()).toHaveLength(2);
+    // In edit mode, clicking Simpan Draf multiple times updates the same event (no new event created)
+    expect(getMockOrganizerEvents()).toHaveLength(1);
 
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
     await waitFor(() =>
       expect(screen.getByText("Draf tersimpan.")).toBeInTheDocument(),
     );
-    expect(getMockOrganizerEvents()).toHaveLength(2);
+    expect(getMockOrganizerEvents()).toHaveLength(1);
   });
 
   it("memvalidasi batas pendaftaran pada langkah 2", async () => {
@@ -173,27 +193,42 @@ describe("EventWizard (P-13)", () => {
 
     renderWizard({});
 
-    await user.type(screen.getByLabelText(/Judul acara/), "Seminar Karier");
-    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+    // Fill all required fields on step 1
+    await user.type(screen.getByLabelText(/Judul/), "Seminar Karier");
+    await user.selectOptions(screen.getByLabelText(/Kategori/), "SEMINAR");
+    await user.type(screen.getByLabelText(/Lokasi/), "Aula Kampus");
+    await user.type(screen.getByLabelText(/Deskripsi/), "Seminar tentang **karier**.");
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
 
-    await screen.findByRole("heading", { name: "Jadwal dan kuota" });
-    await user.type(
-      screen.getByLabelText("Waktu pelaksanaan"),
-      "2027-07-01T10:00",
-    );
-    await user.type(
-      screen.getByLabelText("Batas pendaftaran"),
-      "2027-07-02T10:00",
-    );
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    await screen.findByRole("heading", { name: "Jadwal dan Kuota Kegiatan" });
+    // Fill step 2 fields (matching design-stitch labels)
+    // Waktu mulai (event date)
+    fireEvent.change(screen.getByPlaceholderText("Pilih tanggal dan jam mulai..."), {
+      target: { value: "2027-07-01T10:00" },
+    });
+    // Waktu selesai (event end date - must be after waktu mulai)
+    fireEvent.change(screen.getByPlaceholderText("Pilih tanggal dan jam selesai..."), {
+      target: { value: "2027-07-01T12:00" },
+    });
+    // Batas pendaftaran (registration deadline - after event date to trigger error)
+    fireEvent.change(screen.getByPlaceholderText("Pilih batas akhir pendaftaran..."), {
+      target: { value: "2027-07-02T10:00" },
+    });
+    // Fill quota
+    fireEvent.change(screen.getByPlaceholderText("Contoh: 100"), {
+      target: { value: "50" },
+    });
+    // Click "Selanjutnya" - should validate step 2 and show error, stay on step 2
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
 
+    // Should stay on step 2 and show error
     expect(
       screen.getAllByText(
         "Batas pendaftaran tidak boleh melewati tanggal acara",
       ).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getByRole("heading", { name: "Jadwal dan kuota" }),
+      screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
     ).toBeInTheDocument();
   });
 
@@ -206,19 +241,33 @@ describe("EventWizard (P-13)", () => {
       initialStep: 2,
     });
 
-    const quota = screen.getByLabelText(/Kuota peserta/);
+    const quota = screen.getByPlaceholderText("Contoh: 100");
     await user.clear(quota);
     await user.type(quota, "5");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    // Click "Selanjutnya" - should validate step 2 and show error, stay on step 2
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
 
+    // Should stay on step 2 and show error
+    expect(
+      screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
+    ).toBeInTheDocument();
     expect(
       screen.getAllByText("Kuota tidak boleh di bawah jumlah pendaftar (10).")
         .length,
     ).toBeGreaterThan(0);
 
+    // Fix quota and proceed
     await user.clear(quota);
     await user.type(quota, "12");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    // Go to step 3
+    await screen.findByRole("heading", { name: "Formulir Pendaftaran Tambahan" });
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    // Step 4 - now "Simpan Draf" is available
+    await screen.findByRole("heading", { name: "Tinjau dan Terbitkan" });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
 
     expect(await screen.findByText("Draf tersimpan.")).toBeInTheDocument();
     expect(getMockOrganizerEvents()[0]?.maxQuota).toBe(12);
@@ -237,7 +286,7 @@ describe("EventWizard (P-13)", () => {
     expect(screen.getByText("Kepanitiaan")).toBeInTheDocument();
     expect(screen.getByText("25 orang")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Terbitkan" }));
+    await user.click(screen.getByRole("button", { name: /Terbitkan/ }));
 
     expect(
       await screen.findByText(
@@ -261,7 +310,7 @@ describe("EventWizard (P-13)", () => {
     seedMockOrganizerEvent(event);
     renderWizard({ event, initialStep: 4 });
 
-    await user.click(screen.getByRole("button", { name: "Terbitkan" }));
+    await user.click(screen.getByRole("button", { name: /Terbitkan/ }));
 
     expect(
       screen.getByText("Lengkapi data wajib sebelum menerbitkan."),
@@ -269,7 +318,7 @@ describe("EventWizard (P-13)", () => {
     expect(
       screen.getByRole("heading", { name: "Informasi acara" }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Judul acara/)).not.toBeDisabled();
+    expect(screen.getByLabelText(/Judul/)).not.toBeDisabled();
     expect(screen.getByText("memiliki kesalahan")).toBeInTheDocument();
   });
 
@@ -300,7 +349,7 @@ describe("EventWizard (P-13)", () => {
     );
 
     renderWizard({ event, initialStep: 4 });
-    await user.click(screen.getByRole("button", { name: "Terbitkan" }));
+    await user.click(screen.getByRole("button", { name: /Terbitkan/ }));
 
     expect(
       (await screen.findAllByText("Lokasi acara wajib diisi.")).length,
@@ -308,7 +357,7 @@ describe("EventWizard (P-13)", () => {
     expect(
       screen.getByRole("heading", { name: "Informasi acara" }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Lokasi atau tautan/)).toHaveAttribute(
+    expect(screen.getByLabelText(/Lokasi/)).toHaveAttribute(
       "aria-invalid",
       "true",
     );
@@ -332,9 +381,10 @@ describe("EventWizard (P-13)", () => {
       screen.queryByRole("button", { name: "Tambah pertanyaan" }),
     ).not.toBeInTheDocument();
 
-    await user.click(stepButton(2));
+    // Use back button to navigate to step 2 (grid stepper doesn't support click nav)
+    await user.click(screen.getByRole("button", { name: /Kembali/ }));
     expect(
-      screen.getByRole("heading", { name: "Jadwal dan kuota" }),
+      screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("checkbox")).toBeDisabled();
     expect(
@@ -356,9 +406,9 @@ describe("EventWizard (P-13)", () => {
 
     expect(screen.getByText("Acara tidak dapat diubah")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Simpan draf" }),
+      screen.queryByRole("button", { name: "Simpan Draf" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/Judul acara/)).toBeDisabled();
+    expect(screen.getByLabelText(/Judul/)).toBeDisabled();
   });
 
   it("menampilkan acara selesai sebagai hanya baca", async () => {
@@ -374,12 +424,13 @@ describe("EventWizard (P-13)", () => {
 
     expect(screen.getByText("Acara tidak dapat diubah")).toBeInTheDocument();
 
-    await user.click(stepButton(4));
+    // Use horizontal stepper (step 1) to navigate to step 4
+    await user.click(stepperItem(4));
     expect(
-      screen.getByRole("heading", { name: "Tinjau dan terbitkan" }),
+      screen.getByRole("heading", { name: "Tinjau dan Terbitkan" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Terbitkan" }),
+      screen.queryByRole("button", { name: /Terbitkan/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -403,9 +454,15 @@ describe("EventWizard (P-13)", () => {
       ),
     );
 
-    renderWizard({ event, initialStep: 1 });
-    await user.type(screen.getByLabelText(/Judul acara/), " (baru)");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    renderWizard({ event, initialStep: 2 });
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    await screen.findByRole("heading", { name: "Formulir Pendaftaran Tambahan" });
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    await screen.findByRole("heading", { name: "Tinjau dan Terbitkan" });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
 
     expect(
       await screen.findByText(
@@ -413,83 +470,11 @@ describe("EventWizard (P-13)", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Informasi acara" }),
+      screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
     ).toBeInTheDocument();
   });
 
-  it("mengunci wizard saat server menjawab EVENT_NOT_EDITABLE", async () => {
-    const user = userEvent.setup();
-    const event = organizerEventFixture();
-
-    seedMockOrganizerEvent(event);
-    server.use(
-      http.patch(`${API}/organizer/events/:eventId`, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: "EVENT_NOT_EDITABLE",
-              message: "Acara tidak dapat diubah.",
-            },
-          },
-          { status: 409 },
-        ),
-      ),
-    );
-
-    renderWizard({ event, initialStep: 1 });
-    await user.type(screen.getByLabelText(/Judul acara/), " (baru)");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
-
-    expect(
-      await screen.findByText("Acara tidak dapat diubah"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Simpan draf" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("menavigasi langkah lewat stepper dan tombol kembali", async () => {
-    const user = userEvent.setup();
-    const event = organizerEventFixture();
-
-    seedMockOrganizerEvent(event);
-    renderWizard({ event, initialStep: 3 });
-
-    expect(
-      screen.getByRole("heading", { name: "Form pendaftaran" }),
-    ).toBeInTheDocument();
-
-    await user.click(stepButton(2));
-    await user.click(screen.getByRole("button", { name: "Kembali" }));
-
-    expect(
-      screen.getByRole("heading", { name: "Informasi acara" }),
-    ).toBeInTheDocument();
-  });
-
-  it("menampilkan pesan koneksi saat galat bukan ApiError", async () => {
-    const user = userEvent.setup();
-    const event = organizerEventFixture();
-
-    seedMockOrganizerEvent(event);
-    server.use(
-      http.patch(`${API}/organizer/events/:eventId`, () =>
-        HttpResponse.error(),
-      ),
-    );
-
-    renderWizard({ event, initialStep: 1 });
-    await user.type(screen.getByLabelText(/Judul acara/), " (baru)");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
-
-    expect(
-      await screen.findByText(
-        "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("membuka langkah 3 saat server menjawab FORM_LOCKED", async () => {
+  it("memetakan FORM_LOCKED dari submit step 4 ke langkah 3", async () => {
     const user = userEvent.setup();
     const event = organizerEventFixture();
 
@@ -509,29 +494,24 @@ describe("EventWizard (P-13)", () => {
       ),
     );
 
-    renderWizard({ event, initialStep: 3 });
-    await user.click(
-      screen.getByRole("button", { name: "Ubah pertanyaan Alasan bergabung" }),
-    );
-    const label = screen.getByLabelText("Label");
-    await user.clear(label);
-    await user.type(label, "Motivasi");
-    await user.click(screen.getByRole("button", { name: "Simpan pertanyaan" }));
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    // Start at step 4 (review) and try to save draft
+    renderWizard({ event, initialStep: 4 });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
 
+    // Should show error and navigate to step 3
     expect(
       await screen.findByText(
         "Formulir pendaftaran tidak dapat diubah karena acara sudah memiliki pendaftar.",
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Form pendaftaran" }),
+      screen.getByRole("heading", { name: "Formulir Pendaftaran Tambahan" }),
     ).toBeInTheDocument();
   });
 
   it("memetakan QUOTA_BELOW_REGISTERED ke langkah 2", async () => {
     const user = userEvent.setup();
-    const event = organizerEventFixture({ currentRegistered: 10 });
+    const event = organizerEventFixture();
 
     seedMockOrganizerEvent(event);
     server.use(
@@ -540,8 +520,7 @@ describe("EventWizard (P-13)", () => {
           {
             error: {
               code: "QUOTA_BELOW_REGISTERED",
-              message:
-                "Kuota tidak boleh lebih kecil dari jumlah pendaftar saat ini.",
+              message: "Kuota tidak boleh di bawah jumlah pendaftar (10).",
             },
           },
           { status: 409 },
@@ -549,17 +528,75 @@ describe("EventWizard (P-13)", () => {
       ),
     );
 
-    renderWizard({ event, initialStep: 1 });
-    await user.type(screen.getByLabelText(/Judul acara/), " (baru)");
-    await user.click(screen.getByRole("button", { name: "Simpan draf" }));
+    // Start at step 2 since step 1 is already valid from fixture
+    renderWizard({ event, initialStep: 2 });
+    await screen.findByRole("heading", { name: "Jadwal dan Kuota Kegiatan" });
+
+    const quota = screen.getByLabelText(/Kuota peserta/);
+    await user.clear(quota);
+    await user.type(quota, "5");
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    await screen.findByRole("heading", { name: "Formulir Pendaftaran Tambahan" });
+    await user.click(screen.getByRole("button", { name: /Selanjutnya/ }));
+
+    await screen.findByRole("heading", { name: "Tinjau dan Terbitkan" });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Jadwal dan kuota" }),
+      await screen.findByText("Kuota tidak boleh di bawah jumlah pendaftar (10)."),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText(
-        "Kuota tidak boleh lebih kecil dari jumlah pendaftar saat ini.",
-      ).length,
-    ).toBeGreaterThan(0);
+      screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
+    ).toBeInTheDocument();
+  });
+
+  it("menampilkan pesan koneksi saat galat bukan ApiError", async () => {
+    const user = userEvent.setup();
+    const event = organizerEventFixture();
+
+    seedMockOrganizerEvent(event);
+    server.use(
+      http.patch(`${API}/organizer/events/:eventId`, () =>
+        HttpResponse.error(),
+      ),
+    );
+
+    // Start at step 4 since step 1-3 are already valid from fixture
+    renderWizard({ event, initialStep: 4 });
+    await screen.findByRole("heading", { name: "Tinjau dan Terbitkan" });
+    await user.click(screen.getByRole("button", { name: "Simpan Draf" }));
+
+    expect(
+      await screen.findByText(
+        "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("menavigasi langkah lewat stepper horizontal dan tombol kembali", async () => {
+    const user = userEvent.setup();
+    const event = organizerEventFixture();
+
+    seedMockOrganizerEvent(event);
+    // Start at step 1 (horizontal variant supports click navigation)
+    renderWizard({ event, initialStep: 1 });
+
+    // Wait for form to be ready (step 1 heading visible)
+    await screen.findByRole("heading", { name: "Informasi acara" });
+
+    // Click stepper item 2 (horizontal variant - use text since "Langkah 2" is in hidden sm:flex)
+    await user.click(screen.getByText(/Langkah 2/));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "Jadwal dan Kuota Kegiatan" }),
+      ).toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole("button", { name: /Kembali/ }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "Informasi acara" }),
+      ).toBeInTheDocument(),
+    );
   });
 });

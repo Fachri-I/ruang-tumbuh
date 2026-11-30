@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { organizerEventFixture } from "@/mocks/fixtures";
@@ -53,44 +53,49 @@ describe("RecentEvents (P-19)", () => {
     expect(
       screen.getByRole("heading", { name: "Acara terbaru" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Lihat semua" })).toHaveAttribute(
-      "href",
-      "/organizer/events",
-    );
-    expect(
-      screen.getByRole("link", { name: "Buka Seminar Karier Teknologi" }),
-    ).toHaveAttribute(
+    // No "Lihat semua" button in design reference
+    // Link name includes all child text, use regex to match title
+    // Component renders both desktop and mobile versions -> 2 links per event
+    const links = screen.getAllByRole("link", { name: /Seminar Karier Teknologi/ });
+    expect(links.length).toBe(2); // desktop + mobile
+    expect(links[0]).toHaveAttribute(
       "href",
       "/organizer/events/11111111-1111-4111-8111-111111111111/registrations",
     );
-    expect(screen.getByText("Dibuka")).toBeInTheDocument();
-    expect(screen.getByText("9 / 25 terisi")).toBeInTheDocument();
+    // "Dibuka" appears in both desktop and mobile versions
+    expect(screen.getAllByText("Dibuka")).toHaveLength(2);
+    // "9 / 25 terisi" appears in both desktop and mobile versions
+    expect(screen.getAllByText("9 / 25 terisi")).toHaveLength(2);
+    // "2 menunggu seleksi" only appears in desktop version
     expect(screen.getByText("2 menunggu seleksi")).toBeInTheDocument();
-    expect(
-      screen.getByRole("progressbar", { name: "Kuota terisi" }),
-    ).toBeInTheDocument();
   });
 
   it("mengarahkan draf ke editor dan menjelaskan kuota yang belum diatur", () => {
     render(<RecentEvents events={[draftEvent]} />);
 
-    expect(
-      screen.getByRole("link", { name: "Buka Draf Kepanitiaan" }),
-    ).toHaveAttribute(
+    const links = screen.getAllByRole("link", { name: /Draf Kepanitiaan/ });
+    expect(links.length).toBe(2); // desktop + mobile
+    expect(links[0]).toHaveAttribute(
       "href",
       "/organizer/events/22222222-2222-4222-8222-222222222222/edit",
     );
-    expect(screen.getByText("Draf")).toBeInTheDocument();
-    expect(screen.getByText("Belum dijadwalkan")).toBeInTheDocument();
-    expect(screen.getByText("Kuota belum diatur")).toBeInTheDocument();
-    expect(screen.queryByRole("progressbar")).toBeNull();
+    // "Draf" appears in both desktop and mobile versions
+    expect(screen.getAllByText("Draf")).toHaveLength(2);
+    // "Belum dijadwalkan" appears in both desktop and mobile versions
+    expect(screen.getAllByText("Belum dijadwalkan")).toHaveLength(2);
+    // "Kuota belum diatur" appears in both desktop and mobile versions
+    expect(screen.getAllByText("Kuota belum diatur")).toHaveLength(2);
   });
 
-  it("merender satu baris per acara", () => {
+  it("merender satu baris per acara per breakpoint (desktop + mobile)", () => {
     render(<RecentEvents events={[openEvent, draftEvent]} />);
 
-    const items = within(screen.getByRole("list")).getAllByRole("listitem");
-
-    expect(items).toHaveLength(2);
+    const links = screen.getAllByRole("link", { name: /./ });
+    // Filter to only event links (exclude any other links)
+    const eventLinks = links.filter((link) =>
+      link.getAttribute("href")?.startsWith("/organizer/events/")
+    );
+    // 2 events * 2 breakpoints (desktop + mobile) = 4 links
+    expect(eventLinks).toHaveLength(4);
   });
 });

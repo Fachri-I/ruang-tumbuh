@@ -92,7 +92,7 @@ describe("ForgotPasswordView", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 
-    expect(url).toBe("http://localhost:3000/api/v1/auth/forgot-password");
+    expect(url).toBe("http://localhost:4000/api/v1/auth/forgot-password");
     expect(JSON.parse(String(init.body))).toEqual({
       email: "nabila@example.com",
     });

@@ -97,3 +97,11 @@ export function remainingDaysLabel(
 
   return `Sisa ${days} hari`;
 }
+
+/**
+ * Format tanggal dalam gaya Indonesia: "Senin, 15 November 2026"
+ * Menggunakan format date-only dari formatDateTime.
+ */
+export function formatIndonesianDate(value: string | Date): string {
+  return formatDateTime(value, "date");
+}

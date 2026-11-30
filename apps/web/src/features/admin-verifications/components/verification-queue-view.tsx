@@ -146,15 +146,15 @@ export function VerificationQueueView() {
     >
       <header className="flex flex-col gap-[var(--space-4)] lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-[var(--space-2)]">
-          <h1 className="text-h1 font-bold tracking-tight text-text">
+          <h1 className="text-h2 md:text-h1 font-bold tracking-tight text-text">
             Antrean verifikasi
           </h1>
-          <p className="max-w-2xl text-body text-text-muted">
+          <p className="max-w-2xl text-small md:text-body text-text-muted">
             Kelola dan tinjau berkas legalitas pendaftaran organisasi mitra
             kampus.
           </p>
         </div>
-        <p className="inline-flex shrink-0 items-center gap-[var(--space-2)] self-start rounded-[var(--radius-xl)] border border-border bg-surface px-[var(--space-4)] py-[var(--space-2)] text-small text-text-muted shadow-sm">
+        <p className="inline-flex shrink-0 items-center gap-[var(--space-2)] self-start rounded-[var(--radius-xl)] border border-border bg-surface px-[var(--space-4)] py-[var(--space-2)] text-small md:text-body text-text-muted shadow-sm">
           <Timer aria-hidden="true" className="size-4 text-primary-ink" />
           SLA Target:
           <span className="font-semibold text-text">2 Hari Kerja</span>
@@ -226,7 +226,7 @@ export function VerificationQueueView() {
 
       {meta && meta.totalItems > 0 ? (
         <div className="mt-[var(--space-4)] flex flex-col items-center justify-between gap-[var(--space-3)] sm:flex-row">
-          <p className="text-small text-text-muted">
+          <p className="text-small md:text-body text-text-muted">
             Menampilkan{" "}
             <strong className="font-semibold text-text">
               {meta.totalItems}
@@ -242,7 +242,7 @@ export function VerificationQueueView() {
       <p className="mt-[var(--space-8)]">
         <Link
           href="/"
-          className="inline-flex items-center gap-[var(--space-1)] text-small font-semibold text-primary-ink underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-[var(--space-1)] text-small md:text-body font-semibold text-primary-ink underline-offset-2 hover:underline"
         >
           Kembali ke analitik
           <ChevronRight aria-hidden="true" className="size-4" />

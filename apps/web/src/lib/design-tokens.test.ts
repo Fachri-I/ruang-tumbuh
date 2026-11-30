@@ -60,6 +60,7 @@ function declarations(source: string): Record<string, string> {
 const UIUX_TOKENS: Record<string, string> = {
   // Warna: brand
   "color-primary": "#2563EB",
+  "color-primary-container": "#2563EB",
   "color-primary-hover": "#1D4ED8",
   "color-primary-soft": "#EFF6FF",
   "color-primary-ink": "#1D4ED8",
@@ -107,6 +108,7 @@ const UIUX_TOKENS: Record<string, string> = {
   // Tipografi (satu-satunya penyesuaian: var(--font-jakarta) di depan)
   "font-sans":
     'var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  "font-material-symbols": 'var(--font-material-symbols), "Material Symbols Outlined"',
   "text-display": "36px",
   "leading-display": "44px",
   "text-h1": "28px",

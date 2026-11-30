@@ -15,9 +15,11 @@ import {
   vi,
 } from "vitest";
 import { ORGANIZER_VERIFICATION } from "@/mocks/fixtures";
-import { resetMockVerification } from "@/mocks/handlers";
+import { resetMockVerification, seedMockVerification } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import { VerificationUploadForm } from "./verification-upload-form";
+
+const API = "*/api/v1";
 
 const uploadFileMock = vi.hoisted(() => vi.fn());
 
@@ -55,6 +57,12 @@ beforeAll(() => {
 beforeEach(() => {
   uploadFileMock.mockReset();
   resetMockVerification();
+  seedMockVerification({
+    verificationState: "NOT_SUBMITTED",
+    canSubmit: true,
+    current: null,
+    history: [],
+  });
 });
 
 afterEach(() => {
@@ -83,6 +91,28 @@ describe("VerificationUploadForm", () => {
           resolveUpload = resolve;
         });
       },
+    );
+
+    // Override POST handler to accept submission
+    server.use(
+      http.post(`${API}/organizer/verification`, () =>
+        HttpResponse.json({
+          data: {
+            verificationState: "PENDING",
+            canSubmit: false,
+            current: {
+              id: "new-submission-id",
+              status: "PENDING",
+              documents: ["legal-documents/org/sk.pdf"],
+              submittedAt: new Date().toISOString(),
+              notes: null,
+              reviewedAt: null,
+            },
+            history: [],
+            limits: ORGANIZER_VERIFICATION.limits,
+          },
+        }),
+      ),
     );
 
     renderForm();
@@ -161,7 +191,7 @@ describe("VerificationUploadForm", () => {
       objectKey: "legal-documents/org/sk.pdf",
     });
     server.use(
-      http.post("*/api/v1/organizer/verification", () =>
+      http.post(`${API}/organizer/verification`, () =>
         HttpResponse.json(
           {
             error: {

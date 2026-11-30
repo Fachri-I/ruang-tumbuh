@@ -50,6 +50,21 @@ export function emailNotVerified(): DomainError {
   );
 }
 
+/**
+ * Mengekstrak nama host dari request. Memprioritaskan header `x-forwarded-host`
+ * saat berada di balik proxy (Next.js rewrite).
+ */
+export function extractRequestHostname(request: {
+  hostname?: string;
+  headers?: Record<string, unknown>;
+}): string | undefined {
+  const forwarded = request.headers?.["x-forwarded-host"];
+  if (typeof forwarded === "string" && forwarded.trim()) {
+    return forwarded.split(",")[0]?.trim();
+  }
+  return request.hostname;
+}
+
 export function organizerNotApproved(): DomainError {
   return new DomainError(
     "ORGANIZER_NOT_APPROVED",

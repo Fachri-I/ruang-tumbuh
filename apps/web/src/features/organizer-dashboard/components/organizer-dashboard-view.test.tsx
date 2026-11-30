@@ -25,6 +25,16 @@ import { OrganizerDashboardView } from "./organizer-dashboard-view";
 
 const API = "*/api/v1";
 
+const { push, pathname } = vi.hoisted(() => ({
+  push: vi.fn(),
+  pathname: { current: "/organizer/dashboard" },
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname.current,
+  useRouter: () => ({ push }),
+}));
+
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -107,14 +117,23 @@ describe("OrganizerDashboardView (P-19)", () => {
       }),
     ).toBeInTheDocument();
 
-    expect(await screen.findByText("Total acara")).toBeInTheDocument();
-    expect(screen.getByText("Total terdaftar")).toBeInTheDocument();
-    expect(screen.getByText("Menunggu seleksi")).toBeInTheDocument();
+    // Stat cards render both desktop and mobile labels -> 2 each
+    // Use findAllByText to wait for async data load
+    await screen.findAllByText("Total acara");
+    expect(screen.getAllByText("Total acara")).toHaveLength(2);
+    expect(screen.getAllByText("Total terdaftar")).toHaveLength(2);
+    expect(screen.getAllByText("Menunggu seleksi")).toHaveLength(2);
+    expect(screen.getAllByText("Acara dibuka")).toHaveLength(2);
+    // Value "2" for totalEvents appears in the stat card
     expect(screen.getAllByText("2").length).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getByRole("link", { name: "Buka Seminar Karier Teknologi" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("9 / 25 terisi")).toBeInTheDocument();
+    // Recent events - component renders both desktop and mobile -> 2 links per event
+    const eventLinks = screen.getAllByRole("link", { name: /Seminar Karier Teknologi/ });
+    expect(eventLinks.length).toBe(2);
+    expect(eventLinks[0]).toHaveAttribute(
+      "href",
+      "/organizer/events/11111111-1111-4111-8111-111111111111/registrations",
+    );
+    expect(screen.getAllByText("9 / 25 terisi")).toHaveLength(2);
     expect(screen.getByRole("link", { name: /Buat acara/ })).toHaveAttribute(
       "href",
       "/organizer/events/new",

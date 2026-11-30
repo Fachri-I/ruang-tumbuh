@@ -332,6 +332,11 @@ export interface DailySignups {
     totalStudents: number;
     pendingVerifications: number;
   };
+  /** Data periode sebelumnya untuk perhitungan trend (opsional, untuk backward compat). */
+  previousTotals?: {
+    newStudents: number;
+    newOrganizers: number;
+  };
 }
 
 /** Meta paginasi amplop `{ data, meta }` (DESIGN_PLAN 3.8.1). */

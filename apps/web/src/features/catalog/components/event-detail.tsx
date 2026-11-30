@@ -61,20 +61,20 @@ const CATEGORY_STYLE: Record<
   { badge: string; gradient: string }
 > = {
   SEMINAR: {
-    badge: "bg-cat-seminar-bg text-cat-seminar-ink",
-    gradient: "from-cat-seminar-from to-cat-seminar-to",
+    badge: "bg-[#DBEAFE] text-[#1D4ED8]",
+    gradient: "from-[#2563EB] via-[#1D4ED8] to-[#1E40AF]",
   },
   WORKSHOP: {
-    badge: "bg-cat-workshop-bg text-cat-workshop-ink",
-    gradient: "from-cat-workshop-from to-cat-workshop-to",
+    badge: "bg-[#F3E8FF] text-[#7E22CE]",
+    gradient: "from-[#9333EA] via-[#7E22CE] to-[#6B21A8]",
   },
   KEPANITIAAN: {
-    badge: "bg-cat-kepanitiaan-bg text-cat-kepanitiaan-ink",
-    gradient: "from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
+    badge: "bg-[#FFEDD5] text-[#C2410C]",
+    gradient: "from-[#EA580C] via-[#C2410C] to-[#9A3412]",
   },
   LAINNYA: {
-    badge: "bg-cat-lainnya-bg text-cat-lainnya-ink",
-    gradient: "from-cat-lainnya-from to-cat-lainnya-to",
+    badge: "bg-[#E2E8F0] text-[#334155]",
+    gradient: "from-[#475569] via-[#334155] to-[#1E293B]",
   },
 };
 
@@ -192,11 +192,11 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
   return (
     <article className="flex min-w-0 flex-1 flex-col gap-6 md:gap-8">
       <div className="flex flex-col gap-4 md:gap-6">
-        {/* Poster 16:9 — persis design-stitch */}
+        {/* Poster 16:9 — persis design-stitch + elemen grafis kaya */}
         <div
           className={cn(
             "relative w-full overflow-hidden shadow-sm",
-            "aspect-[16/9] md:aspect-video rounded-xl bg-gradient-to-r md:bg-gradient-to-br",
+            "aspect-[16/9] md:aspect-video rounded-xl bg-gradient-to-br",
             categoryStyle.gradient,
           )}
         >
@@ -209,14 +209,45 @@ export function EventDetailContent({ event }: { event: EventDetail }) {
             />
           ) : (
             <>
+              {/* Radial gradient light */}
               <div
-                className="absolute inset-0 bg-white/5 opacity-40 md:bg-gradient-to-t md:from-black/20 md:via-transparent md:to-white/10 md:opacity-100 pointer-events-none"
+                className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent pointer-events-none"
                 aria-hidden="true"
               />
+              {/* Decorative Geometric Vector Elements */}
+              <svg
+                className="absolute -right-8 -bottom-8 w-48 h-48 md:w-64 md:h-64 text-white/10 pointer-events-none"
+                fill="currentColor"
+                viewBox="0 0 200 200"
+                aria-hidden="true"
+              >
+                <circle cx="100" cy="100" r="85" />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="55"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  strokeDasharray="6,6"
+                />
+              </svg>
+              <svg
+                className="absolute -left-6 -top-6 w-36 h-36 md:w-48 md:h-48 text-white/10 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+              >
+                <circle cx="50" cy="50" r="40" />
+                <circle cx="50" cy="50" r="20" strokeDasharray="4,4" />
+              </svg>
+              {/* Centered Glassmorphic Icon Badge */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-14 h-14 md:w-20 md:h-20 rounded-full md:rounded-2xl bg-white/10 md:bg-surface/10 backdrop-blur-sm flex items-center justify-center text-white md:text-on-primary shadow-sm">
+                <div className="w-16 h-16 md:w-22 md:h-22 rounded-2xl md:rounded-3xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-lg">
                   <span
-                    className="material-symbols-outlined text-[32px] md:text-[44px] select-none"
+                    className="material-symbols-outlined text-[36px] md:text-[50px] select-none drop-shadow-sm"
                     aria-hidden="true"
                   >
                     {iconName}

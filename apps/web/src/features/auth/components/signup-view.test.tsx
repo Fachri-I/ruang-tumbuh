@@ -7,6 +7,7 @@ import { SignupView } from "./signup-view";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
 }));
 
 function renderView() {

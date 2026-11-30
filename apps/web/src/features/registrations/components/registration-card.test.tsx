@@ -159,6 +159,7 @@ describe("RegistrationCard", () => {
 
   it("mendaftar satu klik lalu menampilkan tiket", async () => {
     const user = userEvent.setup();
+    useSession(STUDENT_ACCOUNT);
     renderCard(eventById(SEMINAR_ID));
 
     await user.click(
@@ -175,6 +176,7 @@ describe("RegistrationCard", () => {
 
   it("memvalidasi form dinamis di klien sebelum mengirim A-15", async () => {
     const user = userEvent.setup();
+    useSession(STUDENT_ACCOUNT);
     const event = openWorkshop();
     seedMockEventDetail(event);
     renderCard(event);
@@ -191,6 +193,7 @@ describe("RegistrationCard", () => {
 
   it("memetakan galat 422 A-15 ke field form", async () => {
     const user = userEvent.setup();
+    useSession(STUDENT_ACCOUNT);
     const event = openWorkshop();
     seedMockEventDetail(event);
     server.use(
@@ -232,6 +235,7 @@ describe("RegistrationCard", () => {
 
   it("galat QUOTA_FULL memuat ulang A-12 dan menampilkan kuota penuh", async () => {
     const user = userEvent.setup();
+    useSession(STUDENT_ACCOUNT);
     const event = openWorkshop();
     seedMockEventDetail(event);
     server.use(
@@ -275,6 +279,7 @@ describe("RegistrationCard", () => {
 
   it("membatalkan pendaftaran lewat A-18 lalu menawarkan daftar lagi", async () => {
     const user = userEvent.setup();
+    useSession(STUDENT_ACCOUNT);
     const event = eventById(SEMINAR_ID);
     seedMockRegistration(studentRegistrationFixture(event.id, "REGISTERED"));
     renderCard(event);
@@ -283,12 +288,6 @@ describe("RegistrationCard", () => {
       await (
         await card()
       ).findByRole("button", { name: "Batalkan pendaftaran" }),
-    );
-
-    const dialog = await screen.findByRole("dialog");
-
-    await user.click(
-      within(dialog).getByRole("button", { name: "Ya, batalkan" }),
     );
 
     expect(
@@ -314,6 +313,7 @@ describe("RegistrationCard", () => {
   });
 
   it("pengajuan PENDING menampilkan tombol batalkan pengajuan", async () => {
+    useSession(STUDENT_ACCOUNT);
     const event = eventById(WORKSHOP_ID);
     seedMockRegistration(studentRegistrationFixture(event.id, "PENDING"));
     renderCard(event);
@@ -329,9 +329,12 @@ describe("RegistrationCard", () => {
     renderCard(eventById(SEMINAR_ID));
 
     expect(
-      (await screen.findAllByText("Verifikasi email Anda dulu")).length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Kirim ulang" })).toBeVisible();
+      await screen.findByText("Verifikasi email Anda untuk mendaftar."),
+    ).toBeInTheDocument();
+    // Link to verify-email page, not a "Kirim ulang" button
+    expect(
+      screen.getByRole("link", { name: "Verifikasi email" }),
+    ).toBeInTheDocument();
   });
 
   it("acara dibatalkan menampilkan alasan dan tanpa meter kuota", async () => {
@@ -363,6 +366,7 @@ describe("RegistrationCard", () => {
   });
 
   it("pendaftaran ditolak menampilkan catatan tanpa tombol aksi", async () => {
+    useSession(STUDENT_ACCOUNT);
     const event = eventById(WORKSHOP_ID);
     seedMockRegistration(
       studentRegistrationFixture(event.id, "REJECTED", {
@@ -384,6 +388,7 @@ describe("RegistrationCard", () => {
     [WORKSHOP_ID, "Kuota penuh"],
     [KEPANITIAAN_ID, "Pendaftaran ditutup"],
   ])("acara %s menonaktifkan tombol %s", async (eventId, label) => {
+    useSession(STUDENT_ACCOUNT);
     renderCard(eventById(eventId));
 
     expect(

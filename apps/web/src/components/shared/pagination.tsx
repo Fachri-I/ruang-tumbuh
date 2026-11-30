@@ -14,7 +14,7 @@ export interface PaginationProps {
  * Acuan visual: `docs/design-stitch/mahasiswa/P-01_katalog/desktop/screen.png`
  * 
  * PERUBAHAN: Port persis dari design-stitch:
- * - Previous button (disabled): bg-[#E2E8F0] text-text-subtle rounded-lg px-4 py-2 text-sm font-semibold cursor-not-allowed border-0
+ * - Previous button (disabled): bg-border text-text-subtle rounded-lg px-4 py-2 text-sm font-semibold cursor-not-allowed border-0
  * - Next button: bg-surface text-text border border-border-strong rounded-lg px-4 py-2 text-sm font-semibold hover:bg-canvas
  * - TANPA icon chevron
  */
@@ -31,7 +31,7 @@ export function Pagination({ meta, onPage, className }: PaginationProps) {
         type="button"
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
-        className="bg-[#E2E8F0] text-text-subtle rounded-lg px-4 py-2 text-sm font-semibold cursor-not-allowed border-0 select-none disabled:cursor-not-allowed"
+        className="bg-border text-text-subtle rounded-lg px-4 py-2 text-sm font-semibold cursor-not-allowed border-0 select-none disabled:cursor-not-allowed"
       >
         Sebelumnya
       </button>

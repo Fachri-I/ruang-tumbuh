@@ -11,7 +11,7 @@ describe("EmptyState", () => {
         icon={<Inbox />}
         title="Belum ada pendaftaran"
         description="Jelajahi berbagai kegiatan kampus dan daftarkan diri Anda."
-        action={<a href="/">Lihat katalog</a>}
+        action={<a href="/student/katalog">Lihat katalog</a>}
       />,
     );
 
@@ -25,7 +25,7 @@ describe("EmptyState", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Lihat katalog" })).toHaveAttribute(
       "href",
-      "/",
+      "/student/katalog",
     );
   });
 

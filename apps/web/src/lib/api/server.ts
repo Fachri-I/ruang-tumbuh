@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv, getProxyEnv } from "@/lib/env";
 import { toQueryString, type ApiResponse, type QueryValue } from "./client";
 import { toApiError } from "./errors";
 
@@ -13,6 +13,7 @@ export interface ServerFetchOptions {
   /**
    * Panggil rute `/admin/*`. `x-forwarded-host` diisi host admin agar API
    * (yang mempercayai proxy loopback) memilih kerangka host admin.
+   * Origin header diisi admin origin untuk lolos OriginGuard (S-02).
    */
   admin?: boolean;
 }
@@ -27,6 +28,7 @@ export async function serverFetch<T>(
   options: ServerFetchOptions = {},
 ): Promise<ApiResponse<T>> {
   const env = getServerEnv();
+  const proxyEnv = getProxyEnv();
   const headers: Record<string, string> = { Accept: "application/json" };
 
   if (options.withCookies) {
@@ -35,8 +37,10 @@ export async function serverFetch<T>(
 
   if (options.admin) {
     headers["x-forwarded-host"] = env.ADMIN_HOST;
-    // OriginGuard requires Origin header for non-GET methods (CSRF protection)
-    headers.origin = env.WEB_URL;
+    // OriginGuard requires Origin header for all admin requests (CSRF protection S-02)
+    // Use admin origin, not web URL
+    const adminOrigin = proxyEnv.ADMIN_ORIGIN ?? `http://${env.ADMIN_HOST}:3002`;
+    headers.origin = adminOrigin;
   }
 
   const response = await fetch(

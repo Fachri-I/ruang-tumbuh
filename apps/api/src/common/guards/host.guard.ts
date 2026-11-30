@@ -10,7 +10,7 @@ import {
   resolveHostKind,
 } from "../../config/app-config.js";
 import type { AuthenticatedRequest } from "../auth/account.types.js";
-import { API_PREFIX, notFound } from "./guard.utils.js";
+import { API_PREFIX, extractRequestHostname, notFound } from "./guard.utils.js";
 
 /**
  * Host admin hanya melayani `/admin/*` dan `/health`; host publik tidak
@@ -23,7 +23,8 @@ export class HostGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const hostKind = resolveHostKind(request.hostname, this.config);
+    const hostname = extractRequestHostname(request);
+    const hostKind = resolveHostKind(hostname, this.config);
     const pathname = (request.url ?? "/").split("?")[0] ?? "/";
 
     const isAdminPath =

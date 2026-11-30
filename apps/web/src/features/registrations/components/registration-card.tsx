@@ -297,8 +297,10 @@ export function RegistrationCard({
 
   let cta: Cta = null;
 
-// Solid category "from" color for "Dengan seleksi" button (persis design-stitch)
-  const categoryFromColor = `bg-[var(--color-cat-${currentEvent.category.toLowerCase()}-from)] text-white`;
+// Solid blue color for "Ajukan pendaftaran" button (persis design-stitch desktop & mobile)
+// Design-stitch: desktop bg-cat-seminar-from (#2563EB), mobile bg-primary-container (#2563EB)
+// Kedua warna sama = biru. Gunakan var(--color-primary) yang sudah didefinisikan di @theme.
+  const selectionButtonColorVar = `var(--color-primary)`;
 
   // Simple variant: tanpa form, bukan reregister, bukan selection → h-11 rounded-lg (design-stitch line 206)
   const isSimpleButton =
@@ -325,7 +327,7 @@ export function RegistrationCard({
             : "Daftar sekarang",
           onClick: () => onOpenDialog!(currentEvent),
           disabled: register.isPending,
-          isSimple: false,
+          isSimple: true,
         };
       } else if (hasForm) {
         cta = {
@@ -433,6 +435,32 @@ export function RegistrationCard({
 
     if (cta.kind === "submit") {
       const canRegisterState = state as Extract<CardState, { kind: "can_register" }>;
+      const isSelection = canRegisterState.mode === "selection";
+      // Untuk mode selection, gunakan plain button agar match design-stitch (bg-cat-*-from text-on-primary)
+      // Design-stitch: h-11 px-5 rounded-lg, hover:bg-primary-hover, active:bg-cat-*-to
+      // Pakai inline style untuk background (CSS variable), hover/active via class
+      if (isSelection) {
+        return (
+          <button
+            type="submit"
+            form={FORM_ID}
+            style={{ backgroundColor: selectionButtonColorVar }}
+            className={cn(
+              "w-full font-h4 text-body font-semibold flex items-center justify-center text-on-primary",
+              buttonClasses,
+              "hover:bg-primary-hover active:bg-primary-hover",
+              "shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all"
+            )}
+            disabled={cta.disabled}
+            aria-busy={cta.disabled}
+          >
+            {cta.disabled ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            ) : null}
+            {cta.label}
+          </button>
+        );
+      }
       return (
         <Button
           type="submit"
@@ -440,9 +468,7 @@ export function RegistrationCard({
           className={cn(
             "w-full font-h4 text-body font-semibold flex items-center justify-center",
             buttonClasses,
-            canRegisterState.mode === "selection"
-              ? `${categoryFromColor} hover:opacity-90`
-              : "bg-primary text-white hover:bg-primary-hover",
+            "bg-primary text-white hover:bg-primary-hover",
             "shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all"
           )}
           disabled={cta.disabled}
@@ -498,6 +524,28 @@ export function RegistrationCard({
     // default primary (login_required, can_register selection/button, etc.)
     const isSelectionCta =
       state.kind === "can_register" && state.mode === "selection";
+    // Untuk selection CTA, gunakan plain button agar match design-stitch
+    // Design-stitch: h-11 px-5 rounded-lg, hover:bg-primary-hover, active:bg-cat-*-to
+    // Pakai inline style untuk background (CSS variable)
+    if (isSelectionCta) {
+      return (
+        <button
+          type="button"
+          onClick={cta.onClick}
+          disabled={isDisabled}
+          style={{ backgroundColor: selectionButtonColorVar }}
+          className={cn(
+            "w-full font-h4 text-body font-semibold flex items-center justify-center text-on-primary",
+            buttonClasses,
+            "hover:bg-primary-hover active:bg-primary-hover",
+            "transition-all shadow-sm",
+            "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+          )}
+        >
+          {cta.label}
+        </button>
+      );
+    }
     return (
       <Button
         onClick={cta.onClick}
@@ -505,9 +553,7 @@ export function RegistrationCard({
         className={cn(
           "w-full font-h4 text-body font-semibold flex items-center justify-center",
           buttonClasses,
-          isSelectionCta
-            ? `${categoryFromColor} hover:opacity-90`
-            : "bg-primary text-white hover:bg-primary-hover",
+          "bg-primary text-white hover:bg-primary-hover",
           "transition-all shadow-sm",
           "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
         )}

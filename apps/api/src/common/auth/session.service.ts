@@ -19,10 +19,15 @@ export interface SessionAccount {
 
 export interface SessionCookieOptions {
   httpOnly: true;
-  secure: true;
+  secure: boolean;
   sameSite: "lax";
   path: "/";
   maxAge: number;
+  domain?: string;
+}
+
+function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
 }
 
 export interface IssuedSession {
@@ -85,10 +90,11 @@ export class SessionService {
       maxAgeSeconds,
       cookieOptions: {
         httpOnly: true,
-        secure: true,
+        secure: isProduction(),
         sameSite: "lax",
         path: "/",
         maxAge: maxAgeSeconds,
+        domain: this.config.cookieDomain ?? undefined,
       },
     };
   }
@@ -126,11 +132,13 @@ export class SessionService {
 
   /** Menghapus cookie sesi; logout idempoten (A-06). */
   clearSessionCookie(reply: FastifyReply, hostKind: HostKind): void {
-    reply.clearCookie(this.cookieName(hostKind), {
+    const cookieOpts = {
       httpOnly: true,
-      secure: true,
-      sameSite: "lax",
+      secure: isProduction(),
+      sameSite: "lax" as const,
       path: "/",
-    });
+      domain: this.config.cookieDomain ?? undefined,
+    };
+    reply.clearCookie(this.cookieName(hostKind), cookieOpts);
   }
 }

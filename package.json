@@ -6,6 +6,12 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "dev:mock": "node -e \"require('node:child_process').execSync('pnpm turbo run dev --filter=@ruang-tumbuh/web', { stdio: 'inherit', env: { ...process.env, NEXT_PUBLIC_API_MOCKING: 'enabled' } })\"",
+    "dev:api": "pnpm --filter @ruang-tumbuh/api dev",
+    "dev:web": "pnpm --filter @ruang-tumbuh/web dev",
+    "fullstack:up": "powershell -ExecutionPolicy Bypass -File ./fullstack-start.ps1",
+    "fullstack:down": "powershell -ExecutionPolicy Bypass -File ./fullstack-stop.ps1",
+    "fullstack-start": "powershell -ExecutionPolicy Bypass -File ./fullstack-start.ps1",
+    "admin-start": "powershell -ExecutionPolicy Bypass -File ./fullstack-start.ps1",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
@@ -22,5 +28,10 @@
     "prettier": "^3.5.1",
     "turbo": "^2.4.4",
     "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/lib-storage": "^3.1179.0",
+    "mime-types": "^3.0.2"
   }
 }

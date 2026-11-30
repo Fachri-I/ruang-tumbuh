@@ -13,7 +13,7 @@ const ServerEnvSchema = z.object({
   /** Host admin; dipakai `serverFetch` agar API melayani rute `/admin/*`. */
   ADMIN_HOST: z.string().min(1).default("admin.localhost"),
   /** URL publik web; dasar `metadataBase`, sitemap, dan robots (FRONTEND 10.2). */
-  WEB_URL: z.string().url().default("http://localhost:3000"),
+  WEB_URL: z.string().url().default("http://localhost:3002"),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -47,6 +47,7 @@ export function resetServerEnvCache(): void {
  */
 const ProxyEnvSchema = z.object({
   ADMIN_HOST: z.string().min(1).default("admin.localhost"),
+  ADMIN_ORIGIN: z.string().url().optional(),
   COOKIE_NAME_PUBLIC: z.string().min(1).default("rt_session"),
   COOKIE_NAME_ADMIN: z.string().min(1).default("rt_admin"),
   MAINTENANCE_MODE: z

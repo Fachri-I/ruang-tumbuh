@@ -9,10 +9,11 @@ import type { PresignedUpload } from "@/lib/types/contracts";
  */
 export async function presignUpload(
   input: PresignUploadRequest,
+  options?: { headers?: Record<string, string> },
 ): Promise<PresignedUpload> {
   const { data } = await apiFetch<PresignedUpload>(
     "/organizer/uploads/presign",
-    { method: "POST", body: input },
+    { method: "POST", body: input, headers: options?.headers },
   );
 
   return data;
@@ -64,13 +65,17 @@ export async function uploadFile(
   purpose: UploadPurpose,
   file: File,
   onProgress?: (percent: number) => void,
+  options?: { headers?: Record<string, string> },
 ): Promise<{ objectKey: string }> {
-  const presigned = await presignUpload({
-    purpose,
-    filename: file.name,
-    mimeType: file.type,
-    sizeBytes: file.size,
-  });
+  const presigned = await presignUpload(
+    {
+      purpose,
+      filename: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+    { headers: options?.headers },
+  );
 
   return putFile(presigned, file, onProgress);
 }

@@ -33,10 +33,10 @@ FROM base AS development
 WORKDIR /app/apps/web
 
 ENV NODE_ENV=development
-ENV PORT=3000
+ENV PORT=3001
 ENV HOSTNAME="0.0.0.0"
 
-EXPOSE 3000
+EXPOSE 3001
 
 # Default command runs Next.js dev server with hot reload
 CMD ["pnpm", "dev"]
@@ -66,10 +66,10 @@ COPY --from=base /app/apps/web/public ./apps/web/public
 
 # Set environment variables
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3001
 ENV HOSTNAME="0.0.0.0"
 
-EXPOSE 3000
+EXPOSE 3001
 
 # Run the application
 CMD ["node", "apps/web/server.js"]

@@ -79,7 +79,7 @@ export function TabFilter({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "inline-flex min-h-9 shrink-0 items-center gap-[var(--space-2)] rounded-[var(--radius-full)] px-[var(--space-4)] py-[var(--space-2)] text-label font-semibold shadow-sm transition-colors max-md:min-h-11",
+              "inline-flex min-h-9 shrink-0 items-center gap-[var(--space-2)] rounded-[var(--radius-full)] px-[var(--space-4)] py-[var(--space-2)] text-label md:text-small font-semibold shadow-sm transition-colors max-md:min-h-11",
               selected
                 ? "bg-primary text-on-primary"
                 : "bg-surface text-text-muted hover:bg-canvas hover:text-text",

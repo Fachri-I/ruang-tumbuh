@@ -30,6 +30,7 @@ const DOCUMENT_FIELD = /^documents\.(\d+)\./;
  * FRONTEND 7.4: unggah banyak berkas lewat A-22 (XHR agar progres terlihat),
  * lalu kirim A-21. Tombol kirim tertahan sampai seluruh berkas berstatus
  * `success` (DoD W5-01).
+ * Design-stitch exact match for dropzone.
  */
 export function VerificationUploadForm({
   limits,
@@ -62,7 +63,8 @@ export function VerificationUploadForm({
         [item.id]: uploaded.objectKey,
       }));
       updateItem(item.id, { status: "success", progress: 100 });
-    } catch {
+    } catch (error) {
+      console.error("[VerificationUploadForm] Gagal mengunggah berkas:", error);
       updateItem(item.id, {
         status: "error",
         errorCode: "UPLOAD_FAILED",
@@ -146,8 +148,11 @@ export function VerificationUploadForm({
     }
   }
 
+  // Design-stitch exact hint text
+  const designHint = "PDF, JPG, atau PNG. Maksimal 5 berkas dan 5 MB per berkas.";
+
   return (
-    <div className="flex flex-col gap-[var(--space-4)]">
+    <div className="flex flex-col gap-4">
       <FileDropzone
         accept={limits.allowedMimeTypes}
         maxBytes={limits.maxFileSizeBytes}
@@ -155,7 +160,9 @@ export function VerificationUploadForm({
         value={items}
         onChange={handleChange}
         disabled={submit.isPending}
-        hint={`PDF, JPG, atau PNG. Maksimal ${limits.maxFiles} berkas dan 5 MB per berkas.`}
+        hint={designHint}
+        className="border-2 border-dashed border-[#CBD5E1] rounded-lg bg-[#F8FAFC] p-6"
+        label="Tarik & lepas berkas di sini atau klik untuk unggah"
       />
 
       {feedback ? (
@@ -171,7 +178,7 @@ export function VerificationUploadForm({
         </Alert>
       ) : null}
 
-      <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button
           onClick={handleSubmit}
           disabled={!allUploaded || uploading || submit.isPending}
@@ -182,7 +189,7 @@ export function VerificationUploadForm({
           ) : null}
           {submitLabel}
         </Button>
-        <p className="text-small text-text-muted" role="status">
+        <p className="font-small text-small text-text-muted" role="status">
           {items.length === 0
             ? "Pilih 1 sampai 5 berkas untuk diunggah."
             : uploading

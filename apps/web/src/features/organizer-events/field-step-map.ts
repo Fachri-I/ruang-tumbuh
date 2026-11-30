@@ -20,8 +20,8 @@ export type WizardStep = 1 | 2 | 3 | 4;
 
 /**
  * Langkah pemilik sebuah field. Field bersarang (`dynamicFormSchema.0.label`)
- * mengikuti akar sebelum titik pertama; field tak dikenal mengembalikan
- * `null` agar pemanggil memakai langkah aktif.
+ * mengikuti akar sebelum titik pertama; field tak dikenal atau undefined
+ * mengembalikan `null`.
  */
 export function stepForField(field: string | undefined): 1 | 2 | 3 | null {
   if (!field) return null;
@@ -31,13 +31,11 @@ export function stepForField(field: string | undefined): 1 | 2 | 3 | null {
   return FIELD_STEP[root] ?? null;
 }
 
-/** Langkah terkecil dari daftar field; `null` bila tidak ada yang dikenali. */
+/** Langkah terkecil dari daftar field. Mengembalikan null jika tidak ada field valid. */
 export function firstStepForFields(
   fields: Array<string | undefined>,
 ): 1 | 2 | 3 | null {
-  const steps = fields
-    .map(stepForField)
-    .filter((step): step is 1 | 2 | 3 => step !== null);
+  const steps = fields.map(stepForField).filter((s): s is 1 | 2 | 3 => s !== null);
 
   return steps.length > 0 ? (Math.min(...steps) as 1 | 2 | 3) : null;
 }

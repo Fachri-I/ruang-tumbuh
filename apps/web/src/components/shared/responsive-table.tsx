@@ -105,10 +105,10 @@ export function ResponsiveTable<T>({
                     data-label={label}
                     className="flex items-start justify-between gap-[var(--space-3)]"
                   >
-                    <dt className="text-label font-semibold uppercase tracking-wide text-text-subtle">
+                    <dt className="shrink-0 text-label font-semibold uppercase tracking-wide text-text-subtle">
                       {label}
                     </dt>
-                    <dd className="text-right text-body text-text">
+                    <dd className="min-w-0 text-right text-body text-text">
                       {column.cell(row)}
                     </dd>
                   </div>

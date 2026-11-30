@@ -41,23 +41,6 @@
   --color-info-ink: #0369A1;
   --color-info-bg: #F0F9FF;
   --color-info-border: #BAE6FD;
-  /* Warna: kategori acara */
-  --color-cat-seminar-ink: #1D4ED8;
-  --color-cat-seminar-bg: #DBEAFE;
-  --color-cat-seminar-from: #2563EB;
-  --color-cat-seminar-to: #1E40AF;
-  --color-cat-workshop-ink: #7E22CE;
-  --color-cat-workshop-bg: #F3E8FF;
-  --color-cat-workshop-from: #9333EA;
-  --color-cat-workshop-to: #6B21A8;
-  --color-cat-kepanitiaan-ink: #C2410C;
-  --color-cat-kepanitiaan-bg: #FFEDD5;
-  --color-cat-kepanitiaan-from: #C2410C;
-  --color-cat-kepanitiaan-to: #9A3412;
-  --color-cat-lainnya-ink: #334155;
-  --color-cat-lainnya-bg: #E2E8F0;
-  --color-cat-lainnya-from: #475569;
-  --color-cat-lainnya-to: #1E293B;
   /* Tipografi */
   --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -183,6 +166,23 @@
   --input: var(--color-border-strong);
   --ring: var(--color-primary);
   --radius: var(--radius-lg);
+  /* Warna: kategori acara (di luar @theme agar Tailwind v4 tidak generate utility dengan wildcard *) */
+  --color-cat-seminar-ink: #1D4ED8;
+  --color-cat-seminar-bg: #DBEAFE;
+  --color-cat-seminar-from: #2563EB;
+  --color-cat-seminar-to: #1E40AF;
+  --color-cat-workshop-ink: #7E22CE;
+  --color-cat-workshop-bg: #F3E8FF;
+  --color-cat-workshop-from: #9333EA;
+  --color-cat-workshop-to: #6B21A8;
+  --color-cat-kepanitiaan-ink: #C2410C;
+  --color-cat-kepanitiaan-bg: #FFEDD5;
+  --color-cat-kepanitiaan-from: #C2410C;
+  --color-cat-kepanitiaan-to: #9A3412;
+  --color-cat-lainnya-ink: #334155;
+  --color-cat-lainnya-bg: #E2E8F0;
+  --color-cat-lainnya-from: #475569;
+  --color-cat-lainnya-to: #1E293B;
 }
 
 @layer base {

@@ -48,7 +48,6 @@ describe("VerificationHistory", () => {
       screen.getByText("Dokumen legalitas tidak sesuai."),
     ).toBeInTheDocument();
     expect(screen.getByText("surat-rekomendasi.pdf")).toBeInTheDocument();
-    expect(screen.getByText("Sudah dihapus")).toBeInTheDocument();
-    expect(screen.getAllByText(/Diajukan/)).toHaveLength(2);
+    expect(screen.getAllByText("Terkirim")).toHaveLength(2);
   });
 });

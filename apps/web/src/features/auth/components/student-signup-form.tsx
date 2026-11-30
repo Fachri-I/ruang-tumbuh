@@ -5,7 +5,7 @@ import {
   StudentSignupFormSchema,
   type StudentSignupForm as StudentSignupValues,
 } from "@ruang-tumbuh/shared";
-import { LoaderCircle, ChevronRight } from "lucide-react";
+import { LoaderCircle, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,6 +31,10 @@ export function StudentSignupForm() {
   const [campus, setCampus] = useState("");
   const [faculty, setFaculty] = useState("");
   const [major, setMajor] = useState("");
+
+  // Password visibility state
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
   const {
     register,
@@ -136,15 +140,30 @@ export function StudentSignupForm() {
           <label htmlFor="student-password" className="text-[12.5px] font-semibold text-[#0F172A]">
             Kata Sandi
           </label>
-          <input
-            {...register("password")}
-            id="student-password"
-            type="password"
-            placeholder="Minimal 8 karakter"
-            autoComplete="new-password"
-            className={errors.password ? inputErrorClasses : inputClasses}
-            aria-invalid={errors.password ? true : undefined}
-          />
+          <div className="relative">
+            <input
+              {...register("password")}
+              id="student-password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Minimal 8 karakter"
+              autoComplete="new-password"
+              className={`${errors.password ? inputErrorClasses : inputClasses} pr-11`}
+              aria-invalid={errors.password ? true : undefined}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 rounded"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? (
+                <EyeOff className="size-5" aria-hidden="true" />
+              ) : (
+                <Eye className="size-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.password && (
             <p className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
               {errors.password.message}
@@ -156,15 +175,30 @@ export function StudentSignupForm() {
           <label htmlFor="student-password-confirm" className="text-[12.5px] font-semibold text-[#0F172A]">
             Konfirmasi Kata Sandi
           </label>
-          <input
-            {...register("passwordConfirm")}
-            id="student-password-confirm"
-            type="password"
-            placeholder="Ulangi kata sandi"
-            autoComplete="new-password"
-            className={errors.passwordConfirm ? inputErrorClasses : inputClasses}
-            aria-invalid={errors.passwordConfirm ? true : undefined}
-          />
+          <div className="relative">
+            <input
+              {...register("passwordConfirm")}
+              id="student-password-confirm"
+              type={showPasswordConfirm ? "text" : "password"}
+              placeholder="Ulangi kata sandi"
+              autoComplete="new-password"
+              className={`${errors.passwordConfirm ? inputErrorClasses : inputClasses} pr-11`}
+              aria-invalid={errors.passwordConfirm ? true : undefined}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 rounded"
+              onClick={() => setShowPasswordConfirm((prev) => !prev)}
+              aria-label={showPasswordConfirm ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              aria-pressed={showPasswordConfirm}
+            >
+              {showPasswordConfirm ? (
+                <EyeOff className="size-5" aria-hidden="true" />
+              ) : (
+                <Eye className="size-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.passwordConfirm && (
             <p className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
               {errors.passwordConfirm.message}

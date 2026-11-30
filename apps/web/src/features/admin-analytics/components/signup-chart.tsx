@@ -56,7 +56,7 @@ export function SignupChart({ series }: SignupChartProps) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
-          margin={{ top: 8, right: 16, bottom: 0, left: -16 }}
+          margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
         >
           <CartesianGrid
             stroke="var(--color-border)"

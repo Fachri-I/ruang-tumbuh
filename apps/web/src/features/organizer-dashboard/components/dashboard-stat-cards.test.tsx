@@ -32,14 +32,17 @@ describe("DashboardStatCards (P-19)", () => {
       />,
     );
 
-    expect(screen.getByText("Total acara")).toBeInTheDocument();
+    // Component renders both desktop and mobile for labels only
+    // Values and hints are shared (rendered once)
+    expect(screen.getAllByText("Total acara")).toHaveLength(2);
     expect(screen.getByText("8")).toBeInTheDocument();
-    expect(screen.getByText("Acara dibuka")).toBeInTheDocument();
+    expect(screen.getAllByText("Acara dibuka")).toHaveLength(2);
     expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.getByText("Total terdaftar")).toBeInTheDocument();
+    expect(screen.getAllByText("Total terdaftar")).toHaveLength(2);
     expect(screen.getByText("214")).toBeInTheDocument();
-    expect(screen.getByText("Menunggu seleksi")).toBeInTheDocument();
+    expect(screen.getAllByText("Menunggu seleksi")).toHaveLength(2);
     expect(screen.getByText("5")).toBeInTheDocument();
+    // "· Tinjau" only appears once (in mobile hint)
     expect(screen.getByText("· Tinjau")).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: /Total acara/ })).toHaveAttribute(

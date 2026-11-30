@@ -21,8 +21,11 @@ RUN pnpm install --frozen-lockfile
 # Copy source code
 COPY . .
 
-# Build the application
-RUN pnpm --filter @ruang-tumbuh/api build
+# Build all packages (including shared, db, email-templates)
+RUN pnpm turbo run build --filter=@ruang-tumbuh/api...
+
+# Generate OpenAPI spec for tests
+RUN mkdir -p /app/docs && pnpm --filter @ruang-tumbuh/api openapi:generate
 
 # Development stage - for hot reload development
 FROM base AS development

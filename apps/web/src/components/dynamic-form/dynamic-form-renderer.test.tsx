@@ -121,11 +121,11 @@ describe("DynamicFormRenderer", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAttribute(
       "aria-describedby",
-      "registration-nama_kegiatan-error",
+      "registration-nama_kegiatan-0-error",
     );
     expect(screen.getByText("Wajib diisi")).toHaveAttribute(
       "id",
-      "registration-nama_kegiatan-error",
+      "registration-nama_kegiatan-0-error",
     );
   });
 
@@ -146,7 +146,7 @@ describe("DynamicFormRenderer", () => {
     expect(screen.getByText("1.850 / 2.000 karakter")).toBeInTheDocument();
     expect(screen.getByLabelText("Alasan mengikuti")).toHaveAttribute(
       "aria-describedby",
-      "registration-motivasi-counter",
+      "registration-motivasi-1-counter",
     );
   });
 

@@ -11,6 +11,7 @@ const nav = vi.hoisted(() => ({ push: vi.fn(), search: "" }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: nav.push }),
   useSearchParams: () => new URLSearchParams(nav.search),
+  usePathname: () => "/",
 }));
 
 const TOKEN = "r".repeat(43);
@@ -119,7 +120,7 @@ describe("ResetPasswordView", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 
-    expect(url).toBe("http://localhost:3000/api/v1/auth/reset-password");
+    expect(url).toBe("http://localhost:4000/api/v1/auth/reset-password");
     expect(JSON.parse(String(init.body))).toEqual({
       token: TOKEN,
       newPassword: "Baru#2026",

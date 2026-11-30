@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -160,22 +160,13 @@ export function OrganizerEventsView() {
       id="main"
       className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
     >
-      <header className="flex flex-col gap-[var(--space-4)] sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-[var(--space-2)]">
-          <h1 className="text-h1 font-bold tracking-tight text-text">
-            Acara saya
-          </h1>
-          <p className="max-w-2xl text-body text-text-muted">
-            Kelola acara, pantau pendaftar, dan atur status publikasi.
-          </p>
-        </div>
-        <Link
-          href="/organizer/events/new"
-          className={buttonVariants({ className: "shrink-0" })}
-        >
-          <Plus aria-hidden="true" className="size-5" />
-          Buat acara
-        </Link>
+      <header className="flex flex-col gap-[var(--space-2)]">
+        <h1 className="text-h1 font-bold tracking-tight text-text">
+          Acara saya
+        </h1>
+        <p className="max-w-2xl text-body text-text-muted">
+          Kelola acara, pantau pendaftar, dan atur status publikasi.
+        </p>
       </header>
 
       <div className="mt-[var(--space-6)]">

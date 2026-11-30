@@ -16,7 +16,11 @@ import type {
   SessionAccountType,
 } from "../auth/account.types.js";
 import { SessionService } from "../auth/session.service.js";
-import { isPublicRoute, unauthenticated } from "./guard.utils.js";
+import {
+  extractRequestHostname,
+  isPublicRoute,
+  unauthenticated,
+} from "./guard.utils.js";
 
 const ACCOUNT_TYPES: readonly SessionAccountType[] = [
   "STUDENT",
@@ -51,7 +55,8 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const hostKind = resolveHostKind(request.hostname, this.config);
+    const hostname = extractRequestHostname(request);
+    const hostKind = resolveHostKind(hostname, this.config);
     const cookieName = this.session.cookieName(hostKind);
     const token = request.cookies?.[cookieName];
 

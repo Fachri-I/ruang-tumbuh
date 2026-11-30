@@ -208,18 +208,18 @@ export function TicketView({ registrationId }: { registrationId: string }) {
 
   // Category gradient for poster
   const categoryGradient = {
-    SEMINAR: "from-cat-seminar-from to-cat-seminar-to",
-    WORKSHOP: "from-cat-workshop-from to-cat-workshop-to",
-    KEPANITIAAN: "from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
-    LAINNYA: "from-cat-lainnya-from to-cat-lainnya-to",
+    SEMINAR: "from-[#2563EB] to-[#1E40AF]",
+    WORKSHOP: "from-[#9333EA] to-[#6B21A8]",
+    KEPANITIAAN: "from-[#C2410C] to-[#9A3412]",
+    LAINNYA: "from-[#475569] to-[#1E293B]",
   }[event.category];
 
   // Category badge bg for poster top-left
   const categoryBadgeBg = {
-    SEMINAR: "bg-cat-seminar-bg text-cat-seminar-ink",
-    WORKSHOP: "bg-cat-workshop-bg text-cat-workshop-ink",
-    KEPANITIAAN: "bg-cat-kepanitiaan-bg text-cat-kepanitiaan-ink",
-    LAINNYA: "bg-cat-lainnya-bg text-cat-lainnya-ink",
+    SEMINAR: "bg-[#DBEAFE] text-[#1D4ED8]",
+    WORKSHOP: "bg-[#F3E8FF] text-[#7E22CE]",
+    KEPANITIAAN: "bg-[#FFEDD5] text-[#C2410C]",
+    LAINNYA: "bg-[#E2E8F0] text-[#334155]",
   }[event.category];
 
   // ============================================================

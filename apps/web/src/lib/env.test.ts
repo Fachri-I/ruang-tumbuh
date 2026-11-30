@@ -20,7 +20,7 @@ describe("getServerEnv", () => {
       NODE_ENV: "test",
       API_INTERNAL_URL: "http://localhost:4000",
       ADMIN_HOST: "admin.localhost",
-      WEB_URL: "http://localhost:3000",
+      WEB_URL: "http://localhost:3001",
     });
   });
 

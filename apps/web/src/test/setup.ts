@@ -12,6 +12,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/**
+ * Mock global untuk `next/navigation` agar komponen yang memakai
+ * `usePathname` (mis. `StudentBottomNav`) tetap bisa dirender dalam tes
+ * tanpa perlu setiap tes mem-nya sendiri.
+ */
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 if (typeof window !== "undefined") {
   if (!window.matchMedia) {
     window.matchMedia = ((query: string) => ({

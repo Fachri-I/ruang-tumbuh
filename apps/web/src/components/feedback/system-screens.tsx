@@ -91,7 +91,7 @@ function MaintenanceIcon({ className, isMobile = true }: { className?: string; i
     <svg
       className={cn("w-6 h-6", className)}
       fill="none"
-      stroke={isMobile ? "#1D4ED8" : "currentColor"}
+      style={isMobile ? { stroke: "var(--color-primary-ink)" } : undefined}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.5}
@@ -271,7 +271,7 @@ export function NotFoundScreen() {
         </IconContainer>
         <SystemTitle isMobile mb="mb-2">Halaman tidak ditemukan</SystemTitle>
         <SystemDescription mb="mb-6">Alamat yang Anda buka tidak tersedia.</SystemDescription>
-        <MobilePrimaryButton href="/">Kembali ke katalog</MobilePrimaryButton>
+        <MobilePrimaryButton href="/student/katalog">Kembali ke katalog</MobilePrimaryButton>
       </div>
     </div>
   );
@@ -313,7 +313,7 @@ export function ErrorScreen({ onReload }: ErrorScreenProps) {
           <MobilePrimaryButton onClick={onReload ?? (() => window.location.reload())}>
             Muat ulang
           </MobilePrimaryButton>
-          <MobileLinkButton href="/">Kembali ke katalog</MobileLinkButton>
+          <MobileLinkButton href="/student/katalog">Kembali ke katalog</MobileLinkButton>
         </div>
       </div>
     </div>
@@ -345,7 +345,7 @@ export function DesktopNotFoundScreen() {
         </IconContainer>
         <SystemTitle mb="mb-3">Halaman tidak ditemukan</SystemTitle>
         <SystemDescription mb="mb-8">Alamat yang Anda buka tidak tersedia.</SystemDescription>
-        <SystemPrimaryButton href="/">Kembali ke katalog</SystemPrimaryButton>
+        <SystemPrimaryButton href="/student/katalog">Kembali ke katalog</SystemPrimaryButton>
       </div>
     </div>
   );
@@ -383,7 +383,7 @@ export function DesktopErrorScreen({ onReload }: ErrorScreenProps) {
           <SystemPrimaryButton onClick={onReload ?? (() => window.location.reload())} className="min-h-[44px]">
             Muat ulang
           </SystemPrimaryButton>
-          <DesktopLinkButton href="/">Kembali ke katalog</DesktopLinkButton>
+          <DesktopLinkButton href="/student/katalog">Kembali ke katalog</DesktopLinkButton>
         </div>
       </div>
     </div>

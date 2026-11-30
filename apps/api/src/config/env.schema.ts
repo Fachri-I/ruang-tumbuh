@@ -7,9 +7,9 @@ export const EnvSchema = z
       .default("development"),
     PORT: z.coerce.number().default(4000),
     LOG_LEVEL: z.string().default("info"),
-    WEB_URL: z.string().url().default("http://localhost:3000"),
-    WEB_ORIGIN: z.string().default("http://localhost:3000"),
-    ADMIN_ORIGIN: z.string().default("http://admin.localhost:3000"),
+    WEB_URL: z.string().url().default("http://localhost:3002"),
+    WEB_ORIGIN: z.string().default("http://localhost:3002"),
+    ADMIN_ORIGIN: z.string().default("http://admin.localhost:3002"),
     ADMIN_HOST: z.string().default("admin.localhost"),
     TRUSTED_PROXIES: z.string().default("127.0.0.1"),
 
@@ -39,6 +39,7 @@ export const EnvSchema = z
     SESSION_TTL_ADMIN_HOURS: z.coerce.number().default(8),
 
     S3_ENDPOINT: z.string().optional(),
+    S3_PRESIGN_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default("us-east-1"),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),

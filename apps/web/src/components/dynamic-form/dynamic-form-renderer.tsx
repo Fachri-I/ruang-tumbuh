@@ -4,7 +4,8 @@ import type {
   DynamicFormField,
   DynamicFormResponses,
 } from "@ruang-tumbuh/shared";
-import { TriangleExclamationPoint } from "lucide-react";
+import { Eye, EyeOff, TriangleExclamationPoint } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** Nilai kontrol saat diketik; `number` disimpan sebagai teks. */
@@ -106,10 +107,17 @@ export function DynamicFormRenderer({
   idPrefix = "registration",
   className,
 }: DynamicFormRendererProps) {
+  // Track revealed state for password fields
+  const [revealedPasswords, setRevealedPasswords] = useState<Record<string, boolean>>({});
+
   return (
     <div className={cn("flex flex-col gap-[var(--space-4)]", className)}>
-      {fields.map((field) => {
-        const inputId = `${idPrefix}-${field.field}`;
+      {fields.map((field, index) => {
+        const inputId = `${idPrefix}-${field.field}-${index}`;
+        const fieldKey = `${field.field}-${index}`;
+        const revealed = revealedPasswords[fieldKey] ?? false;
+        const setRevealed = (next: boolean) =>
+          setRevealedPasswords((prev) => ({ ...prev, [fieldKey]: next }));
         const error = errors[field.field];
         const errorId = error ? `${inputId}-error` : undefined;
         const counterId =
@@ -121,7 +129,7 @@ export function DynamicFormRenderer({
         if (field.type === "checkbox") {
           return (
             <div
-              key={field.field}
+              key={`${field.field}-${index}`}
               className="flex flex-col gap-[var(--space-1)]"
             >
               <label
@@ -160,7 +168,7 @@ export function DynamicFormRenderer({
         }
 
         return (
-          <div key={field.field} className="flex flex-col gap-[var(--space-1)]">
+          <div key={`${field.field}-${index}`} className="flex flex-col gap-[var(--space-1)]">
             <label
               htmlFor={inputId}
               className="text-label font-semibold text-text"
@@ -205,12 +213,43 @@ export function DynamicFormRenderer({
                 )}
               >
                 <option value="">Pilih…</option>
-                {(field.options ?? []).map((option) => (
-                  <option key={option} value={option}>
+                {(field.options ?? []).map((option, optIndex) => (
+                  <option key={`${option}-${optIndex}`} value={option}>
                     {option}
                   </option>
                 ))}
               </select>
+            ) : field.type === "password" ? (
+              <div className="relative">
+                <input
+                  id={inputId}
+                  type={revealed ? "text" : "password"}
+                  value={typeof value === "string" ? value : ""}
+                  onChange={(event) => onChange(field.field, event.target.value)}
+                  disabled={disabled}
+                  required={field.required}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={describedBy}
+                  className={cn(
+                    CONTROL_CLASS,
+                    "h-11 pr-12",
+                    error ? "border-danger-ink" : "border-border-strong",
+                  )}
+                />
+                <button
+                  type="button"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded"
+                  onClick={() => setRevealed(!revealed)}
+                  aria-label={revealed ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-pressed={revealed}
+                >
+                  {revealed ? (
+                    <EyeOff className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             ) : (
               <input
                 id={inputId}

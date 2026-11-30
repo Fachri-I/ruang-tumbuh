@@ -79,10 +79,10 @@ describe("VerificationStatusCard", () => {
     });
 
     expect(
-      screen.getByRole("heading", { name: "Verifikasi email dulu" }),
+      screen.getByRole("heading", { name: "Verifikasi email" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Tautan verifikasi dikirim ke/),
+      screen.getByText("Verifikasi email Anda dulu"),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Pilih berkas/ }),
@@ -90,13 +90,17 @@ describe("VerificationStatusCard", () => {
   });
 
   it("menampilkan form unggah saat belum mengunggah dokumen", () => {
-    renderCard();
+    renderCard({
+      verificationState: "NOT_SUBMITTED",
+      canSubmit: true,
+      current: null,
+    });
 
     expect(
-      screen.getByRole("heading", { name: "Belum mengunggah dokumen" }),
+      screen.getByRole("heading", { name: "Unggah berkas legalitas organisasi" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Pilih berkas atau seret ke sini" }),
+      screen.getByRole("button", { name: "Tarik & lepas berkas di sini atau klik untuk unggah" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Kirim dokumen" }),
@@ -116,7 +120,7 @@ describe("VerificationStatusCard", () => {
     expect(screen.getByText("sk-kepengurusan.pdf")).toBeInTheDocument();
     expect(screen.getByText("Terkirim")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Pilih berkas/ }),
+      screen.queryByRole("button", { name: /Tarik & lepas/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -155,7 +159,7 @@ describe("VerificationStatusCard", () => {
       screen.getByText("Pengajuan belum dapat dikirim"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Pilih berkas/ }),
+      screen.queryByRole("button", { name: /Tarik & lepas/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -177,7 +181,7 @@ describe("VerificationStatusCard", () => {
       screen.getByText("Dokumen legalitas tidak sesuai."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Pilih berkas/ }),
+      screen.queryByRole("button", { name: /Tarik & lepas/ }),
     ).not.toBeInTheDocument();
   });
 

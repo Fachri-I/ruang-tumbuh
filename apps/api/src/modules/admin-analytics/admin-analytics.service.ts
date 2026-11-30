@@ -42,7 +42,13 @@ export class AdminAnalyticsService {
 
     const from = addDays(to, -(query.days - 1));
     const snapshot = await this.analytics.snapshot(from, to);
-    const result = toDailySignupsDto(snapshot, query.days, to);
+
+    // Ambil data periode sebelumnya untuk perhitungan trend
+    const prevTo = addDays(from, -1);
+    const prevFrom = addDays(prevTo, -(query.days - 1));
+    const previousSnapshot = await this.analytics.snapshot(prevFrom, prevTo);
+
+    const result = toDailySignupsDto(snapshot, query.days, to, previousSnapshot);
 
     await this.writeCache(key, result);
 

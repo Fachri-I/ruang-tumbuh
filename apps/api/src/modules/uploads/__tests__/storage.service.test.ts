@@ -84,11 +84,17 @@ function notFoundError(): Error {
   return error;
 }
 
-function createService(fake: FakeStorage, config: AppConfig = CONFIG) {
+function createService(
+  fake: FakeStorage,
+  config: AppConfig = CONFIG,
+  presignFake?: FakeStorage,
+) {
   const client = createClient(fake);
+  const presignClient = presignFake ? createClient(presignFake) : client;
   return {
-    service: new StorageService(client, config),
+    service: new StorageService(client, presignClient, config),
     client,
+    presignClient,
   };
 }
 
@@ -353,7 +359,7 @@ describe("StorageService", () => {
 
   it("membalas 503 saat kredensial storage belum dikonfigurasi", async () => {
     const { service } = createService({ sends: [] });
-    const withoutClient = new StorageService(null, CONFIG);
+    const withoutClient = new StorageService(null, null, CONFIG);
 
     await expect(
       withoutClient.presignPut({
@@ -408,7 +414,7 @@ describe("StorageService", () => {
       `http://localhost:9000/ruang-tumbuh-posters/${POSTER_KEY}`,
     );
 
-    const withoutCdn = new StorageService(null, {
+    const withoutCdn = new StorageService(null, null, {
       ...CONFIG,
       storagePublicBaseUrl: null,
     });
@@ -529,7 +535,7 @@ describe("StorageService", () => {
     });
 
     it("membalas 503 saat storage belum dikonfigurasi", async () => {
-      const withoutClient = new StorageService(null, CONFIG);
+      const withoutClient = new StorageService(null, null, CONFIG);
 
       await expect(
         withoutClient.assertPosterKey(ORGANIZATION_ID, POSTER_KEY),

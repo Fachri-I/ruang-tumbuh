@@ -11,6 +11,7 @@ export interface StepFormBuilderProps extends EventStepProps {
 /**
  * Langkah 3 P-13: builder form pendaftaran. Acara `ENDED`/`CANCELLED` juga
  * hanya baca; `locked` mengikuti D-11 opsi A.
+ * Design-stitch exact match: docs/design-stitch/penyelenggara/P-13_buat-acara/desktop-langkah-3/index.html
  */
 export function StepFormBuilder({
   values,
@@ -21,15 +22,14 @@ export function StepFormBuilder({
   return (
     <section
       aria-labelledby="step-form-title"
-      className="flex flex-col gap-[var(--space-5)]"
+      className="flex flex-col gap-[var(--space-6)]"
     >
-      <div className="flex flex-col gap-[var(--space-1)]">
-        <h2 id="step-form-title" className="text-h3 font-bold text-text">
-          Form pendaftaran
+      <div className="flex flex-col gap-[var(--space-2)]">
+        <h2 id="step-form-title" className="font-h2 text-h2 text-on-surface font-bold">
+          Formulir Pendaftaran Tambahan
         </h2>
-        <p className="text-body text-text-muted">
-          Tambahkan pertanyaan khusus kegiatan. Pendaftar tetap mengisi nama dan
-          NIM dari profil akun.
+        <p className="font-body text-body text-text-muted mt-1">
+          Tambahkan pertanyaan untuk pendaftar (opsional).
         </p>
       </div>
 

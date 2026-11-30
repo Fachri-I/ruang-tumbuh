@@ -18,10 +18,10 @@ afterAll(() => {
 
 describe("apiUrl", () => {
   it("membuang query kosong dan mengubah nilai menjadi string", () => {
-    expect(apiUrl("/events")).toBe("http://localhost:3000/api/v1/events");
+    expect(apiUrl("/events")).toBe("http://localhost:4000/api/v1/events");
     expect(
       apiUrl("/events", { page: 2, pageSize: 12, status: undefined }),
-    ).toBe("http://localhost:3000/api/v1/events?page=2&pageSize=12");
+    ).toBe("http://localhost:4000/api/v1/events?page=2&pageSize=12");
   });
 });
 

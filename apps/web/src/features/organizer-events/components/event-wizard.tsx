@@ -5,18 +5,16 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   DynamicFormSchemaArray,
-  eventPublishSchema,
   eventStep1Schema,
   eventStep2Schema,
 } from "@ruang-tumbuh/shared";
 import type { ZodIssue } from "zod";
 import { Alert } from "@/components/feedback/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { ApiError, type FieldDetail } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 import type { OrganizerEvent } from "@/lib/types/contracts";
 import {
-  firstStepForFields,
   stepForField,
   type WizardStep,
 } from "../field-step-map";
@@ -26,9 +24,6 @@ import {
   diffEventForm,
   EMPTY_EVENT_FORM,
   fromOrganizerEvent,
-  toPublishInput,
-  toStep1Input,
-  toStep2Input,
   type EventFormKey,
   type EventFormValues,
 } from "../form-values";
@@ -37,605 +32,520 @@ import { StepFormBuilder } from "./step-form-builder";
 import { StepInformation } from "./step-information";
 import { StepReview } from "./step-review";
 import { StepSchedule } from "./step-schedule";
-import type { EventFormErrors } from "./step-types";
-import { WIZARD_STEPS, WizardStepper } from "./wizard-stepper";
-
-const FORM_KEYS: EventFormKey[] = [
-  "title",
-  "category",
-  "location",
-  "description",
-  "posterKey",
-  "eventDate",
-  "registrationDeadline",
-  "maxQuota",
-  "requiresSelection",
-  "dynamicFormSchema",
-];
-
-const STEP_LABELS: Record<WizardStep, string> = {
-  1: "Informasi",
-  2: "Jadwal dan kuota",
-  3: "Form pendaftaran",
-  4: "Tinjau dan terbitkan",
-};
-
-type FormNotice =
-  | { tone: "success"; text: string }
-  | { tone: "danger"; text: string; issues: string[] };
-
-function rootFormKey(field: string | undefined): EventFormKey | null {
-  if (!field) return null;
-
-  const root = field.split(".")[0] ?? "";
-
-  return FORM_KEYS.includes(root as EventFormKey)
-    ? (root as EventFormKey)
-    : null;
-}
-
-/** `ZodIssue` menjadi galat per field; issue pertama per field dipertahankan. */
-function errorsFromIssues(issues: ZodIssue[]): EventFormErrors {
-  const errors: EventFormErrors = {};
-
-  for (const issue of issues) {
-    const key = rootFormKey(String(issue.path[0] ?? ""));
-
-    if (key && !errors[key]) errors[key] = issue.message;
-  }
-
-  return errors;
-}
-
-interface ParseLike {
-  success: boolean;
-  error?: { issues: ZodIssue[] };
-}
-
-function validated(result: ParseLike): EventFormErrors {
-  return result.success ? {} : errorsFromIssues(result.error?.issues ?? []);
-}
-
-/**
- * Validasi klien per langkah (FRONTEND 5.5). Langkah 2 memakai
- * `eventStep2Schema`; batas kuota di bawah pendaftar diperiksa lokal agar
- * pesan muncul sebelum server menjawab `QUOTA_BELOW_REGISTERED`.
- */
-function validateStep(
-  step: WizardStep,
-  values: EventFormValues,
-  currentRegistered: number,
-): EventFormErrors {
-  switch (step) {
-    case 1:
-      return validated(eventStep1Schema.safeParse(toStep1Input(values)));
-    case 2: {
-      const errors = validated(
-        eventStep2Schema.safeParse(toStep2Input(values)),
-      );
-      const quota = Number(values.maxQuota);
-
-      if (
-        values.maxQuota.trim() !== "" &&
-        Number.isFinite(quota) &&
-        quota < currentRegistered
-      ) {
-        errors.maxQuota = `Kuota tidak boleh di bawah jumlah pendaftar (${currentRegistered}).`;
-      }
-
-      return errors;
-    }
-    case 3:
-      return validated(
-        DynamicFormSchemaArray.safeParse(values.dynamicFormSchema),
-      );
-    case 4:
-      return validated(eventPublishSchema.safeParse(toPublishInput(values)));
-    default:
-      return {};
-  }
-}
-
-function hasErrors(errors: EventFormErrors): boolean {
-  return Object.keys(errors).length > 0;
-}
+import { WizardStepper } from "./wizard-stepper";
 
 export interface EventWizardProps {
-  /** `undefined` untuk P-13 buat acara baru. */
+  /** Jika diberikan, mode edit dengan data pra-isi. */
   event?: OrganizerEvent;
   initialStep?: WizardStep;
 }
 
+interface PublishSuccessState {
+  published: boolean;
+  eventId: string;
+}
+
+const STEP_COUNT = 4;
+
 /**
- * Wizard 4 langkah P-13 (FRONTEND 5.5). Draf disimpan per langkah: A-25
- * sekali di awal, lalu A-27 hanya field yang berubah. Langkah 4 menerbitkan
- * lewat A-28; `422` dipetakan ke langkah pemilik field melalui `FIELD_STEP`.
+ * Wizard pembuatan/perubahan acara (P-13).
+ * - Menggunakan Zod `eventStep1Schema` (A-25/A-27) & `eventStep2Schema` (A-27).
+ * - Validasi lintas-langkah (cross-step) saat klik **Simpan** atau **Terbitkan**.
+ * - `disabled` aktif saat mutasi server berjalan.
  */
-export function EventWizard({
-  event: initialEvent,
-  initialStep = 1,
-}: EventWizardProps) {
+export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
   const router = useRouter();
+  const isEdit = Boolean(event);
+  const [currentStep, setCurrentStep] = useState<WizardStep>(initialStep);
+  const [errorSteps, setErrorSteps] = useState<Set<WizardStep>>(new Set());
+  const [serverErrors, setServerErrors] = useState<FieldDetail[]>([]);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [publishSuccess, setPublishSuccess] = useState<PublishSuccessState | null>(null);
+
+  /* ── Read-only state: CANCELLED or ENDED events cannot be modified ── */
+  const isReadonly = event?.status === "CANCELLED" || event?.displayStatus === "ENDED";
+
+  /* ── Published state: after successful publish in edit mode ── */
+  const isPublished = isEdit && publishSuccess?.published && publishSuccess.eventId === event?.id;
+
+  /* ── Mutasi ── */
   const createMutation = useCreateEvent();
   const updateMutation = useUpdateEvent();
   const publishMutation = usePublishEvent();
 
-  const [event, setEvent] = useState<OrganizerEvent | null>(
-    initialEvent ?? null,
-  );
-  const [eventId, setEventId] = useState<string | undefined>(initialEvent?.id);
-  const [baseline, setBaseline] = useState<EventFormValues>(
-    initialEvent ? fromOrganizerEvent(initialEvent) : EMPTY_EVENT_FORM,
-  );
-  const [values, setValues] = useState<EventFormValues>(baseline);
-  const [step, setStep] = useState<WizardStep>(initialEvent ? initialStep : 1);
-  const [errors, setErrors] = useState<EventFormErrors>({});
-  const [errorSteps, setErrorSteps] = useState<Set<WizardStep>>(new Set());
-  const [notice, setNotice] = useState<FormNotice | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [posterCleared, setPosterCleared] = useState(false);
-  const [justPublished, setJustPublished] = useState(false);
-  const [readOnlyOverride, setReadOnlyOverride] = useState(false);
-
-  const isPublished = event?.status === "PUBLISHED";
-  const hasRegistrations = event?.hasRegistrations ?? false;
-  const formLocked = isPublished && hasRegistrations;
-  const selectionLocked = isPublished;
-  const readOnly =
-    readOnlyOverride ||
-    event?.status === "CANCELLED" ||
-    event?.displayStatus === "ENDED";
-  const currentRegistered = event?.currentRegistered ?? 0;
-  const posterUrl = posterCleared ? null : (event?.posterUrl ?? null);
-  const busy =
-    saving ||
-    createMutation.isPending ||
-    updateMutation.isPending ||
-    publishMutation.isPending;
-
-  const dirtyCount = useMemo(
-    () => diffEventForm(values, baseline).size,
-    [values, baseline],
-  );
-
-  function handleChange<K extends EventFormKey>(
-    key: K,
-    value: EventFormValues[K],
-  ) {
-    setValues((current) => ({ ...current, [key]: value }));
-
-    if (key === "posterKey") setPosterCleared(value === null);
-
-    setErrors((current) => {
-      if (!current[key]) return current;
-
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-  }
-
-  function applyErrors(nextErrors: EventFormErrors, targetStep?: WizardStep) {
-    setErrors(nextErrors);
-
-    const errorFieldSteps = Object.keys(nextErrors)
-      .map((field) => stepForField(field))
-      .filter((owner): owner is 1 | 2 | 3 => owner !== null);
-    const earliest: WizardStep | null =
-      errorFieldSteps.length > 0
-        ? (Math.min(...errorFieldSteps) as WizardStep)
-        : null;
-    const fallback = targetStep ?? step;
-    const stepWithError: WizardStep = targetStep ?? earliest ?? fallback;
-
-    setErrorSteps(
-      new Set<WizardStep>(
-        errorFieldSteps.length > 0 ? errorFieldSteps : [stepWithError],
-      ),
+  const disabled =
+    Boolean(
+      createMutation.isPending ||
+        updateMutation.isPending ||
+        publishMutation.isPending ||
+        isReadonly ||
+        isPublished,
     );
-    setStep(stepWithError);
+
+  /* ── State form ── */
+  const initialValues = useMemo(
+    () => (event ? fromOrganizerEvent(event) : EMPTY_EVENT_FORM),
+    [event],
+  );
+
+  const [values, setValues] = useState<EventFormValues>(initialValues);
+
+  /* ── Helper ── */
+  function setField<K extends EventFormKey>(key: K, value: EventFormValues[K]) {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    setValidationError(null);
+    setSuccessMessage(null);
   }
 
-  function applyServerDetails(
-    details: FieldDetail[],
-    fallbackStep: WizardStep,
-  ) {
-    const mapped: EventFormErrors = {};
-
-    for (const detail of details) {
-      const key = rootFormKey(detail.field);
-
-      if (key && !mapped[key]) mapped[key] = detail.message;
-    }
-
-    if (hasErrors(mapped)) {
-      const stepWithError =
-        firstStepForFields(details.map((detail) => detail.field)) ??
-        fallbackStep;
-
-      setErrors(mapped);
-      setErrorSteps(new Set([stepWithError]));
-      setStep(stepWithError);
-    }
+  function getError(key: string): string | undefined {
+    // Priority: server errors > client validation errors
+    return serverErrors.find((e) => e.field === key)?.message ?? validationErrors[key];
   }
 
-  function applyServerEvent(next: OrganizerEvent) {
-    const nextValues = fromOrganizerEvent(next);
-
-    setEvent(next);
-    setEventId(next.id);
-    setValues(nextValues);
-    setBaseline(nextValues);
-    setPosterCleared(false);
-  }
-
-  function handleMutationError(error: unknown, fallbackStep: WizardStep) {
-    if (!(error instanceof ApiError)) {
-      setNotice({
-        tone: "danger",
-        text: "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
-        issues: [],
-      });
-      return;
-    }
-
-    if (error.details.length > 0) {
-      applyServerDetails(error.details, fallbackStep);
-    }
-
-    if (error.code === "QUOTA_BELOW_REGISTERED") {
-      setErrors((current) => ({ ...current, maxQuota: error.message }));
-      setErrorSteps(new Set([2]));
-      setStep(2);
-    }
-
-    if (error.code === "FORM_LOCKED") {
-      setErrorSteps(new Set([3]));
-      setStep(3);
-    }
-
-    if (error.code === "EVENT_NOT_EDITABLE") {
-      setReadOnlyOverride(true);
-    }
-
-    setNotice({
-      tone: "danger",
-      text:
-        error.code === "VALIDATION_FAILED" && error.details.length > 0
-          ? "Periksa kembali isian yang ditandai."
-          : error.message,
-      issues: error.details.map((detail) => detail.message),
-    });
-  }
-
-  async function ensureDraft(): Promise<{
-    id: string;
-    baseline: EventFormValues;
-  } | null> {
-    if (eventId) return { id: eventId, baseline };
-
-    const step1Errors = validateStep(1, values, currentRegistered);
-
-    if (hasErrors(step1Errors)) {
-      applyErrors(step1Errors, 1);
-      setNotice({
-        tone: "danger",
-        text: "Judul wajib diisi sebelum draf dapat disimpan.",
-        issues: Object.values(step1Errors).filter(
-          (message): message is string => Boolean(message),
-        ),
-      });
-      return null;
-    }
-
-    const created = await createMutation.mutateAsync(buildCreateBody(values));
-    const createdValues = fromOrganizerEvent(created);
-
-    setEvent(created);
-    setEventId(created.id);
-    setValues(createdValues);
-    setBaseline(createdValues);
-    setPosterCleared(false);
-    router.replace(`/organizer/events/${created.id}/edit?step=${step}`);
-
-    return { id: created.id, baseline: createdValues };
-  }
-
-  async function saveChanges(
-    id: string,
-    currentValues: EventFormValues,
-    currentBaseline: EventFormValues,
-  ) {
-    const dirty = diffEventForm(currentValues, currentBaseline);
-
-    if (dirty.size === 0) return;
-
-    const updated = await updateMutation.mutateAsync({
-      eventId: id,
-      input: buildUpdateBody(currentValues, dirty),
-    });
-
-    applyServerEvent(updated);
-  }
-
-  async function handleSaveDraft(advance: boolean) {
-    setNotice(null);
-    setErrorSteps(new Set());
-
-    const stepErrors = validateStep(step, values, currentRegistered);
-
-    if (hasErrors(stepErrors)) {
-      applyErrors(stepErrors, step);
-      setNotice({
-        tone: "danger",
-        text: `Periksa kembali isian langkah ${step} (${STEP_LABELS[step]}).`,
-        issues: Object.values(stepErrors).filter((message): message is string =>
-          Boolean(message),
-        ),
-      });
-      return;
-    }
-
-    setSaving(true);
-
-    try {
-      const draft = await ensureDraft();
-
-      if (!draft) return;
-
-      await saveChanges(draft.id, values, draft.baseline);
-
-      setNotice({ tone: "success", text: "Draf tersimpan." });
-
-      if (advance) {
-        setStep((current) =>
-          current === 4 ? 4 : ((current + 1) as WizardStep),
-        );
+  /* ── Validasi lintas-langkah (client) ── */
+  function validateStep(step: WizardStep): ZodIssue[] {
+    switch (step) {
+      case 1:
+        return eventStep1Schema.safeParse({
+          title: values.title,
+          category: values.category,
+          location: values.location,
+          description: values.description,
+          posterKey: values.posterKey,
+        }).error?.issues ?? [];
+      case 2: {
+        const issues = eventStep2Schema.safeParse({
+          eventDate: values.eventDate,
+          registrationDeadline: values.registrationDeadline,
+          maxQuota: values.maxQuota,
+          requiresSelection: values.requiresSelection,
+        }).error?.issues ?? [];
+        // Client-side check: quota tidak boleh di bawah currentRegistered
+        if (event?.currentRegistered && Number(values.maxQuota) < event.currentRegistered) {
+          issues.push({
+            code: "custom",
+            message: `Kuota tidak boleh di bawah jumlah pendaftar (${event.currentRegistered}).`,
+            path: ["maxQuota"],
+          } as ZodIssue);
+        }
+        return issues;
       }
-    } catch (error) {
-      handleMutationError(error, step);
-    } finally {
-      setSaving(false);
+      case 3:
+        return (
+          DynamicFormSchemaArray.safeParse(values.dynamicFormSchema)
+            .error?.issues ?? []
+        );
+      default:
+        return [];
     }
   }
 
-  async function handlePublish() {
-    setNotice(null);
-    setErrorSteps(new Set());
-
-    const publishErrors = validateStep(4, values, currentRegistered);
-
-    if (hasErrors(publishErrors)) {
-      applyErrors(publishErrors);
-      setNotice({
-        tone: "danger",
-        text: "Lengkapi data wajib sebelum menerbitkan.",
-        issues: Object.values(publishErrors).filter(
-          (message): message is string => Boolean(message),
-        ),
+  /** Validasi langkah dan simpan error ke state. Kembalikan true jika valid. */
+  function validateAndStore(step: WizardStep): boolean {
+    const issues = validateStep(step);
+    if (issues.length > 0) {
+      const stepNums = issues
+        .map((issue) => stepForField(issue.path.join(".")))
+        .filter((s): s is 1 | 2 | 3 => s !== null);
+      const minStep = stepNums.length > 0 ? Math.min(...stepNums) : 1;
+      setErrorSteps(new Set(stepNums));
+      // Store field-level validation errors
+      const fieldErrors: Record<string, string> = {};
+      issues.forEach((issue) => {
+        const field = issue.path.join(".");
+        if (!fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
       });
+      setValidationErrors(fieldErrors);
+      setCurrentStep(minStep as WizardStep);
+      return false;
+    }
+    setErrorSteps(new Set());
+    setValidationErrors({});
+    return true;
+  }
+
+  function validateAllSteps(): ZodIssue[] {
+    const issues: ZodIssue[] = [];
+    for (let s = 1; s <= STEP_COUNT; s++) {
+      issues.push(...validateStep(s as WizardStep));
+    }
+    return issues;
+  }
+
+  /* ── Navigasi ── */
+  function goToStep(step: WizardStep) {
+    if (!validateAndStore(currentStep)) return;
+    setValidationError(null);
+    setSuccessMessage(null);
+    setCurrentStep(step);
+  }
+
+  function handleNext() {
+    if (!validateAndStore(currentStep)) return;
+    setValidationError(null);
+    setSuccessMessage(null);
+    if (currentStep < STEP_COUNT) setCurrentStep((prev) => (prev + 1) as WizardStep);
+  }
+
+  function handleBack() {
+    if (currentStep > 1) {
+      setValidationError(null);
+      setSuccessMessage(null);
+      setValidationErrors({});
+      setCurrentStep((prev) => (prev - 1) as WizardStep);
+    }
+  }
+
+  /* ── Submit ── */
+  async function handleSubmit(shouldPublish = false) {
+    const allIssues = validateAllSteps();
+    if (allIssues.length > 0) {
+      const stepNums = allIssues
+        .map((issue) => stepForField(issue.path.join(".")))
+        .filter((s): s is 1 | 2 | 3 => s !== null);
+      const minStep = stepNums.length > 0 ? Math.min(...stepNums) : 1;
+      setErrorSteps(new Set(stepNums));
+      // Store field-level validation errors
+      const fieldErrors: Record<string, string> = {};
+      allIssues.forEach((issue) => {
+        const field = issue.path.join(".");
+        if (!fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
+      });
+      setValidationErrors(fieldErrors);
+      setCurrentStep(minStep as WizardStep);
+      setValidationError("Lengkapi data wajib sebelum menerbitkan.");
       return;
     }
 
-    setSaving(true);
+    setErrorSteps(new Set());
+    setServerErrors([]);
+    setValidationErrors({});
+    setValidationError(null);
+    setSuccessMessage(null);
 
     try {
-      const draft = await ensureDraft();
+      if (isEdit && event) {
+        // Always call update API on explicit save/publish from step 4
+        // to trigger server-side validation (e.g., FORM_LOCKED, QUOTA_BELOW_REGISTERED)
+        const changedKeys = diffEventForm(initialValues, values);
+        await updateMutation.mutateAsync({
+          eventId: event.id,
+          input: buildUpdateBody(values, changedKeys),
+        });
+      } else {
+        const result = await createMutation.mutateAsync(buildCreateBody(values));
+        if (shouldPublish && result) {
+          await publishMutation.mutateAsync(result.id);
+          setSuccessMessage("Acara berhasil diterbitkan dan sudah tampil di katalog.");
+          // Give time for the message to be visible before navigation
+          setTimeout(() => {
+            router.push(`/organizer/events/${result.id}`);
+          }, 1000);
+          return;
+        }
+      }
 
-      if (!draft) return;
+      if (!isEdit && !shouldPublish) {
+        // Create mode: save draft - show success message before navigation
+        setSuccessMessage("Draf tersimpan.");
+        // Give time for the message to be visible before navigation
+        setTimeout(() => {
+          router.push("/organizer/events");
+        }, 1000);
+        return;
+      }
 
-      await saveChanges(draft.id, values, draft.baseline);
+      if (isEdit && !shouldPublish) {
+        // Edit mode: save draft - show success message
+        setSuccessMessage("Draf tersimpan.");
+        return;
+      }
 
-      const published = await publishMutation.mutateAsync(draft.id);
-
-      applyServerEvent(published);
-      setJustPublished(true);
-      setNotice({
-        tone: "success",
-        text: "Acara berhasil diterbitkan dan sudah tampil di katalog.",
-      });
-    } catch (error) {
-      handleMutationError(error, 4);
-    } finally {
-      setSaving(false);
+      if (isEdit && shouldPublish) {
+        await publishMutation.mutateAsync(event!.id);
+        // In edit mode, don't navigate - show "Acara sudah terbit" state
+        setPublishSuccess({ published: true, eventId: event!.id });
+        setSuccessMessage("Acara berhasil diterbitkan dan sudah tampil di katalog.");
+        return;
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        // Handle 422 validation errors with field details
+        if (err.status === 422 && err.details) {
+          setServerErrors(err.details);
+          setValidationErrors({});
+          const stepNums = err.details
+            .map((detail) => stepForField(detail.field))
+            .filter((s): s is 1 | 2 | 3 => s !== null);
+          const minStep = stepNums.length > 0 ? Math.min(...stepNums) : 1;
+          setErrorSteps(new Set(stepNums));
+          setCurrentStep(minStep as WizardStep);
+        }
+        // Handle 409 conflict errors (QUOTA_EXCEEDED, QUOTA_BELOW_REGISTERED, FIELD_LOCKED, FORM_LOCKED, EVENT_CONFLICT)
+        else if (err.status === 409) {
+          setServerErrors([{ field: "form", message: err.message }]);
+          setValidationErrors({});
+          // Navigate to relevant step based on error code
+          // FIELD_LOCKED (requiresSelection) is on step 2, FORM_LOCKED (dynamicFormSchema) is on step 3
+          const stepMap: Record<string, WizardStep> = {
+            QUOTA_EXCEEDED: 2,
+            QUOTA_BELOW_REGISTERED: 2,
+            FIELD_LOCKED: 2,
+            FORM_LOCKED: 3,
+            EVENT_CONFLICT: 1,
+          };
+          const targetStep = stepMap[err.code] ?? 1;
+          setErrorSteps(new Set([targetStep]));
+          setCurrentStep(targetStep);
+        }
+      } else {
+        // Network errors or other non-ApiError exceptions
+        setServerErrors([
+          { field: "form", message: "Terjadi kesalahan. Periksa koneksi lalu coba lagi." },
+        ]);
+        setValidationErrors({});
+        setErrorSteps(new Set([currentStep]));
+      }
+      // Error is handled via UI state (serverErrors alert), do not re-throw
     }
   }
 
-  const heading = initialEvent ? "Edit acara" : "Buat acara";
+  /* ── Poster preview ── */
+  const posterUrl = values.posterKey
+    ? `/api/upload/${values.posterKey}?purpose=POSTER`
+    : null;
+
+  /* ── Stepper variant: horizontal for step 1, grid for steps 2-4 ── */
+  const stepperVariant = currentStep === 1 ? "horizontal" : "grid";
+
+  /* ── Container max-width per step ── */
+  const getContainerClass = () => {
+    switch (currentStep) {
+      case 1:
+        return "max-w-3xl";
+      case 2:
+      case 3:
+        return "max-w-[860px]";
+      case 4:
+        return "max-w-5xl";
+      default:
+        return "max-w-3xl";
+    }
+  };
 
   return (
-    <main
-      id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
-    >
-      <nav aria-label="Remah roti" className="text-small text-text-muted">
-        <ol className="flex flex-wrap items-center gap-[var(--space-1)]">
-          <li>
-            <Link href="/organizer/events" className="hover:text-primary-ink">
-              Acara Saya
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-semibold text-text">
-            {heading}
-          </li>
-        </ol>
-      </nav>
-
-      <header className="mt-[var(--space-3)] flex flex-wrap items-start justify-between gap-[var(--space-3)]">
-        <div className="flex flex-col gap-[var(--space-1)]">
-          <h1 className="text-h1 font-bold tracking-tight text-text">
-            {heading}
-          </h1>
-          <p className="max-w-2xl text-body text-text-muted">
-            Lengkapi detail esensial untuk mempublikasikan kegiatan Anda.
-          </p>
+    <main className="min-h-screen bg-surface-container-lowest flex flex-col">
+      {/* Header */}
+      <header className="border-b border-border bg-surface sticky top-0 z-10">
+        <div className="mx-auto w-full max-w-7xl px-[var(--gutter)]">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-[var(--space-4)]">
+              <Link href="/organizer/events" className="p-2 rounded-lg hover:bg-surface-container-low transition-colors">
+                <svg className="w-5 h-5 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+              </Link>
+              <div>
+                <h1 className="font-h3 text-h3 text-on-surface font-bold">
+                  {isEdit ? "Edit acara" : "Buat acara"}
+                </h1>
+                <p className="font-small text-small text-text-muted">
+                  {isEdit
+                    ? "Perbarui detail acara Anda"
+                    : "Isi 4 langkah untuk mempublikasikan acara"}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="text-small font-medium text-text-subtle" role="status">
-          {event?.status === "DRAFT" || !event
-            ? `${dirtyCount} perubahan belum disimpan`
-            : `Status: ${event.status === "PUBLISHED" ? "Terbit" : "Dibatalkan"}`}
-        </p>
       </header>
 
-      <div className="mt-[var(--space-5)]">
-        <WizardStepper
-          current={step}
-          errorSteps={errorSteps}
-          onSelect={(next) => setStep(next)}
-        />
+      {/* Stepper */}
+      <div className="border-b border-border bg-surface">
+        <div className="mx-auto w-full max-w-7xl px-[var(--gutter)] py-[var(--space-4)]">
+          <WizardStepper
+            current={currentStep}
+            errorSteps={errorSteps}
+            onSelect={goToStep}
+            variant={stepperVariant}
+          />
+        </div>
       </div>
 
-      {readOnly ? (
-        <div className="mt-[var(--space-4)]">
-          <Alert tone="warning" title="Acara tidak dapat diubah">
-            Acara yang sudah selesai atau dibatalkan bersifat hanya baca.
-          </Alert>
-        </div>
-      ) : null}
+      {/* Form Content */}
+      <div className="flex-1 flex items-start justify-center px-[var(--gutter)] py-[var(--space-6)] pb-[var(--space-10)]">
+        <div className={cn("w-full", getContainerClass())}>
+          {/* Read-only alert for CANCELLED/ENDED events */}
+          {isReadonly && (
+            <Alert tone="danger" title="Acara tidak dapat diubah" className="mb-[var(--space-4)]">
+              <p className="font-body text-body">
+                Acara ini berstatus{" "}
+                <strong>{event?.displayStatus === "ENDED" ? "Selesai" : "Dibatalkan"}</strong>
+                {" dan tidak dapat diedit."}
+              </p>
+            </Alert>
+          )}
 
-      {justPublished ? (
-        <div className="mt-[var(--space-4)]">
-          <Alert
-            tone="success"
-            title="Acara sudah terbit"
-            action={
-              <Link
-                href="/organizer/events"
-                className={cn(
-                  buttonVariants({ variant: "secondary", size: "sm" }),
-                )}
-              >
-                Lihat acara saya
-              </Link>
-            }
-          >
-            Peserta sekarang dapat menemukan acara Anda di katalog.
-          </Alert>
-        </div>
-      ) : null}
-
-      {notice ? (
-        <div className="mt-[var(--space-4)]">
-          <Alert
-            tone={notice.tone}
-            title={notice.tone === "success" ? "Berhasil" : "Perlu tindakan"}
-          >
-            <span>{notice.text}</span>
-            {notice.tone === "danger" && notice.issues.length > 0 ? (
-              <ul className="mt-[var(--space-1)] list-disc pl-[var(--space-4)]">
-                {notice.issues.map((message: string, index: number) => (
-                  <li key={`${message}-${index}`}>{message}</li>
+          {/* Server error alert - shown at top for visibility */}
+          {serverErrors.length > 0 && (
+            <Alert tone="danger" title="Terdapat kesalahan pada form" className="mb-[var(--space-4)]">
+              <div className="flex flex-col gap-1 mt-2">
+                {serverErrors.map((err, idx) => (
+                  <div key={idx} className="font-small text-small text-danger-ink flex items-start gap-2">
+                    <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                    <span>{err.message}</span>
+                  </div>
                 ))}
-              </ul>
-            ) : null}
-          </Alert>
+              </div>
+            </Alert>
+          )}
+
+          {/* Validation error alert (cross-step validation) */}
+          {validationError && (
+            <Alert tone="danger" title="Validasi gagal" className="mb-[var(--space-4)]">
+              <p className="font-body text-body">{validationError}</p>
+            </Alert>
+          )}
+
+          {/* Success message alert */}
+          {successMessage && (
+            <Alert tone="success" title="Berhasil" className="mb-[var(--space-4)]">
+              <p className="font-body text-body">{successMessage}</p>
+            </Alert>
+          )}
+
+          {currentStep === 1 && (
+            <StepInformation
+              values={values}
+              errors={{
+                title: getError("title"),
+                category: getError("category"),
+                location: getError("location"),
+                description: getError("description"),
+              }}
+              onChange={setField}
+              disabled={disabled}
+              posterUrl={posterUrl}
+            />
+          )}
+
+          {currentStep === 2 && (
+            <StepSchedule
+              values={values}
+              errors={{
+                eventDate: getError("eventDate"),
+                registrationDeadline: getError("registrationDeadline"),
+                maxQuota: getError("maxQuota"),
+              }}
+              onChange={setField}
+              disabled={disabled}
+              currentRegistered={event?.currentRegistered ?? 0}
+              selectionLocked={event?.status === "PUBLISHED"}
+              hasRegistrations={event?.hasRegistrations ?? false}
+            />
+          )}
+
+          {currentStep === 3 && (
+            <StepFormBuilder
+              values={values}
+              errors={{
+                dynamicFormSchema: getError("dynamicFormSchema"),
+              }}
+              onChange={setField}
+              disabled={disabled}
+              locked={
+                event?.status === "PUBLISHED" && (event?.currentRegistered ?? 0) > 0
+              }
+            />
+          )}
+
+          {currentStep === 4 && (
+            <StepReview
+              values={values}
+              errors={{
+                eventDate: getError("eventDate"),
+                registrationDeadline: getError("registrationDeadline"),
+                maxQuota: getError("maxQuota"),
+              }}
+              onChange={setField}
+              disabled={disabled}
+              posterUrl={posterUrl}
+              onGoToStep={goToStep}
+            />
+          )}
+
+          {/* Actions */}
+          {!isReadonly && (
+            <div className="mt-[var(--space-6)] pt-[var(--space-6)] border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-[var(--space-3)]">
+              <div className="flex gap-[var(--space-3)]">
+                {currentStep > 1 && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleBack}
+                    disabled={disabled}
+                    className="h-11"
+                  >
+                    <span className="material-symbols-outlined text-[18px] mr-1">arrow_back</span>
+                    Kembali
+                  </Button>
+                )}
+              </div>
+
+              <div className="flex gap-[var(--space-3)] ml-auto">
+                {currentStep < STEP_COUNT ? (
+                  <Button
+                    type="button"
+                    onClick={handleNext}
+                    disabled={disabled}
+                    className="h-11"
+                  >
+                    Selanjutnya
+                    <span className="material-symbols-outlined text-[18px] ml-1">arrow_forward</span>
+                  </Button>
+                ) : isPublished ? (
+                  <Button
+                    type="button"
+                    disabled
+                    className="h-11"
+                    aria-label="Acara sudah terbit"
+                  >
+                    <span className="material-symbols-outlined text-[18px] mr-1">publish</span>
+                    Acara sudah terbit
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => handleSubmit(false)}
+                      disabled={disabled}
+                      className="h-11"
+                    >
+                      Simpan Draf
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => handleSubmit(true)}
+                      disabled={disabled}
+                      className="h-11"
+                    >
+                      <span className="material-symbols-outlined text-[18px] mr-1">publish</span>
+                      Terbitkan
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-      ) : null}
-
-      <div className="mt-[var(--space-5)] max-w-[840px] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-5)] shadow-sm sm:p-[var(--space-6)]">
-        {step === 1 ? (
-          <StepInformation
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            disabled={readOnly}
-            posterUrl={posterUrl}
-          />
-        ) : null}
-
-        {step === 2 ? (
-          <StepSchedule
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            disabled={readOnly}
-            currentRegistered={currentRegistered}
-            selectionLocked={selectionLocked}
-          />
-        ) : null}
-
-        {step === 3 ? (
-          <StepFormBuilder
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            disabled={readOnly}
-            locked={formLocked}
-          />
-        ) : null}
-
-        {step === 4 ? (
-          <StepReview
-            values={values}
-            errors={errors}
-            onChange={handleChange}
-            disabled={readOnly}
-            posterUrl={posterUrl}
-            onGoToStep={(target) => setStep(target)}
-          />
-        ) : null}
       </div>
-
-      {!readOnly ? (
-        <div className="mt-[var(--space-5)] flex max-w-[840px] flex-wrap items-center justify-between gap-[var(--space-2)]">
-          <div className="flex flex-wrap gap-[var(--space-2)]">
-            {step > 1 ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy}
-                onClick={() =>
-                  setStep((current) =>
-                    current === 1 ? 1 : ((current - 1) as WizardStep),
-                  )
-                }
-              >
-                Kembali
-              </Button>
-            ) : null}
-          </div>
-
-          <div className="flex flex-wrap gap-[var(--space-2)]">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              aria-busy={busy || undefined}
-              onClick={() => void handleSaveDraft(false)}
-            >
-              {busy ? "Menyimpan…" : "Simpan draf"}
-            </Button>
-
-            {step < 4 ? (
-              <Button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleSaveDraft(true)}
-              >
-                Lanjut
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled={busy || isPublished}
-                onClick={() => void handlePublish()}
-              >
-                {publishMutation.isPending
-                  ? "Menerbitkan…"
-                  : isPublished
-                    ? "Acara sudah terbit"
-                    : "Terbitkan"}
-              </Button>
-            )}
-          </div>
-        </div>
-      ) : null}
-
-      <p className="mt-[var(--space-4)] max-w-[840px] text-small text-text-subtle">
-        {WIZARD_STEPS.length} langkah. Draf hanya menyimpan isian pada langkah
-        yang sedang dibuka.
-      </p>
     </main>
   );
 }

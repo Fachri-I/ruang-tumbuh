@@ -18,11 +18,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  ArrowDown,
-  ArrowUp,
+  ChevronDown,
+  ChevronUp,
   GripVertical,
   Pencil,
-  Plus,
   ShieldAlert,
   Trash,
 } from "lucide-react";
@@ -32,7 +31,6 @@ import type {
   DynamicFormFieldType,
 } from "@ruang-tumbuh/shared";
 import { Alert } from "@/components/feedback/alert";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const MAX_FORM_QUESTIONS = 10;
@@ -43,6 +41,7 @@ export const FIELD_TYPE_LABELS: Record<DynamicFormFieldType, string> = {
   number: "Angka",
   dropdown: "Pilihan",
   checkbox: "Centang",
+  password: "Kata sandi",
 };
 
 export interface DynamicFormBuilderProps {
@@ -82,20 +81,29 @@ function parseOptions(text: string): string[] {
 interface SortableRowProps {
   field: DynamicFormField;
   index: number;
-  total: number;
-  onMove: (index: number, direction: -1 | 1) => void;
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
 }
 
 /** Satu baris pertanyaan: pegangan seret, tombol Naik/Turun, ubah, hapus. */
+interface SortableRowProps {
+  field: DynamicFormField;
+  index: number;
+  onEdit: (index: number) => void;
+  onRemove: (index: number) => void;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+  total: number;
+}
+
 function SortableRow({
   field,
   index,
-  total,
-  onMove,
   onEdit,
   onRemove,
+  onMoveUp,
+  onMoveDown,
+  total,
 }: SortableRowProps) {
   const {
     attributes,
@@ -106,74 +114,100 @@ function SortableRow({
     isDragging,
   } = useSortable({ id: field.field });
 
+  const isFirst = index === 0;
+  const isLast = index === total - 1;
+
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "flex items-center gap-[var(--space-2)] rounded-[var(--radius-lg)] border border-border bg-surface p-[var(--space-3)]",
+        "group flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--space-4)] p-[var(--space-4)] rounded-xl bg-surface-bright shadow-sm hover:shadow-md transition-shadow",
         isDragging && "shadow-md",
       )}
     >
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        aria-label={`Seret pertanyaan ${field.label}`}
-        className="flex size-9 shrink-0 cursor-grab items-center justify-center rounded-[var(--radius-md)] text-text-subtle hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <GripVertical aria-hidden="true" className="size-4" />
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-small font-semibold text-text">
-          {field.label}
-        </p>
-        <p className="text-micro text-text-subtle">
-          {FIELD_TYPE_LABELS[field.type]}
-          {field.required ? " · Wajib" : " · Opsional"}
-        </p>
+      <div className="flex items-center gap-[var(--space-3)] min-w-0">
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Pindahkan urutan: ${field.label}`}
+          className="cursor-grab active:cursor-grabbing text-text-subtle hover:text-on-surface p-1 rounded hover:bg-surface-container-low transition-colors"
+        >
+          <GripVertical aria-hidden="true" className="size-5 block" />
+        </button>
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-[var(--space-2)] flex-wrap">
+            <span className="font-h4 text-h4 text-on-surface truncate">
+              {field.label}
+            </span>
+            <span className="px-[var(--space-2)] py-0.5 rounded-full bg-surface-container text-cat-lainnya-ink font-micro text-micro">
+              {FIELD_TYPE_LABELS[field.type]}
+            </span>
+          </div>
+          <span className="font-small text-small text-text-subtle truncate">
+            Field formulir deskriptif respon terbuka
+          </span>
+        </div>
       </div>
-
-      <div className="flex shrink-0 items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`Naikkan pertanyaan ${field.label}`}
-          disabled={index === 0}
-          onClick={() => onMove(index, -1)}
-        >
-          <ArrowUp aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`Turunkan pertanyaan ${field.label}`}
-          disabled={index === total - 1}
-          onClick={() => onMove(index, 1)}
-        >
-          <ArrowDown aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`Ubah pertanyaan ${field.label}`}
-          onClick={() => onEdit(index)}
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={`Hapus pertanyaan ${field.label}`}
-          onClick={() => onRemove(index)}
-        >
-          <Trash aria-hidden="true" className="size-4" />
-        </Button>
+      <div className="flex items-center justify-between sm:justify-end gap-[var(--space-4)] pl-[var(--space-4)] sm:pl-0">
+        <div className="flex items-center gap-[var(--space-2)]">
+          <span className={field.required ? "font-label text-label text-on-surface" : "font-label text-label text-text-subtle"}>
+            {field.required ? "Wajib" : "Opsional"}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={field.required}
+            className={cn(
+              "w-11 h-6 rounded-full relative transition-colors focus:outline-none p-0.5 flex items-center",
+              field.required
+                ? "bg-primary-container justify-end"
+                : "bg-surface-container-highest justify-start",
+            )}
+          >
+            <span className="w-5 h-5 bg-on-primary rounded-full shadow-sm block" />
+          </button>
+        </div>
+        <div className="flex items-center gap-[var(--space-1)]">
+          {/* Up/Down reorder buttons */}
+          <button
+            type="button"
+            aria-label={`Naikkan pertanyaan ${field.label}`}
+            className="p-2 text-text-muted hover:text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
+            onClick={() => onMoveUp(index)}
+            disabled={isFirst}
+            aria-disabled={isFirst}
+          >
+            <ChevronUp aria-hidden="true" className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Turunkan pertanyaan ${field.label}`}
+            className="p-2 text-text-muted hover:text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
+            onClick={() => onMoveDown(index)}
+            disabled={isLast}
+            aria-disabled={isLast}
+          >
+            <ChevronDown aria-hidden="true" className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Ubah pertanyaan ${field.label}`}
+            className="p-2 text-text-muted hover:text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
+            onClick={() => onEdit(index)}
+          >
+            <Pencil aria-hidden="true" className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Hapus pertanyaan ${field.label}`}
+            className="p-2 text-danger hover:text-danger-hover hover:bg-danger-bg rounded-lg transition-colors"
+            onClick={() => onRemove(index)}
+          >
+            <Trash aria-hidden="true" className="size-5" />
+          </button>
+        </div>
       </div>
     </li>
   );
@@ -184,6 +218,7 @@ function SortableRow({
  * Naik/Turun (keyboard tetap dapat dipakai tanpa seret). Maksimal 10
  * pertanyaan, `field` unik dibuat otomatis. Saat `locked` (D-11) seluruh
  * kontrol edit disembunyikan dan hanya daftar yang tampil.
+ * Design-stitch exact match: docs/design-stitch/penyelenggara/P-13_buat-acara/desktop-langkah-3/index.html
  */
 export function DynamicFormBuilder({
   value,
@@ -213,17 +248,28 @@ export function DynamicFormBuilder({
     onChange(arrayMove(value, from, to));
   }
 
-  function move(index: number, direction: -1 | 1) {
-    const target = index + direction;
-    if (target < 0 || target >= value.length) return;
-
-    const next = [...value];
-    [next[index], next[target]] = [next[target]!, next[index]!];
-    onChange(next);
-  }
-
   function remove(index: number) {
     onChange(value.filter((_, current) => current !== index));
+  }
+
+  function moveUp(index: number) {
+    if (index <= 0) return;
+    const newValue = [...value];
+    const moved = newValue.splice(index, 1)[0];
+    if (moved) {
+      newValue.splice(index - 1, 0, moved);
+      onChange(newValue);
+    }
+  }
+
+  function moveDown(index: number) {
+    if (index >= value.length - 1) return;
+    const newValue = [...value];
+    const moved = newValue.splice(index, 1)[0];
+    if (moved) {
+      newValue.splice(index + 1, 0, moved);
+      onChange(newValue);
+    }
   }
 
   function openNew() {
@@ -318,8 +364,15 @@ export function DynamicFormBuilder({
         </Alert>
       ) : null}
 
+      {/* Counter display - always show except when locked */}
+      {!locked && (
+        <p className="font-small text-small text-text-muted text-right" aria-live="polite">
+          {value.length} dari {MAX_FORM_QUESTIONS} pertanyaan
+        </p>
+      )}
+
       {value.length === 0 ? (
-        <p className="text-small text-text-muted">
+        <p className="font-small text-small text-text-muted">
           Belum ada pertanyaan tambahan. Pendaftar hanya mengisi data akun.
         </p>
       ) : locked ? (
@@ -334,10 +387,10 @@ export function DynamicFormBuilder({
                 className="size-4 shrink-0 text-text-subtle"
               />
               <div className="min-w-0">
-                <p className="truncate text-small font-semibold text-text">
+                <p className="truncate font-small font-semibold text-text">
                   {field.label}
                 </p>
-                <p className="text-micro text-text-subtle">
+                <p className="font-micro text-micro text-text-subtle">
                   {FIELD_TYPE_LABELS[field.type]}
                   {field.required ? " · Wajib" : " · Opsional"}
                 </p>
@@ -357,17 +410,18 @@ export function DynamicFormBuilder({
           >
             <ul
               aria-label="Pertanyaan pendaftaran"
-              className="flex flex-col gap-2"
+              className="flex flex-col gap-[var(--space-3)]"
             >
               {value.map((field, index) => (
                 <SortableRow
                   key={field.field}
                   field={field}
                   index={index}
-                  total={value.length}
-                  onMove={move}
                   onEdit={openEdit}
                   onRemove={remove}
+                  onMoveUp={moveUp}
+                  onMoveDown={moveDown}
+                  total={value.length}
                 />
               ))}
             </ul>
@@ -375,124 +429,143 @@ export function DynamicFormBuilder({
         </DndContext>
       )}
 
+      {/* Editor panel - render whenever editor is open, regardless of value.length */}
       {editor ? (
-        <div className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-border bg-canvas p-[var(--space-4)]">
-          <p className="text-body font-semibold text-text">
-            {editor.index === -1 ? "Pertanyaan baru" : "Ubah pertanyaan"}
-          </p>
-
-          <div className="flex flex-col gap-[var(--space-1)]">
-            <label
-              htmlFor={`${idPrefix}-label`}
-              className="text-label font-semibold text-text"
-            >
-              Label
-            </label>
-            <input
-              id={`${idPrefix}-label`}
-              value={editor.label}
-              maxLength={120}
-              onChange={(event) =>
-                setEditor({ ...editor, label: event.target.value })
-              }
-              aria-invalid={editor.error ? true : undefined}
-              className="h-11 w-full rounded-[var(--radius-lg)] border border-border-strong bg-surface px-[var(--space-3)] text-body text-text focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-col gap-[var(--space-1)]">
-            <label
-              htmlFor={`${idPrefix}-type`}
-              className="text-label font-semibold text-text"
-            >
-              Tipe
-            </label>
-            <select
-              id={`${idPrefix}-type`}
-              value={editor.type}
-              onChange={(event) =>
-                setEditor({
-                  ...editor,
-                  type: event.target.value as DynamicFormFieldType,
-                })
-              }
-              className="h-11 w-full rounded-[var(--radius-lg)] border border-border-strong bg-surface px-[var(--space-3)] text-body text-text focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-            >
-              {Object.entries(FIELD_TYPE_LABELS).map(([type, label]) => (
-                <option key={type} value={type}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {editor.type === "dropdown" ? (
-            <div className="flex flex-col gap-[var(--space-1)]">
-              <label
-                htmlFor={`${idPrefix}-options`}
-                className="text-label font-semibold text-text"
-              >
-                Opsi (satu per baris)
-              </label>
-              <textarea
-                id={`${idPrefix}-options`}
-                value={editor.optionsText}
-                rows={4}
-                onChange={(event) =>
-                  setEditor({ ...editor, optionsText: event.target.value })
-                }
-                className="w-full rounded-[var(--radius-lg)] border border-border-strong bg-surface p-[var(--space-3)] text-body text-text focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-              />
+        <div className="mt-[var(--space-4)] p-[var(--space-4)] rounded-xl bg-surface-container-low flex flex-col gap-[var(--space-4)]" id="add-question-panel">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-[var(--space-2)]">
+              <span className="w-2 h-2 rounded-full bg-primary-container" />
+              <span className="font-h4 text-h4 text-on-surface">
+                {editor.index === -1 ? "Pertanyaan Baru" : "Ubah Pertanyaan"}
+              </span>
             </div>
-          ) : null}
-
-          <label className="flex items-center gap-[var(--space-2)] text-small text-text">
-            <input
-              type="checkbox"
-              checked={editor.required}
-              onChange={(event) =>
-                setEditor({ ...editor, required: event.target.checked })
-              }
-              className="size-4 rounded border-border-strong text-primary"
-            />
-            Wajib diisi
-          </label>
-
-          {editor.error ? (
-            <p role="alert" className="text-small text-danger-ink">
-              {editor.error}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap gap-[var(--space-2)]">
-            <Button type="button" onClick={saveEditor}>
-              Simpan pertanyaan
-            </Button>
-            <Button
+            <span className="font-micro text-micro text-text-subtle uppercase tracking-wider">Konfigurasi Kolom</span>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-4)] items-end">
+            <div className="lg:col-span-6 flex flex-col gap-1.5">
+              <label className="font-label text-label text-on-surface" htmlFor={`${idPrefix}-label`}>Label</label>
+              <input
+                id={`${idPrefix}-label`}
+                value={editor.label}
+                maxLength={120}
+                onChange={(event) =>
+                  setEditor({ ...editor, label: event.target.value })
+                }
+                aria-invalid={editor.error ? true : undefined}
+                className="h-11 px-[var(--space-4)] rounded-lg bg-surface text-body font-body text-on-surface placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                placeholder="Contoh: Portofolio atau Link CV"
+              />
+              {editor.error && editor.error.includes("Label") && (
+                <p className="font-small text-small text-danger" role="alert">
+                  {editor.error}
+                </p>
+              )}
+            </div>
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label className="font-label text-label text-on-surface" htmlFor={`${idPrefix}-type`}>Tipe</label>
+              <div className="relative">
+                <select
+                  id={`${idPrefix}-type`}
+                  value={editor.type}
+                  onChange={(event) =>
+                    setEditor({
+                      ...editor,
+                      type: event.target.value as DynamicFormFieldType,
+                    })
+                  }
+                  className="w-full h-11 px-[var(--space-4)] pr-10 appearance-none rounded-lg bg-surface text-body font-body text-on-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                >
+                  {Object.entries(FIELD_TYPE_LABELS).map(([type, label]) => (
+                    <option key={type} value={type}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-subtle text-[20px]">
+                  expand_more
+                </span>
+              </div>
+              {editor.error && (editor.error.includes("Pilihan") || editor.error.includes("Opsi")) && (
+                <p className="font-small text-small text-danger" role="alert">
+                  {editor.error}
+                </p>
+              )}
+            </div>
+            {editor.type === "dropdown" && (
+              <div className="lg:col-span-12 flex flex-col gap-1.5">
+                <label
+                  className="font-label text-label text-on-surface"
+                  htmlFor={`${idPrefix}-options`}
+                >
+                  Opsi (satu per baris)
+                </label>
+                <textarea
+                  id={`${idPrefix}-options`}
+                  value={editor.optionsText}
+                  onChange={(event) =>
+                    setEditor({ ...editor, optionsText: event.target.value })
+                  }
+                  rows={4}
+                  className="h-28 px-[var(--space-4)] py-[var(--space-3)] rounded-lg bg-surface text-body font-body text-on-surface placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container resize-none"
+                  placeholder="Contoh: S, M, L, XL"
+                />
+              </div>
+            )}
+            <div className="lg:col-span-2 flex flex-col gap-1.5 justify-center">
+              <span className="font-label text-label text-on-surface">Keharusan</span>
+              <label className="h-11 px-[var(--space-4)] rounded-lg bg-surface shadow-sm flex items-center justify-between cursor-pointer select-none">
+                <span className="font-small text-small text-text-muted">Wajib diisi</span>
+                <input
+                  checked={editor.required}
+                  className="sr-only peer"
+                  id={`${idPrefix}-required`}
+                  type="checkbox"
+                  onChange={(event) =>
+                    setEditor({ ...editor, required: event.target.checked })
+                  }
+                />
+                <div className="w-9 h-5 bg-surface-container-highest peer-checked:bg-primary-container rounded-full relative transition-colors p-0.5">
+                  <div className="w-4 h-4 bg-on-primary rounded-full transition-transform peer-checked:translate-x-4" />
+                </div>
+              </label>
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-[var(--space-2)] pt-[var(--space-2)]">
+            <button
               type="button"
-              variant="ghost"
+              className="h-11 px-[var(--space-4)] rounded-lg text-text-muted hover:text-on-surface font-label text-label font-semibold hover:bg-surface-container transition-colors"
               onClick={() => setEditor(null)}
+              id="cancel-add-btn"
+              aria-label="Batal"
             >
               Batal
-            </Button>
+            </button>
+            <button
+              type="button"
+              className="h-11 px-[var(--space-6)] rounded-lg bg-primary-container hover:bg-primary-hover text-on-primary font-label text-label font-semibold shadow-sm transition-colors flex items-center gap-[var(--space-2)]"
+              onClick={saveEditor}
+              aria-label="Simpan pertanyaan"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span>Simpan pertanyaan</span>
+            </button>
           </div>
         </div>
       ) : null}
 
       {locked ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-          <p className="text-small text-text-muted" role="status">
-            {value.length} dari {MAX_FORM_QUESTIONS} pertanyaan.
-          </p>
-          <Button
+        <div className="flex items-center">
+          <button
             type="button"
-            variant="secondary"
+            className="inline-flex items-center gap-[var(--space-2)] h-11 px-[var(--space-4)] rounded-lg bg-surface text-on-surface font-label text-label font-semibold shadow-sm hover:bg-surface-container-low transition-colors"
+            id="toggle-add-btn"
             onClick={openNew}
             disabled={value.length >= MAX_FORM_QUESTIONS || Boolean(editor)}
+            aria-label="Tambah pertanyaan"
           >
-            <Plus aria-hidden="true" className="size-4" />
-            Tambah pertanyaan
-          </Button>
+            <span className="material-symbols-outlined text-[20px] text-primary-ink" aria-hidden="true">add</span>
+            <span>Tambah pertanyaan</span>
+          </button>
         </div>
       )}
     </div>

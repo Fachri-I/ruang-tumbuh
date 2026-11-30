@@ -8,6 +8,8 @@ import {
 import {
   LoaderCircle,
   CheckCircle2,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useCallback } from "react";
@@ -26,6 +28,10 @@ export function OrganizerSignupForm() {
   const router = useRouter();
   const mutation = useSignupOrganizer();
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Password visibility state
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
   const {
     register,
@@ -246,20 +252,35 @@ export function OrganizerSignupForm() {
           <label htmlFor="org-password" className="text-[13.5px] font-semibold text-[#0F172A]">
             Kata Sandi
           </label>
-          <input
-            {...register("password")}
-            id="org-password"
-            type="password"
-            maxLength={100}
-            placeholder="Minimal 8 karakter"
-            autoComplete="new-password"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.password
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
-            aria-invalid={errors.password ? true : undefined}
-          />
+          <div className="relative">
+            <input
+              {...register("password")}
+              id="org-password"
+              type={showPassword ? "text" : "password"}
+              maxLength={100}
+              placeholder="Minimal 8 karakter"
+              autoComplete="new-password"
+              className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] pr-11 text-[14px] outline-none transition-colors ${
+                errors.password
+                  ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
+                  : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              }`}
+              aria-invalid={errors.password ? true : undefined}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 rounded"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? (
+                <EyeOff className="size-5" aria-hidden="true" />
+              ) : (
+                <Eye className="size-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.password && (
             <p className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
               {errors.password.message}
@@ -271,20 +292,35 @@ export function OrganizerSignupForm() {
           <label htmlFor="org-password-confirm" className="text-[13.5px] font-semibold text-[#0F172A]">
             Konfirmasi Kata Sandi
           </label>
-          <input
-            {...register("passwordConfirm")}
-            id="org-password-confirm"
-            type="password"
-            maxLength={100}
-            placeholder="Ulangi kata sandi"
-            autoComplete="new-password"
-            className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] text-[14px] outline-none transition-colors ${
-              errors.passwordConfirm
-                ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
-                : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-            }`}
-            aria-invalid={errors.passwordConfirm ? true : undefined}
-          />
+          <div className="relative">
+            <input
+              {...register("passwordConfirm")}
+              id="org-password-confirm"
+              type={showPasswordConfirm ? "text" : "password"}
+              maxLength={100}
+              placeholder="Ulangi kata sandi"
+              autoComplete="new-password"
+              className={`h-[46px] w-full border rounded-[10px] bg-white px-[16px] pr-11 text-[14px] outline-none transition-colors ${
+                errors.passwordConfirm
+                  ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/20"
+                  : "border-[#E2E8F0] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              }`}
+              aria-invalid={errors.passwordConfirm ? true : undefined}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 rounded"
+              onClick={() => setShowPasswordConfirm((prev) => !prev)}
+              aria-label={showPasswordConfirm ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              aria-pressed={showPasswordConfirm}
+            >
+              {showPasswordConfirm ? (
+                <EyeOff className="size-5" aria-hidden="true" />
+              ) : (
+                <Eye className="size-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           {errors.passwordConfirm && (
             <p className="flex items-center gap-[4px] text-[13px] text-[#B91C1C]">
               {errors.passwordConfirm.message}

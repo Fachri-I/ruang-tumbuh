@@ -37,7 +37,10 @@ describe("AdminAnalyticsService", () => {
 
     const result = await service.dailySignups({ days: 7 }, NOW);
 
-    expect(analytics.snapshot).toHaveBeenCalledWith("2026-10-23", "2026-10-29");
+    // Dipanggil 2x: periode saat ini + periode sebelumnya
+    expect(analytics.snapshot).toHaveBeenCalledTimes(2);
+    expect(analytics.snapshot).toHaveBeenNthCalledWith(1, "2026-10-23", "2026-10-29");
+    expect(analytics.snapshot).toHaveBeenNthCalledWith(2, "2026-10-16", "2026-10-22");
     expect(redis.setex).toHaveBeenCalledWith(
       "analytics:daily-signups:v1:d7:2026-10-29",
       60,
@@ -49,6 +52,10 @@ describe("AdminAnalyticsService", () => {
       timezone: "Asia/Jakarta",
     });
     expect(result.series).toHaveLength(7);
+    // Memiliki previousTotals untuk perhitungan trend
+    expect(result.previousTotals).toBeDefined();
+    expect(result.previousTotals?.newStudents).toBeDefined();
+    expect(result.previousTotals?.newOrganizers).toBeDefined();
   });
 
   it("mengembalikan cache tanpa menyentuh database", async () => {
@@ -83,8 +90,10 @@ describe("AdminAnalyticsService", () => {
 
     const result = await service.dailySignups({ days: 30 }, NOW);
 
-    expect(analytics.snapshot).toHaveBeenCalledTimes(1);
+    // Dipanggil 2x: periode saat ini + periode sebelumnya
+    expect(analytics.snapshot).toHaveBeenCalledTimes(2);
     expect(result.totals.totalStudents).toBe(40);
+    expect(result.previousTotals).toBeDefined();
   });
 
   it("tetap membalas hasil saat cache gagal ditulis", async () => {
@@ -94,6 +103,7 @@ describe("AdminAnalyticsService", () => {
     const result = await service.dailySignups({ days: 30 }, NOW);
 
     expect(result.series).toHaveLength(30);
+    expect(result.previousTotals).toBeDefined();
   });
 
   it("memperlakukan cache rusak sebagai cache miss", async () => {
@@ -101,6 +111,7 @@ describe("AdminAnalyticsService", () => {
 
     await service.dailySignups({ days: 7 }, NOW);
 
-    expect(analytics.snapshot).toHaveBeenCalledTimes(1);
+    // Dipanggil 2x: periode saat ini + periode sebelumnya
+    expect(analytics.snapshot).toHaveBeenCalledTimes(2);
   });
 });

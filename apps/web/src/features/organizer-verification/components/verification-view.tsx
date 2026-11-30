@@ -1,6 +1,5 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/feedback/alert";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -37,6 +36,7 @@ function VerificationSkeleton() {
 /**
  * P-11 (FRONTEND 3.1, CSR): status verifikasi organisasi dari A-20, form
  * unggah A-22/A-21, dan riwayat pengajuan.
+ * Desktop: max-w-[720px], Mobile: max-w-[375px] mx-auto
  */
 export function VerificationView() {
   const verificationQuery = useVerification();
@@ -46,25 +46,19 @@ export function VerificationView() {
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
+      className="mx-auto w-full max-w-[720px] px-[var(--gutter)] py-[var(--space-8)] lg:px-0"
     >
       <header className="flex flex-col gap-[var(--space-2)]">
-        <span
-          aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-[var(--radius-full)] bg-primary-soft text-primary-ink"
-        >
-          <ShieldCheck className="size-6" />
-        </span>
-        <h1 className="text-h1 font-bold tracking-tight text-text">
+        <h1 className="font-h1 text-h1 text-[#0F172A]">
           Verifikasi organisasi
         </h1>
-        <p className="max-w-2xl text-body text-text-muted">
+        <p className="max-w-2xl font-body text-body text-text-muted">
           Unggah dokumen legalitas organisasi agar dapat membuat dan menerbitkan
           acara.
         </p>
       </header>
 
-      <div className="mt-[var(--space-6)] flex max-w-[760px] flex-col gap-[var(--space-6)]">
+      <div className="mt-[var(--space-4)] flex flex-col gap-[var(--space-6)]">
         {submitted ? (
           <Alert tone="success" title="Pengajuan terkirim">
             Dokumen berhasil dikirim. Admin akan meninjau pengajuan Anda.

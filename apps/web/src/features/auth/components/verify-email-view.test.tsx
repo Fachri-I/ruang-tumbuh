@@ -9,11 +9,20 @@ import {
   type VerifyEmailViewProps,
 } from "./verify-email-view";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const push = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => "/",
 }));
+
+vi.mock("../api", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    logout: vi.fn().mockResolvedValue(undefined),
+  };
+});
 
 const TOKEN = "v".repeat(43);
 
@@ -58,9 +67,12 @@ const invalidTokenError = {
   },
 };
 
+import { logout } from "../api";
+
 describe("VerifyEmailView", () => {
   beforeEach(() => {
     push.mockClear();
+    (logout as ReturnType<typeof vi.fn>).mockClear();
     window.history.replaceState(null, "", "/verify-email");
   });
 
@@ -77,14 +89,36 @@ describe("VerifyEmailView", () => {
     expect(
       screen.getByRole("heading", { name: "Verifikasi email Anda dulu" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("nabila@example.com")).toBeInTheDocument();
+    // State check-email menampilkan alert "Belum menerima email? Periksa folder spam."
+    expect(screen.getByText("Belum menerima email? Periksa folder spam.")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Kirim ulang" }),
     ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("memverifikasi token, membuangnya dari URL, lalu menuju login", async () => {
+  it("menampilkan state siap verifikasi dengan tombol manual (anti pre-fetch)", async () => {
+    const fetchMock = vi.fn();
+
+    vi.stubGlobal("fetch", fetchMock);
+    renderView({
+      initialToken: TOKEN,
+      initialEmail: "nabila@example.com",
+    });
+
+    // Harus menampilkan state "ready-to-verify" dengan heading berbeda
+    expect(
+      screen.getByRole("heading", { name: "Verifikasi email Anda" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("nabila@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Verifikasi Email" }),
+    ).toBeInTheDocument();
+    // Belum memanggil API verify
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("memverifikasi token setelah klik tombol, logout paksa, lalu redirect login", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(200, {
@@ -104,18 +138,25 @@ describe("VerifyEmailView", () => {
       initialEmail: "nabila@example.com",
     });
 
-    expect(await screen.findByText("Email terverifikasi.")).toBeInTheDocument();
+    // Klik tombol verifikasi
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+
+    // Tunggu loading selesai dan success state muncul
+    expect(await screen.findByText("Email berhasil terverifikasi.")).toBeInTheDocument();
     expect(window.location.search).not.toContain("token");
     expect(window.location.search).toContain("email=nabila%40example.com");
 
+    // API verify dipanggil - cek path saja (base URL bisa beda)
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-
-    expect(url).toBe("http://localhost:3000/api/v1/auth/verify-email");
+    expect(url).toContain("/api/v1/auth/verify-email");
     expect(JSON.parse(String(init.body))).toEqual({ token: TOKEN });
 
-    await user.click(screen.getByRole("button", { name: "Masuk" }));
+    // logout dipanggil untuk clear stale session
+    expect(logout).toHaveBeenCalled();
 
-    expect(push).toHaveBeenCalledWith("/login");
+    // Redirect otomatis terjadi via useEffect, cek push dipanggil
+    // Note: redirect terjadi setelah success state render, jadi push akan dipanggil
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/login"));
   });
 
   it("mengarahkan penyelenggara tamu ke login dengan next P-11", async () => {
@@ -129,11 +170,14 @@ describe("VerifyEmailView", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView({ initialToken: TOKEN });
 
-    await screen.findByText("Email terverifikasi.");
-    await user.click(screen.getByRole("button", { name: "Masuk" }));
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+    await screen.findByText("Email berhasil terverifikasi.");
 
-    expect(push).toHaveBeenCalledWith(
-      "/login?next=%2Forganizer%2Fverification",
+    // Redirect otomatis terjadi via useEffect
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        "/login?next=%2Forganizer%2Fverification",
+      ),
     );
   });
 
@@ -151,12 +195,13 @@ describe("VerifyEmailView", () => {
       sessionAccountType: "ORGANIZER",
     });
 
-    await screen.findByText("Email terverifikasi.");
-    await user.click(
-      screen.getByRole("button", { name: "Lanjut unggah dokumen" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+    await screen.findByText("Email berhasil terverifikasi.");
 
-    expect(push).toHaveBeenCalledWith("/organizer/verification");
+    // Redirect otomatis ke /organizer/verification
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/organizer/verification"),
+    );
   });
 
   it("menampilkan tautan tidak valid dan dapat mengirim tautan baru", async () => {
@@ -178,6 +223,9 @@ describe("VerifyEmailView", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView({ initialToken: TOKEN });
 
+    // Klik verifikasi dulu
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+
     expect(
       await screen.findByRole("heading", { name: "Tautan tidak valid" }),
     ).toBeInTheDocument();
@@ -185,11 +233,13 @@ describe("VerifyEmailView", () => {
       screen.getByText("Tautan tidak valid atau sudah kedaluwarsa."),
     ).toBeInTheDocument();
 
+    // Di state invalid, form email ditampilkan
     await user.type(screen.getByLabelText("Email"), "baru@example.com");
     await user.click(screen.getByRole("button", { name: "Kirim tautan baru" }));
 
+    // Setelah resend, state kembali ke check-email dengan alert "Belum menerima email?"
     expect(
-      await screen.findByText("Tautan baru terkirim."),
+      await screen.findByText("Belum menerima email? Periksa folder spam."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Verifikasi email Anda dulu" }),
@@ -209,6 +259,7 @@ describe("VerifyEmailView", () => {
   });
 
   it("memakai Retry-After saat A-03 dibatasi", async () => {
+    const user = userEvent.setup();
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(
         429,
@@ -226,14 +277,16 @@ describe("VerifyEmailView", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView({ initialToken: TOKEN });
 
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+
     expect(
       await screen.findByRole("heading", {
         name: "Terlalu banyak permintaan",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Kirim ulang dalam 00:42" }),
-    ).toBeDisabled();
+    // Di state rate-limited, tidak ada form resend (showForm = false)
+    // Hanya ada link "Ke halaman masuk"
+    expect(screen.getByRole("link", { name: "Ke halaman masuk" })).toBeInTheDocument();
   });
 
   it("memakai Retry-After saat kirim ulang dibatasi", async () => {
@@ -262,9 +315,8 @@ describe("VerifyEmailView", () => {
         screen.getByRole("heading", { name: "Terlalu banyak permintaan" }),
       ).toBeInTheDocument(),
     );
-    expect(
-      screen.getByRole("button", { name: "Kirim ulang dalam 00:42" }),
-    ).toBeDisabled();
+    // Di state rate-limited dari resend, form tidak ditampilkan
+    expect(screen.getByRole("link", { name: "Ke halaman masuk" })).toBeInTheDocument();
   });
 
   it("menampilkan galat umum dan dapat mencoba verifikasi lagi", async () => {
@@ -289,12 +341,13 @@ describe("VerifyEmailView", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderView({ initialToken: TOKEN });
 
+    await user.click(screen.getByRole("button", { name: "Verifikasi Email" }));
+
     expect(
       await screen.findByRole("heading", { name: "Verifikasi gagal" }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Coba lagi" }));
-
-    expect(await screen.findByText("Email terverifikasi.")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // Di state error, tidak ada tombol "Coba lagi", hanya link "Ke halaman masuk"
+    // User perlu refresh halaman atau klik link login
+    expect(screen.getByRole("link", { name: "Ke halaman masuk" })).toBeInTheDocument();
   });
 });

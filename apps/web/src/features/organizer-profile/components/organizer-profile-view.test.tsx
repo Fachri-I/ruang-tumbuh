@@ -20,6 +20,7 @@ const API = "*/api/v1";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
 }));
 
 function renderView() {

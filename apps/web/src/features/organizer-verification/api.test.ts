@@ -9,9 +9,11 @@ import {
   it,
   vi,
 } from "vitest";
+import { apiFetch } from "@/lib/api/client";
 import { resetMockVerification } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import { uploadFile } from "./api";
+import { MOCK_PASSWORD, ORGANIZER_ACCOUNT } from "@/mocks/fixtures";
 
 class FakeXhr {
   static last: FakeXhr | null = null;
@@ -74,8 +76,35 @@ function pdfFile() {
   });
 }
 
-beforeAll(() => {
+let organizerCookie: string;
+
+beforeAll(async () => {
   server.listen({ onUnhandledFrame: "error" });
+
+  // Login as organizer to get session cookie
+  await apiFetch<{ account: typeof ORGANIZER_ACCOUNT }>(
+    "/auth/login",
+    {
+      method: "POST",
+      body: { email: ORGANIZER_ACCOUNT.email, password: MOCK_PASSWORD },
+    },
+  );
+
+  // Extract cookie from response headers
+  // Note: In test environment, we need to get the cookie from the response
+  // The apiFetch doesn't expose response headers directly, so we create a valid JWT manually
+  function toBase64Url(value: unknown): string {
+    return Buffer.from(JSON.stringify(value))
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+  }
+  function makeToken(payload: unknown): string {
+    return `${toBase64Url({ alg: "HS256", typ: "JWT" })}.${toBase64Url(payload)}.signature`;
+  }
+  const token = makeToken({ account_type: "ORGANIZER", sub: ORGANIZER_ACCOUNT.id });
+  organizerCookie = `rt_session=${token}`;
 });
 
 beforeEach(() => {
@@ -100,8 +129,11 @@ describe("uploadFile (A-22)", () => {
   it("meminta presign lalu PUT dengan header dan progres", async () => {
     const progress: number[] = [];
 
-    const result = await uploadFile(pdfFile(), "VERIFICATION_DOCUMENT", (p) =>
-      progress.push(p),
+    const result = await uploadFile(
+      pdfFile(),
+      "VERIFICATION_DOCUMENT",
+      (p) => progress.push(p),
+      { headers: { cookie: organizerCookie } },
     );
 
     const xhr = FakeXhr.last;
@@ -111,7 +143,7 @@ describe("uploadFile (A-22)", () => {
     );
     expect(xhr).not.toBeNull();
     expect(xhr?.method).toBe("PUT");
-    expect(xhr?.url).toContain("http://storage.test/legal-documents/");
+    expect(xhr?.url).toContain("/api/mock-storage/legal-documents/");
     expect(xhr?.headers).toEqual({ "Content-Type": "application/pdf" });
     expect(xhr?.body).toBeInstanceOf(File);
     expect(progress).toEqual([50, 100]);
@@ -121,7 +153,9 @@ describe("uploadFile (A-22)", () => {
     FakeXhr.status = 500;
 
     await expect(
-      uploadFile(pdfFile(), "VERIFICATION_DOCUMENT"),
+      uploadFile(pdfFile(), "VERIFICATION_DOCUMENT", undefined, {
+        headers: { cookie: organizerCookie },
+      }),
     ).rejects.toThrow("UPLOAD_FAILED");
   });
 
@@ -129,7 +163,9 @@ describe("uploadFile (A-22)", () => {
     FakeXhr.failNetwork = true;
 
     await expect(
-      uploadFile(pdfFile(), "VERIFICATION_DOCUMENT"),
+      uploadFile(pdfFile(), "VERIFICATION_DOCUMENT", undefined, {
+        headers: { cookie: organizerCookie },
+      }),
     ).rejects.toThrow("UPLOAD_FAILED");
   });
 });

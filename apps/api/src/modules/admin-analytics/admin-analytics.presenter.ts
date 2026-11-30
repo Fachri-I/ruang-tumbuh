@@ -1,5 +1,5 @@
 import type { AnalyticsSnapshot } from "./admin-analytics.repository.js";
-import { dateSeries, JAKARTA_TIMEZONE } from "./jakarta-date.js";
+import { addDays, dateSeries, JAKARTA_TIMEZONE } from "./jakarta-date.js";
 
 export interface DailySignupPointDto {
   date: string;
@@ -16,6 +16,11 @@ export interface DailySignupsDto {
     totalStudents: number;
     pendingVerifications: number;
   };
+  /** Data periode sebelumnya untuk perhitungan trend. */
+  previousTotals?: {
+    newStudents: number;
+    newOrganizers: number;
+  };
 }
 
 /**
@@ -26,6 +31,7 @@ export function toDailySignupsDto(
   snapshot: AnalyticsSnapshot,
   days: number,
   to: string,
+  previousSnapshot?: AnalyticsSnapshot,
 ): DailySignupsDto {
   const dates = dateSeries(to, days);
   const byDate = new Map(snapshot.daily.map((row) => [row.date, row]));
@@ -49,7 +55,7 @@ export function toDailySignupsDto(
     0,
   );
 
-  return {
+  const dto: DailySignupsDto = {
     range: { from: dates[0] ?? to, to, timezone: JAKARTA_TIMEZONE },
     series,
     totals: {
@@ -59,4 +65,26 @@ export function toDailySignupsDto(
       pendingVerifications: snapshot.pendingVerifications,
     },
   };
+
+  // Hitung totals periode sebelumnya jika tersedia
+  if (previousSnapshot) {
+    const prevDates = dateSeries(addDays(to, -days), days);
+    const prevByDate = new Map(previousSnapshot.daily.map((row) => [row.date, row]));
+
+    const prevNewStudents = prevDates.reduce(
+      (total, date) => total + (prevByDate.get(date)?.students ?? 0),
+      0,
+    );
+    const prevNewOrganizers = prevDates.reduce(
+      (total, date) => total + (prevByDate.get(date)?.organizers ?? 0),
+      0,
+    );
+
+    dto.previousTotals = {
+      newStudents: prevNewStudents,
+      newOrganizers: prevNewOrganizers,
+    };
+  }
+
+  return dto;
 }

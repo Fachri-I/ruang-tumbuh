@@ -175,11 +175,14 @@ export function AppShell({ variant, identity, children }: AppShellProps) {
   const isKatalogPath = pathname.startsWith("/student/katalog");
   const isProfilePath = pathname.startsWith("/student/profile");
   const isEventDetailPath = pathname.startsWith("/student/events");
-  const hideMobileHeader = isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath);
+  // Organizer variant: hide header on ALL mobile pages (they have their own custom headers/greeting rows)
+  const isOrganizerPath = pathname.startsWith("/organizer");
+  const hideMobileHeader = isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath || isOrganizerPath);
+  // Bottom nav stays visible for organizer pages on mobile
   const hideMobileBottomNav = isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath);
 
   return (
-    <div className="min-h-[100dvh] bg-canvas">
+    <div className="min-h-[100dvh] bg-canvas overflow-x-hidden">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-[var(--space-3)] focus:left-[var(--space-3)] focus:z-60 focus:rounded-[var(--radius-lg)] focus:bg-primary focus:px-[var(--space-4)] focus:py-[var(--space-2)] focus:text-body focus:font-semibold focus:text-on-primary"
@@ -216,9 +219,11 @@ function AppHeader({
   const isKatalogPath = pathname.startsWith("/student/katalog");
   const isProfilePath = pathname.startsWith("/student/profile");
   const isEventDetailPath = pathname.startsWith("/student/events");
+  // Organizer variant: hide header on ALL mobile pages (they have their own custom headers/greeting rows)
+  const isOrganizerPath = pathname.startsWith("/organizer");
 
-  // Hide AppHeader on mobile for registrations, katalog, profile, and event detail pages (they have their own custom headers)
-  if (isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath)) {
+  // Hide AppHeader on mobile for registrations, katalog, profile, event detail, and ALL organizer pages
+  if (isMobile && (isRegistrationsPath || isKatalogPath || isProfilePath || isEventDetailPath || isOrganizerPath)) {
     return null;
   }
   const profileHref = PROFILE_HREF[variant];

@@ -8,6 +8,7 @@ export interface AppConfig {
   adminOrigin: string;
   cookiePublic: string;
   cookieAdmin: string;
+  cookieDomain?: string | null;
   secretPublic: string;
   secretAdmin: string;
   sessionTtlPublicSeconds: number;
@@ -18,6 +19,7 @@ export interface AppConfig {
   smtpUrl: string | null;
   resendApiKey: string | null;
   s3Endpoint: string | null;
+  s3PresignEndpoint?: string | null;
   s3Region: string;
   s3AccessKeyId: string | null;
   s3SecretAccessKey: string | null;
@@ -77,6 +79,7 @@ export function createAppConfig(
     ),
     cookiePublic: env.COOKIE_NAME_PUBLIC ?? "rt_session",
     cookieAdmin: env.COOKIE_NAME_ADMIN ?? "rt_admin",
+    cookieDomain: env.COOKIE_DOMAIN || null,
     secretPublic,
     secretAdmin,
     sessionTtlPublicSeconds:
@@ -88,6 +91,7 @@ export function createAppConfig(
     smtpUrl: env.SMTP_URL ?? null,
     resendApiKey: env.RESEND_API_KEY || null,
     s3Endpoint: env.S3_ENDPOINT || null,
+    s3PresignEndpoint: env.S3_PRESIGN_ENDPOINT || null,
     s3Region: env.S3_REGION ?? "us-east-1",
     s3AccessKeyId: env.S3_ACCESS_KEY_ID || null,
     s3SecretAccessKey: env.S3_SECRET_ACCESS_KEY || null,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { EventSummary } from "@/lib/types/contracts";
@@ -93,5 +93,20 @@ describe("EventCard", () => {
 
     // Poster selalu gradien kategori, bukan next/image
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("menyimpan dan mengganti status favorit saat tombol bookmark diklik", () => {
+    render(<EventCard event={EVENT} />);
+
+    const bookmarkBtn = screen.getByRole("button", {
+      name: "Simpan ke favorit",
+    });
+    expect(bookmarkBtn).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(bookmarkBtn);
+
+    expect(
+      screen.getByRole("button", { name: "Hapus dari favorit" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 });

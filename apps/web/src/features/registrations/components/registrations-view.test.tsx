@@ -116,8 +116,32 @@ function renderView() {
   return render(<RegistrationsView />, { wrapper: Wrapper });
 }
 
-async function tablist() {
-  return screen.findByRole("tablist", { name: "Filter status pendaftaran" });
+// Helper to scope queries to desktop section (avoids duplicates from mobile version)
+// Use getAllByTestId and take first since StrictMode may render twice
+async function desktopSection(): Promise<HTMLElement> {
+  const sections = await screen.findAllByTestId("desktop-registrations");
+  return sections[0]!;
+}
+
+async function desktopTablist(): Promise<HTMLElement> {
+  const section = await desktopSection();
+  return within(section).findByRole("tablist", { name: "Filter status pendaftaran" });
+}
+
+// Helper to find text in desktop section only
+async function findDesktopText(text: string): Promise<HTMLElement> {
+  const section = await desktopSection();
+  return within(section).findByText(text);
+}
+
+function getDesktopText(text: string): HTMLElement {
+  const sections = screen.getAllByTestId("desktop-registrations");
+  return within(sections[0]!).getByText(text);
+}
+
+function queryDesktopText(text: string): HTMLElement | null {
+  const sections = screen.getAllByTestId("desktop-registrations");
+  return within(sections[0]!).queryByText(text);
 }
 
 beforeAll(() => {
@@ -140,14 +164,19 @@ afterAll(() => {
 
 describe("RegistrationsView (P-08)", () => {
   it("menampilkan tab berhitung dan kartu semua status", async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({ data: STUDENT_ACCOUNT }),
+      ),
+    );
     seedAllStatuses();
     renderView();
 
     expect(
-      await screen.findByRole("heading", { name: "Pendaftaran saya" }),
+      await findDesktopText("Pendaftaran saya"),
     ).toBeInTheDocument();
 
-    const tabs = await tablist();
+    const tabs = await desktopTablist();
 
     await waitFor(() =>
       expect(
@@ -156,65 +185,80 @@ describe("RegistrationsView (P-08)", () => {
     );
 
     expect(
-      await screen.findByText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
+      await findDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Workshop Desain Poster dengan Figma"),
+      getDesktopText("Workshop Desain Poster dengan Figma"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Open Recruitment Panitia PKKMB 2027"),
+      getDesktopText("Open Recruitment Panitia PKKMB 2027"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Bakti Sosial Lingkungan Kampus"),
+      getDesktopText("Bakti Sosial Lingkungan Kampus"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Kuota prioritas angkatan 2024."),
+      getDesktopText("Kuota prioritas angkatan 2024."),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: "Lihat tiket" })).toHaveAttribute(
+    // Links and buttons are in RegistrationRow which is in desktop section
+    const section = await desktopSection();
+    expect(within(section).getByRole("link", { name: "Lihat tiket" })).toHaveAttribute(
       "href",
       `/student/registrations/${REGISTERED_REGISTRATION.id}`,
     );
-    expect(screen.getByRole("link", { name: "Daftar lagi" })).toHaveAttribute(
+    expect(within(section).getByRole("link", { name: "Daftar lagi" })).toHaveAttribute(
       "href",
       `/events/${CANCELLED_EVENT.id}`,
     );
-    expect(screen.getAllByRole("button", { name: "Batalkan" })).toHaveLength(2);
+    expect(within(section).getAllByRole("button", { name: "Batalkan" })).toHaveLength(2);
   });
 
   it("memfilter tab dan menampilkan keadaan kosong per filter", async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({ data: STUDENT_ACCOUNT }),
+      ),
+    );
     const user = userEvent.setup();
     seedMockRegistration(PENDING_REGISTRATION);
     renderView();
 
-    await screen.findByText("Seminar Karier: Jalur Beasiswa Luar Negeri");
+    await findDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri");
 
+    const tabs = await desktopTablist();
     await user.click(
-      within(await tablist()).getByRole("tab", { name: /Ditolak/ }),
+      within(tabs).getByRole("tab", { name: /Ditolak/ }),
     );
 
     expect(
-      await screen.findByText("Tidak ada pendaftaran dengan status ini"),
+      await findDesktopText("Tidak ada pendaftaran dengan status ini"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
+      queryDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Lihat semua" }));
+    const section = await desktopSection();
+    await user.click(within(section).getByRole("button", { name: "Lihat semua" }));
 
     expect(
-      await screen.findByText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
+      await findDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri"),
     ).toBeInTheDocument();
   });
 
   it("membatalkan pendaftaran lewat dialog lalu menawarkan daftar lagi", async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({ data: STUDENT_ACCOUNT }),
+      ),
+    );
     const user = userEvent.setup();
     seedMockRegistration(PENDING_REGISTRATION);
     renderView();
 
-    await screen.findByText("Seminar Karier: Jalur Beasiswa Luar Negeri");
+    await findDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri");
 
-    await user.click(screen.getByRole("button", { name: "Batalkan" }));
+    const section = await desktopSection();
+    await user.click(within(section).getByRole("button", { name: "Batalkan" }));
 
     const dialog = await screen.findByRole("dialog");
     await user.click(
@@ -222,12 +266,10 @@ describe("RegistrationsView (P-08)", () => {
     );
 
     expect(
-      await screen.findByText("Pendaftaran dibatalkan."),
+      await findDesktopText("Pendaftaran dibatalkan."),
     ).toBeInTheDocument();
 
-    const card = screen
-      .getByText("Seminar Karier: Jalur Beasiswa Luar Negeri")
-      .closest("article");
+    const card = getDesktopText("Seminar Karier: Jalur Beasiswa Luar Negeri").closest("article");
 
     if (!card) throw new Error("Kartu pendaftaran tidak ditemukan.");
 
@@ -238,6 +280,11 @@ describe("RegistrationsView (P-08)", () => {
   });
 
   it("menampilkan alasan acara dibatalkan tanpa aksi tiket", async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({ data: STUDENT_ACCOUNT }),
+      ),
+    );
     const cancelledEvent: EventDetailFixture = {
       ...eventById(SEMINAR_ID),
       id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
@@ -255,15 +302,17 @@ describe("RegistrationsView (P-08)", () => {
 
     renderView();
 
-    expect(await screen.findByText("Acara dibatalkan")).toBeInTheDocument();
+    expect(await findDesktopText("Acara dibatalkan")).toBeInTheDocument();
     expect(
-      screen.getByText("Ruangan dipakai untuk kegiatan lain."),
+      getDesktopText("Ruangan dipakai untuk kegiatan lain."),
     ).toBeInTheDocument();
+
+    const section = await desktopSection();
     expect(
-      screen.queryByRole("link", { name: "Lihat tiket" }),
+      within(section).queryByRole("link", { name: "Lihat tiket" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Batalkan" }),
+      within(section).queryByRole("button", { name: "Batalkan" }),
     ).not.toBeInTheDocument();
   });
 
@@ -279,15 +328,18 @@ describe("RegistrationsView (P-08)", () => {
     renderView();
 
     expect(
-      await screen.findByText("Verifikasi email Anda dulu"),
+      await findDesktopText("Verifikasi email Anda dulu"),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("Belum ada pendaftaran"),
+      await findDesktopText("Belum ada pendaftaran"),
     ).toBeInTheDocument();
   });
 
   it("menampilkan galat A-16 dengan tombol coba lagi", async () => {
     server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({ data: STUDENT_ACCOUNT }),
+      ),
       http.get(`${API}/student/registrations`, () =>
         HttpResponse.json(
           {
@@ -304,9 +356,11 @@ describe("RegistrationsView (P-08)", () => {
 
     renderView();
 
-    expect(await screen.findByText("Gagal memuat data")).toBeInTheDocument();
+    expect(await findDesktopText("Gagal memuat data")).toBeInTheDocument();
+
+    const section = await desktopSection();
     expect(
-      screen.getByRole("button", { name: "Coba lagi" }),
+      within(section).getByRole("button", { name: "Coba lagi" }),
     ).toBeInTheDocument();
   });
 });

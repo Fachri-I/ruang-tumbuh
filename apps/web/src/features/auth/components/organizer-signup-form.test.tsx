@@ -10,6 +10,7 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => "/",
 }));
 
 function renderForm() {
@@ -110,7 +111,8 @@ describe("OrganizerSignupForm", () => {
     await user.click(screen.getByRole("button", { name: /Daftar & Verifikasi Email/i }));
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const callArgs = fetchMock.mock.calls[0];
+    const body = JSON.parse(callArgs?.[1]?.body as string);
     expect(body.name).toBe("BEM Fakultas Teknik");
     expect(body.email).toBe("bem@kampus.ac.id");
     expect(body.password).toBe("Tumbuh#2026");

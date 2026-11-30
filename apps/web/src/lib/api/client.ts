@@ -36,13 +36,29 @@ function apiBaseUrl(): string {
 }
 
 /** Host admin untuk header x-forwarded-host (client-side). */
-function adminHostHeader(): string | undefined {
-  return process.env.NEXT_PUBLIC_ADMIN_HOST;
+function adminHostHeader(): string {
+  if (process.env.NEXT_PUBLIC_ADMIN_HOST) {
+    return process.env.NEXT_PUBLIC_ADMIN_HOST;
+  }
+  if (typeof window !== "undefined" && window.location.hostname.startsWith("admin.")) {
+    return window.location.hostname;
+  }
+  return "admin.localhost";
 }
 
 /** Origin admin untuk OriginGuard CSRF (client-side). */
-function adminOriginHeader(): string | undefined {
-  return process.env.NEXT_PUBLIC_ADMIN_ORIGIN;
+function adminOriginHeader(): string {
+  if (process.env.NEXT_PUBLIC_ADMIN_ORIGIN) {
+    return process.env.NEXT_PUBLIC_ADMIN_ORIGIN;
+  }
+  if (typeof window !== "undefined") {
+    if (window.location.hostname.startsWith("admin.")) {
+      return window.location.origin;
+    }
+    const port = window.location.port ? `:${window.location.port}` : "";
+    return `http://admin.localhost${port}`;
+  }
+  return "http://admin.localhost:3002";
 }
 
 export function toQueryString(query?: QueryRecord): string {
@@ -73,9 +89,14 @@ export function apiUrl(path: string, query?: QueryRecord): string {
  * Saat request lewat Next.js proxy (same-origin), browser tidak otomatis
  * menyertakan header `Origin`, jadi kami sertakan secara manual.
  */
-function originHeader(): string | undefined {
-  const origin = process.env.NEXT_PUBLIC_WEB_ORIGIN;
-  return origin ? origin : undefined;
+function originHeader(): string {
+  if (process.env.NEXT_PUBLIC_WEB_ORIGIN) {
+    return process.env.NEXT_PUBLIC_WEB_ORIGIN;
+  }
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return "http://localhost:3002";
 }
 
 export async function apiFetch<T>(
@@ -90,12 +111,12 @@ export async function apiFetch<T>(
     ...(hasBody ? { "Content-Type": "application/json" } : {}),
     // OriginGuard butuh Origin header untuk non-GET (CSRF protection, S-02)
     ...(method !== "GET"
-      ? options.admin && adminOriginHeader()
-        ? { Origin: adminOriginHeader()! }
-        : { Origin: originHeader() ?? "" }
+      ? options.admin
+        ? { Origin: adminOriginHeader() }
+        : { Origin: originHeader() }
       : {}),
     // HostGuard butuh x-forwarded-host untuk route admin (A-35, A-37)
-    ...(options.admin && adminHostHeader() ? { "x-forwarded-host": adminHostHeader()! } : {}),
+    ...(options.admin ? { "x-forwarded-host": adminHostHeader() } : {}),
     ...options.headers,
   };
 

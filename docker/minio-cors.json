@@ -1,9 +1,9 @@
 {
   "CORSRules": [
     {
-      "AllowedOrigins": ["http://localhost:3000", "http://admin.localhost:3000"],
-      "AllowedMethods": ["GET", "HEAD", "PUT"],
-      "AllowedHeaders": ["Content-Type", "Content-Length", "Range"],
+      "AllowedOrigins": ["*"],
+      "AllowedMethods": ["GET", "HEAD", "PUT", "POST", "DELETE"],
+      "AllowedHeaders": ["*"],
       "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"],
       "MaxAgeSeconds": 3000
     }

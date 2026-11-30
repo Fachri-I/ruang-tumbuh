@@ -22,6 +22,7 @@ import { EventWizardView } from "./event-wizard-view";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => "/",
 }));
 
 vi.mock("next/link", () => ({

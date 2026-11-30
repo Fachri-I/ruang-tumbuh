@@ -17,6 +17,7 @@ const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
+  usePathname: () => "/",
 }));
 
 function renderForm(next?: string | null) {
@@ -150,7 +151,7 @@ describe("LoginForm", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 
-    expect(url).toBe("http://localhost:3000/api/v1/auth/login");
+    expect(url).toBe("http://localhost:4000/api/v1/auth/login");
     expect(JSON.parse(String(init.body))).toEqual({
       email: STUDENT_ACCOUNT.email,
       password: MOCK_PASSWORD,

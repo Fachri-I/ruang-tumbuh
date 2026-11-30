@@ -68,6 +68,10 @@ export interface DailySignupsFixture {
     totalStudents: number;
     pendingVerifications: number;
   };
+  previousTotals?: {
+    newStudents: number;
+    newOrganizers: number;
+  };
 }
 
 export const MOCK_PASSWORD = "Rahasia#2026";
@@ -233,9 +237,26 @@ export function verificationSubmissionFixture(
   };
 }
 
-/** A-20 bawaan MSW: penyelenggara terverifikasi email, belum mengunggah. */
+/** A-20 bawaan MSW: penyelenggara terverifikasi email, sudah APPROVED. */
 export const ORGANIZER_VERIFICATION: OrganizerVerificationFixture = {
-  verificationState: "NOT_SUBMITTED",
+  verificationState: "APPROVED",
+  emailVerified: true,
+  canSubmit: false,
+  current: verificationSubmissionFixture({
+    status: "APPROVED",
+    reviewedAt: "2026-10-28T04:00:00.000Z",
+  }),
+  history: [],
+  limits: {
+    maxFiles: VERIFICATION_LIMITS.maxFiles,
+    maxFileSizeBytes: VERIFICATION_LIMITS.maxFileSizeBytes,
+    allowedMimeTypes: [...VERIFICATION_LIMITS.allowedMimeTypes],
+  },
+};
+
+/** A-20 bawaan MSW: penyelenggara PENDING (belum upload dokumen). */
+export const PENDING_ORGANIZER_VERIFICATION: OrganizerVerificationFixture = {
+  verificationState: "PENDING",
   emailVerified: true,
   canSubmit: true,
   current: null,
@@ -428,6 +449,16 @@ export function dailySignupsFor(days: number): DailySignupsFixture {
     organizers: index % 3,
   }));
 
+  const newStudents = series.reduce((total, point) => total + point.students, 0);
+  const newOrganizers = series.reduce(
+    (total, point) => total + point.organizers,
+    0,
+  );
+
+  // Simulasi data periode sebelumnya (sekitar 80% dari periode saat ini)
+  const previousNewStudents = Math.round(newStudents * 0.8);
+  const previousNewOrganizers = Math.round(newOrganizers * 0.8);
+
   return {
     range: {
       from: dates[0] ?? DAILY_END_DATE,
@@ -436,13 +467,14 @@ export function dailySignupsFor(days: number): DailySignupsFixture {
     },
     series,
     totals: {
-      newStudents: series.reduce((total, point) => total + point.students, 0),
-      newOrganizers: series.reduce(
-        (total, point) => total + point.organizers,
-        0,
-      ),
+      newStudents,
+      newOrganizers,
       totalStudents: 1820,
       pendingVerifications: 48,
+    },
+    previousTotals: {
+      newStudents: previousNewStudents,
+      newOrganizers: previousNewOrganizers,
     },
   };
 }

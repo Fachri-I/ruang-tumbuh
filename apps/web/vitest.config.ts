@@ -22,7 +22,7 @@ export default defineConfig({
     env: {
       // MSW di Node memerlukan URL absolut; di browser nilai ini kosong
       // sehingga request relatif ke origin web.
-      NEXT_PUBLIC_API_BASE_URL: "http://localhost:3000",
+      NEXT_PUBLIC_API_BASE_URL: "http://localhost:4000",
     },
     coverage: {
       provider: "v8",

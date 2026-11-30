@@ -1,8 +1,7 @@
 import type { EventCategory } from "@ruang-tumbuh/shared";
 
 /**
- * Label dan kelas token kategori acara (UIUX 3.1). Kelas memakai token
- * `--color-cat-*` sehingga tidak ada nilai warna mentah di komponen.
+ * Label dan kelas token kategori acara (UIUX 3.1).
  */
 
 export const CATEGORY_LABELS: Record<EventCategory, string> = {
@@ -13,17 +12,16 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
 };
 
 export const CATEGORY_BADGE_CLASS: Record<EventCategory, string> = {
-  SEMINAR: "bg-cat-seminar-bg text-cat-seminar-ink",
-  WORKSHOP: "bg-cat-workshop-bg text-cat-workshop-ink",
-  KEPANITIAAN: "bg-cat-kepanitiaan-bg text-cat-kepanitiaan-ink",
-  LAINNYA: "bg-cat-lainnya-bg text-cat-lainnya-ink",
+  SEMINAR: "bg-[#DBEAFE] text-[#1D4ED8]",
+  WORKSHOP: "bg-[#F3E8FF] text-[#7E22CE]",
+  KEPANITIAAN: "bg-[#FFEDD5] text-[#C2410C]",
+  LAINNYA: "bg-[#E2E8F0] text-[#334155]",
 };
 
 /** Gradien poster pengganti saat `posterUrl` bernilai `null`. */
 export const CATEGORY_GRADIENT_CLASS: Record<EventCategory, string> = {
-  SEMINAR: "bg-linear-to-br from-cat-seminar-from to-cat-seminar-to",
-  WORKSHOP: "bg-linear-to-br from-cat-workshop-from to-cat-workshop-to",
-  KEPANITIAAN:
-    "bg-linear-to-br from-cat-kepanitiaan-from to-cat-kepanitiaan-to",
-  LAINNYA: "bg-linear-to-br from-cat-lainnya-from to-cat-lainnya-to",
+  SEMINAR: "bg-gradient-to-br from-[#2563EB] to-[#1E40AF]",
+  WORKSHOP: "bg-gradient-to-br from-[#9333EA] to-[#6B21A8]",
+  KEPANITIAAN: "bg-gradient-to-br from-[#C2410C] to-[#9A3412]",
+  LAINNYA: "bg-gradient-to-br from-[#475569] to-[#1E293B]",
 };

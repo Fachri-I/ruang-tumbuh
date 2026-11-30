@@ -28,9 +28,11 @@ describe("SessionService", () => {
 
     expect(issued.cookieName).toBe("rt_session");
     expect(issued.maxAgeSeconds).toBe(7 * 24 * 60 * 60);
+    // Test environment is not production, so secure should be false
+    // In production (NODE_ENV=production), secure would be true
     expect(issued.cookieOptions).toEqual({
       httpOnly: true,
-      secure: true,
+      secure: false,
       sameSite: "lax",
       path: "/",
       maxAge: 7 * 24 * 60 * 60,

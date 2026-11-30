@@ -10,6 +10,7 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
+  usePathname: () => "/",
 }));
 
 function renderForm() {
@@ -116,7 +117,7 @@ describe("StudentSignupForm", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 
-    expect(url).toBe("http://localhost:3000/api/v1/auth/signup/student");
+    expect(url).toBe("http://localhost:4000/api/v1/auth/signup/student");
     expect(init.method).toBe("POST");
     // API expects: fullName, email, nim (null), password
     const body = JSON.parse(String(init.body));

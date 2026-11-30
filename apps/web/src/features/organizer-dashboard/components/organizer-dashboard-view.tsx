@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
@@ -57,32 +59,47 @@ function DashboardSkeleton() {
  * P-19 dasbor penyelenggara (FRONTEND 3.1, CSR). Sapaan memakai sesi A-07,
  * angka dan acara terbaru berasal dari A-23. Penyelenggara belum `APPROVED`
  * dialihkan layout ke P-11 sebelum halaman ini dirender (D-20).
+ * Client-side fallback: jika sesi menunjukkan status bukan APPROVED, redirect ke verifikasi.
+ * Design-stitch exact match: docs/design-stitch/penyelenggara/P-19_dasbor-penyelenggara/
  */
 export function OrganizerDashboardView() {
+  const router = useRouter();
   const session = useSession();
   const dashboard = useOrganizerDashboard();
   const displayName = session.data?.displayName ?? "Penyelenggara";
+
+  // Client-side safeguard: jika server-side guard lolos tapi sesi menunjukkan
+  // verificationState !== "APPROVED", redirect ke halaman verifikasi.
+  // Ini mencegah infinite loop jika ada mismatch antara session dan API status.
+  useEffect(() => {
+    if (session.data && session.data.accountType === "ORGANIZER") {
+      const vState = session.data.verificationState;
+      if (vState !== null && vState !== "APPROVED") {
+        router.replace("/organizer/verification");
+      }
+    }
+  }, [session.data, router]);
 
   return (
     <main
       id="main"
       className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
     >
-      <header className="flex flex-col gap-[var(--space-4)] sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-[var(--space-2)]">
-          <h1 className="text-h1 font-bold tracking-tight text-text">
+      {/* Greeting Row - Desktop & Mobile */}
+      <header className="flex flex-col gap-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between mb-space-2xl">
+        <div className="flex flex-col gap-[var(--space-2)] min-w-0">
+          <h1 className="font-h1 text-h1 font-bold text-on-surface truncate sm:text-h1">
             Halo, {displayName}
           </h1>
-          <p className="max-w-2xl text-body text-text-muted">
-            Pantau acara, pendaftar, dan seleksi yang menunggu tindakan Anda.
-          </p>
         </div>
         <Link
           href="/organizer/events/new"
-          className={buttonVariants({ className: "shrink-0" })}
+          className="inline-flex items-center justify-center gap-space-sm bg-primary-container hover:bg-primary-hover text-on-primary font-h4 text-h4 px-space-xl py-space-sm rounded-xl min-h-[44px] transition-colors shadow-sm cursor-pointer shrink-0"
         >
-          <Plus aria-hidden="true" className="size-5" />
-          Buat acara
+          <span className="material-symbols-outlined text-[20px] leading-none" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>
+            add
+          </span>
+          <span>+ Buat acara</span>
         </Link>
       </header>
 
@@ -110,7 +127,7 @@ export function OrganizerDashboardView() {
               <section aria-labelledby="recent-events-heading">
                 <h2
                   id="recent-events-heading"
-                  className="text-h2 font-bold tracking-tight text-text"
+                  className="font-h2 text-h2 font-bold text-on-surface mb-space-lg"
                 >
                   Acara terbaru
                 </h2>

@@ -1,13 +1,21 @@
 import {
+  CreateBucketCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
+  PutBucketCorsCommand,
   PutObjectCommand,
   type S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleInit,
+} from "@nestjs/common";
 import type { UploadPurpose } from "@ruang-tumbuh/shared";
 import { APP_CONFIG, type AppConfig } from "../../config/app-config.js";
 import { DomainError } from "../../common/errors/domain-error.js";
@@ -20,6 +28,7 @@ import {
 } from "./upload-rules.js";
 
 export const S3_CLIENT = Symbol("S3_CLIENT");
+export const S3_PRESIGN_CLIENT = Symbol("S3_PRESIGN_CLIENT");
 
 export type S3ClientLike = Pick<S3Client, "send">;
 
@@ -139,13 +148,81 @@ function isNotFound(error: unknown): boolean {
  * sebelum objek boleh dirujuk (A-21, A-25, A-27).
  */
 @Injectable()
-export class StorageService {
+export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
+  private readonly presignClient: S3ClientLike | null;
+  private readonly config: AppConfig;
 
   constructor(
     @Inject(S3_CLIENT) private readonly client: S3ClientLike | null,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+    @Inject(S3_PRESIGN_CLIENT)
+    presignClientOrConfig: S3ClientLike | AppConfig | null,
+    @Inject(APP_CONFIG) maybeConfig?: AppConfig,
+  ) {
+    if (maybeConfig) {
+      this.presignClient = presignClientOrConfig as S3ClientLike | null;
+      this.config = maybeConfig;
+    } else {
+      this.presignClient = client;
+      this.config = presignClientOrConfig as AppConfig;
+    }
+  }
+
+  async onModuleInit(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    try {
+      await this.ensureBucketsAndCors();
+    } catch (error) {
+      this.logger.warn(
+        `[storage_init_skipped] ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  /**
+   * Memastikan bucket poster dan legalitas tersedia serta CORS dikonfigurasi
+   * agar unggahan langsung dari peramban (browser) tidak ditolak kebijakan CORS.
+   */
+  async ensureBucketsAndCors(): Promise<void> {
+    const client = this.client;
+    if (!client) {
+      return;
+    }
+
+    for (const bucket of [this.config.s3BucketPosters, this.config.s3BucketLegal]) {
+      try {
+        await client.send(new CreateBucketCommand({ Bucket: bucket }));
+      } catch (error) {
+        const message = String(error);
+        if (!/BucketAlreadyOwnedByYou|BucketAlreadyExists/.test(message)) {
+          this.logger.warn(`[bucket_create_warn] ${bucket}: ${message}`);
+        }
+      }
+
+      try {
+        await client.send(
+          new PutBucketCorsCommand({
+            Bucket: bucket,
+            CORSConfiguration: {
+              CORSRules: [
+                {
+                  AllowedOrigins: ["*"],
+                  AllowedMethods: ["GET", "HEAD", "PUT", "POST", "DELETE"],
+                  AllowedHeaders: ["*"],
+                  ExposeHeaders: ["ETag", "Content-Length", "Content-Range"],
+                  MaxAgeSeconds: 3000,
+                },
+              ],
+            },
+          }),
+        );
+      } catch (error) {
+        this.logger.warn(`[bucket_cors_warn] ${bucket}: ${String(error)}`);
+      }
+    }
+  }
 
   bucketName(kind: UploadBucketKind): string {
     return kind === "posters"
@@ -155,7 +232,7 @@ export class StorageService {
 
   /** A-22: URL unggah 5 menit dengan tipe dan ukuran bertanda tangan. */
   async presignPut(input: PresignPutInput): Promise<PresignedUpload> {
-    const client = this.requireClient();
+    const client = this.requirePresignClient();
     const ttlSeconds = this.config.uploadUrlTtlSeconds;
 
     const uploadUrl = await getSignedUrl(
@@ -183,7 +260,7 @@ export class StorageService {
     objectKey: string,
     options: PresignGetOptions = {},
   ): Promise<string> {
-    const client = this.requireClient();
+    const client = this.requirePresignClient();
     const filename = options.filename?.replace(/[\r\n"]/g, "").trim();
     const command = new GetObjectCommand({
       Bucket: this.config.s3BucketLegal,
@@ -424,6 +501,14 @@ export class StorageService {
     }
 
     return this.client;
+  }
+
+  private requirePresignClient(): S3ClientLike {
+    const client = this.presignClient ?? this.client;
+    if (!client) {
+      throw storageUnavailable();
+    }
+    return client;
   }
 
   private async headObject(

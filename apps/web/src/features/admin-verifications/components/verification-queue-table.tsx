@@ -43,15 +43,15 @@ export function VerificationQueueTable({ items }: VerificationQueueTableProps) {
         <div className="flex min-w-0 items-center gap-[var(--space-3)]">
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-full)] bg-primary-soft text-label font-bold text-primary-ink"
+            className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-full)] bg-primary-soft text-label md:text-small font-bold text-primary-ink"
           >
             {initials(item.organization.name)}
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-body font-semibold text-text">
+            <span className="truncate text-body md:text-h4 font-semibold text-text">
               {item.organization.name}
             </span>
-            <span className="truncate text-small text-text-muted">
+            <span className="truncate text-label md:text-small text-text-muted">
               {item.organization.email}
             </span>
           </span>
@@ -66,13 +66,13 @@ export function VerificationQueueTable({ items }: VerificationQueueTableProps) {
 
         return (
           <span className="flex flex-col gap-[var(--space-1)]">
-            <span className="text-small font-medium text-text">
+            <span className="text-small md:text-body font-medium text-text">
               <DateTime
                 value={reviewed ? item.reviewedAt! : item.createdAt}
                 mode="full"
               />
             </span>
-            <span className="text-micro text-text-subtle">
+            <span className="text-micro md:text-label text-text-subtle">
               {reviewed ? "Diputuskan" : "Diajukan"}
             </span>
             {item.isOverdue ? (
@@ -89,7 +89,7 @@ export function VerificationQueueTable({ items }: VerificationQueueTableProps) {
       key: "documents",
       header: "Berkas",
       cell: (item) => (
-        <span className="inline-flex items-center gap-[var(--space-2)] text-small text-text">
+        <span className="inline-flex items-center gap-[var(--space-2)] text-small md:text-body text-text">
           <FileText
             aria-hidden="true"
             className="size-4 shrink-0 text-text-subtle"
@@ -115,7 +115,7 @@ export function VerificationQueueTable({ items }: VerificationQueueTableProps) {
           className={buttonVariants({
             variant: "secondary",
             size: "sm",
-            className: "whitespace-nowrap",
+            className: "whitespace-nowrap text-label md:text-small",
           })}
         >
           {actionLabel(item.status)}

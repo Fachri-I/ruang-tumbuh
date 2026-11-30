@@ -153,11 +153,22 @@ describe("handler MSW dari kontrak 3.8", () => {
 
   it("A-07 /auth/me mengembalikan Account yang sama", async () => {
     // In MSW node test environment, cookies don't persist between requests.
-    // We manually pass the cookie that the mock login handler sets.
-    const cookie = "rt_session=mock";
+    // We manually pass the cookie with a valid JWT that the mock login handler sets.
+    function toBase64Url(value: unknown): string {
+      return Buffer.from(JSON.stringify(value))
+        .toString("base64")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+    function makeToken(payload: unknown): string {
+      return `${toBase64Url({ alg: "HS256", typ: "JWT" })}.${toBase64Url(payload)}.signature`;
+    }
+    const token = makeToken({ account_type: "STUDENT", sub: STUDENT_ACCOUNT.id });
+    const cookie = `rt_session=${token}`;
     await expect(
       apiFetch<AccountFixture>("/auth/me", {
-        headers: { cookie, "x-mock-account": "student" },
+        headers: { cookie },
       }),
     ).resolves.toEqual({
       data: STUDENT_ACCOUNT,

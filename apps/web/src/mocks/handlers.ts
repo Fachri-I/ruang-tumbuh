@@ -25,6 +25,7 @@ import {
   ORGANIZER_PROFILE,
   ORGANIZER_VERIFICATION,
   PENDING_ORGANIZER_ACCOUNT,
+  PENDING_ORGANIZER_VERIFICATION,
   RATE_LIMITED_EMAIL,
   RESEND_VERIFICATION_MESSAGE,
   STUDENT_ACCOUNT,
@@ -51,6 +52,19 @@ import { REGISTRATION_STATUS_LABELS } from "../lib/format/status-labels";
  * Handler MSW dari kontrak DESIGN_PLAN 3.8. Amplop sukses `{ data }` /
  * `{ data, meta }`, galat `{ error: { code, message, details, requestId } }`.
  */
+
+// Helper functions for JWT token creation (used by both regular and admin login)
+function toBase64Url(value: unknown): string {
+  return Buffer.from(JSON.stringify(value))
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function makeToken(payload: unknown): string {
+  return `${toBase64Url({ alg: "HS256", typ: "JWT" })}.${toBase64Url(payload)}.signature`;
+}
 
 const API = "*/api/v1";
 
@@ -960,7 +974,10 @@ export const handlers = [
     }
 
     // Set session cookie for mock API (mirrors real API behavior)
-    const cookie = `__Host-rt_session=mock; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
+    // Use local cookie name `rt_session` (not `__Host-rt_session`) and a proper JWT
+    // Mock only runs in dev (HTTP), so omit `Secure` flag entirely
+    const token = makeToken({ account_type: account.role, sub: account.id });
+    const cookie = `rt_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
     return HttpResponse.json(
       { data: { account } },
       { headers: { "Set-Cookie": cookie } }
@@ -973,15 +990,43 @@ export const handlers = [
     if (!cookie.includes("rt_session")) {
       return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
     }
-    // In a real scenario, we'd decode the JWT to get the account type.
-    // For mock, we check which test email was used based on a custom header or default to student.
-    // Since MSW browser doesn't easily share cookie state with server, we default to student
-    // but allow override via x-mock-account header for testing.
-    const mockAccountType = request.headers.get("x-mock-account") ?? "student";
-    let account: AccountFixture = STUDENT_ACCOUNT;
-    if (mockAccountType === "organizer") account = ORGANIZER_ACCOUNT;
-    else if (mockAccountType === "pending_organizer") account = PENDING_ORGANIZER_ACCOUNT;
-    return HttpResponse.json({ data: account });
+    // Extract and decode JWT from cookie to get account type
+    const match = cookie.match(/rt_session=([^;]+)/);
+    if (!match || !match[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const token = match[1];
+    // Decode JWT payload (second segment)
+    const segments = token.split(".");
+    if (segments.length < 2 || !segments[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+    try {
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padding = (4 - (base64.length % 4)) % 4;
+      const padded = base64.padEnd(base64.length + padding, "=");
+      // Use Buffer for Node.js compatibility (atob is browser-only)
+      const decoded = typeof atob !== "undefined"
+        ? atob(padded)
+        : Buffer.from(padded, "base64").toString("utf-8");
+      const payload = JSON.parse(decoded) as { account_type?: string; sub?: string };
+      const accountType = payload.account_type;
+      const sub = payload.sub;
+      let account: AccountFixture = STUDENT_ACCOUNT;
+      if (accountType === "ORGANIZER") {
+        // Return specific organizer account based on sub (user ID)
+        if (sub === PENDING_ORGANIZER_ACCOUNT.id) {
+          account = PENDING_ORGANIZER_ACCOUNT;
+        } else {
+          account = ORGANIZER_ACCOUNT;
+        }
+      } else if (accountType === "ADMIN") {
+        account = ADMIN_ACCOUNT;
+      }
+      return HttpResponse.json({ data: account });
+    } catch {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
   }),
 
   http.post(
@@ -989,7 +1034,8 @@ export const handlers = [
     () =>
       new HttpResponse(null, {
         status: 204,
-        headers: { "Set-Cookie": "__Host-rt_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" },
+        // Mock only runs in dev (HTTP), omit Secure flag
+        headers: { "Set-Cookie": "rt_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" },
       }),
   ),
 
@@ -1019,7 +1065,9 @@ export const handlers = [
     }
 
     // Set admin session cookie
-    const cookie = `__Host-rt_admin=mock; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
+    // Mock only runs in dev (HTTP), omit Secure flag
+    const token = makeToken({ account_type: ADMIN_ACCOUNT.role, sub: ADMIN_ACCOUNT.id });
+    const cookie = `rt_admin=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
     return HttpResponse.json(
       { data: { account: ADMIN_ACCOUNT } },
       { headers: { "Set-Cookie": cookie } }
@@ -1031,6 +1079,31 @@ export const handlers = [
     if (!cookie.includes("rt_admin")) {
       return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi admin yang valid");
     }
+    // Extract and decode JWT from cookie
+    const match = cookie.match(/rt_admin=([^;]+)/);
+    if (!match || !match[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi admin yang valid");
+    }
+    const token = match[1];
+    const segments = token.split(".");
+    if (segments.length < 2 || !segments[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+    try {
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padding = (4 - (base64.length % 4)) % 4;
+      const padded = base64.padEnd(base64.length + padding, "=");
+      // Use Buffer for Node.js compatibility (atob is browser-only)
+      const decoded = typeof atob !== "undefined"
+        ? atob(padded)
+        : Buffer.from(padded, "base64").toString("utf-8");
+      const payload = JSON.parse(decoded) as { account_type?: string };
+      if (payload.account_type !== "ADMIN") {
+        return jsonError(403, "FORBIDDEN", "Akses ditolak");
+      }
+    } catch {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
     return HttpResponse.json({ data: ADMIN_ACCOUNT });
   }),
 
@@ -1039,7 +1112,8 @@ export const handlers = [
     () =>
       new HttpResponse(null, {
         status: 204,
-        headers: { "Set-Cookie": "__Host-rt_admin=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" },
+        // Mock only runs in dev (HTTP), omit Secure flag
+        headers: { "Set-Cookie": "rt_admin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" },
       }),
   ),
 
@@ -1321,11 +1395,95 @@ export const handlers = [
     return HttpResponse.json({ data: dailySignupsFor(days) });
   }),
 
-  http.get(`${API}/organizer/verification`, () =>
-    HttpResponse.json({ data: organizerVerification }),
-  ),
+  http.get(`${API}/organizer/verification`, ({ request }) => {
+    // Decode JWT from cookie to determine which organizer is logged in
+    const cookie = request.headers.get("cookie") ?? "";
+    if (!cookie.includes("rt_session")) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const match = cookie.match(/rt_session=([^;]+)/);
+    if (!match || !match[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const token = match[1];
+    const segments = token.split(".");
+    if (segments.length < 2 || !segments[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+    try {
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padding = (4 - (base64.length % 4)) % 4;
+      const padded = base64.padEnd(base64.length + padding, "=");
+      // Use Buffer for Node.js compatibility (atob is browser-only)
+      const decoded = typeof atob !== "undefined"
+        ? atob(padded)
+        : Buffer.from(padded, "base64").toString("utf-8");
+      const payload = JSON.parse(decoded) as { account_type?: string; sub?: string };
+      const accountType = payload.account_type;
+      const sub = payload.sub;
+
+      if (accountType !== "ORGANIZER") {
+        return jsonError(403, "FORBIDDEN", "Akses ditolak");
+      }
+
+      // Return verification data based on organizer account
+      let verification: OrganizerVerificationFixture;
+      if (sub === PENDING_ORGANIZER_ACCOUNT.id) {
+        verification = PENDING_ORGANIZER_VERIFICATION;
+      } else {
+        verification = organizerVerification; // Uses the shared state for APPROVED organizer
+      }
+
+      return HttpResponse.json({ data: verification });
+    } catch {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+  }),
 
   http.post(`${API}/organizer/verification`, async ({ request }) => {
+    // Decode JWT to determine which organizer is submitting
+    const cookie = request.headers.get("cookie") ?? "";
+    if (!cookie.includes("rt_session")) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const match = cookie.match(/rt_session=([^;]+)/);
+    if (!match || !match[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const token = match[1];
+    const segments = token.split(".");
+    if (segments.length < 2 || !segments[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+    let payload: { account_type?: string; sub?: string };
+    try {
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padding = (4 - (base64.length % 4)) % 4;
+      const padded = base64.padEnd(base64.length + padding, "=");
+      // Use Buffer for Node.js compatibility (atob is browser-only)
+      const decoded = typeof atob !== "undefined"
+        ? atob(padded)
+        : Buffer.from(padded, "base64").toString("utf-8");
+      payload = JSON.parse(decoded) as { account_type?: string; sub?: string };
+    } catch {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+
+    const accountType = payload.account_type;
+    const sub = payload.sub;
+
+    if (accountType !== "ORGANIZER") {
+      return jsonError(403, "FORBIDDEN", "Akses ditolak");
+    }
+
+    // Use the correct verification state for this organizer
+    let verification: OrganizerVerificationFixture;
+    if (sub === PENDING_ORGANIZER_ACCOUNT.id) {
+      verification = PENDING_ORGANIZER_VERIFICATION;
+    } else {
+      verification = organizerVerification;
+    }
+
     const body = (await request.json()) as {
       documents?: Array<{
         objectKey: string;
@@ -1335,7 +1493,7 @@ export const handlers = [
       }>;
     };
 
-    if (!organizerVerification.emailVerified) {
+    if (!verification.emailVerified) {
       return jsonError(
         403,
         "EMAIL_NOT_VERIFIED",
@@ -1343,7 +1501,7 @@ export const handlers = [
       );
     }
 
-    if (organizerVerification.verificationState === "PENDING") {
+    if (verification.verificationState === "PENDING") {
       return jsonError(
         409,
         "VERIFICATION_ALREADY_PENDING",
@@ -1352,8 +1510,8 @@ export const handlers = [
     }
 
     if (
-      organizerVerification.verificationState === "REJECTED" ||
-      organizerVerification.verificationState === "APPROVED"
+      verification.verificationState === "REJECTED" ||
+      verification.verificationState === "APPROVED"
     ) {
       return jsonError(
         409,
@@ -2216,6 +2374,50 @@ export const handlers = [
   ),
 
   http.post(`${API}/organizer/uploads/presign`, async ({ request }) => {
+    // Decode JWT from cookie to determine which organizer is uploading
+    const cookie = request.headers.get("cookie") ?? "";
+    if (!cookie.includes("rt_session")) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const match = cookie.match(/rt_session=([^;]+)/);
+    if (!match || !match[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Tidak ada sesi yang valid");
+    }
+    const token = match[1];
+    const segments = token.split(".");
+    if (segments.length < 2 || !segments[1]) {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+    let organizerId = PENDING_ORGANIZER_ACCOUNT.id;
+    let emailVerified = true;
+    try {
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padding = (4 - (base64.length % 4)) % 4;
+      const padded = base64.padEnd(base64.length + padding, "=");
+      // Use Buffer for Node.js compatibility (atob is browser-only)
+      const decoded = typeof atob !== "undefined"
+        ? atob(padded)
+        : Buffer.from(padded, "base64").toString("utf-8");
+      const payload = JSON.parse(decoded) as { account_type?: string; sub?: string };
+      const accountType = payload.account_type;
+      const sub = payload.sub;
+
+      if (accountType !== "ORGANIZER") {
+        return jsonError(403, "FORBIDDEN", "Akses ditolak");
+      }
+
+      // Use the organizer ID from JWT
+      organizerId = sub ?? PENDING_ORGANIZER_ACCOUNT.id;
+      // Check email verified for this specific organizer
+      if (sub === PENDING_ORGANIZER_ACCOUNT.id) {
+        emailVerified = PENDING_ORGANIZER_VERIFICATION.emailVerified;
+      } else {
+        emailVerified = organizerVerification.emailVerified;
+      }
+    } catch {
+      return jsonError(401, "UNAUTHENTICATED", "Sesi tidak valid");
+    }
+
     const body = (await request.json()) as {
       purpose?: "POSTER" | "VERIFICATION_DOCUMENT";
       filename?: string;
@@ -2235,7 +2437,7 @@ export const handlers = [
 
     if (
       body.purpose === "VERIFICATION_DOCUMENT" &&
-      !organizerVerification.emailVerified
+      !emailVerified
     ) {
       return jsonError(
         403,
@@ -2278,16 +2480,25 @@ export const handlers = [
           ? "png"
           : "jpg";
     const prefix = body.purpose === "POSTER" ? "posters" : "legal-documents";
-    const objectKey = `${prefix}/${PENDING_ORGANIZER_ACCOUNT.id}/${crypto.randomUUID()}.${extension}`;
+    const objectKey = `${prefix}/${organizerId}/${crypto.randomUUID()}.${extension}`;
 
     return HttpResponse.json({
       data: {
         objectKey,
-        uploadUrl: `http://storage.test/${objectKey}`,
+        // Use same-origin URL so MSW Service Worker can intercept it
+        uploadUrl: `/api/mock-storage/${objectKey}`,
         method: "PUT",
         headers: { "Content-Type": mimeType },
         expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
       },
     });
+  }),
+
+  // Mock handler for PUT to mock storage (same-origin, interceptable by MSW)
+  http.put("/api/mock-storage/*", async ({ request }) => {
+    // In mock environment, just accept the upload and return success
+    // Read the body to consume it (required for XHR upload progress)
+    await request.arrayBuffer();
+    return new HttpResponse(null, { status: 200 });
   }),
 ];

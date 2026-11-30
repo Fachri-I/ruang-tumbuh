@@ -3,18 +3,20 @@
 import { EmailSchema, type TokenAccountType } from "@ruang-tumbuh/shared";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
 import { loginPath } from "@/lib/auth/guards";
 import { useResendVerification, useVerifyEmail } from "../hooks";
+import { logout } from "../api";
 import { formatCountdown, useCooldown } from "../use-cooldown";
 import { TextField } from "./text-field";
 
 type Phase =
   | { kind: "verifying" }
   | { kind: "check-email" }
+  | { kind: "ready-to-verify"; token: string }
   | { kind: "success"; accountType: TokenAccountType }
   | { kind: "invalid" }
   | { kind: "rate-limited" }
@@ -32,6 +34,7 @@ export interface VerifyEmailViewProps {
 const HEADINGS: Record<Phase["kind"], string> = {
   verifying: "Memverifikasi email",
   "check-email": "Verifikasi email Anda dulu",
+  "ready-to-verify": "Verifikasi email Anda",
   success: "Email terverifikasi",
   invalid: "Tautan tidak valid",
   "rate-limited": "Terlalu banyak permintaan",
@@ -39,10 +42,14 @@ const HEADINGS: Record<Phase["kind"], string> = {
 };
 
 /**
- * P-05 (FRONTEND 9.4): lima keadaan UIUX — periksa email, tautan baru
- * terkirim, berhasil, tautan tidak valid atau kedaluwarsa, dan terlalu banyak
- * permintaan. A-03 dipanggil sekali saat token tersedia; token langsung
- * dihapus dari URL dengan `history.replaceState` (S-05).
+ * P-05 (FRONTEND 9.4): enam keadaan UIUX — periksa email, siap verifikasi,
+ * tautan baru terkirim, berhasil, tautan tidak valid atau kedaluwarsa, dan
+ * terlalu banyak permintaan.
+ *
+ * Perubahan dari auto-verify ke manual verify (tombol "Verifikasi") untuk
+ * mencegah pre-fetch email client mengonsumsi token one-time sebelum user klik.
+ * Setelah verifikasi sukses, logout paksa agar user dapat session baru dengan
+ * emailVerified=true.
  *
  * Komponen ini hanya merender isi kartu verifikasi (form content).
  * Shell split layout (panel biru + header mobile) disediakan `AuthSplitLayout`
@@ -61,14 +68,13 @@ export function VerifyEmailView({
   const verify = useVerifyEmail();
   const resend = useResendVerification();
   const [phase, setPhase] = useState<Phase>(
-    initialToken ? { kind: "verifying" } : { kind: "check-email" },
+    initialToken ? { kind: "ready-to-verify", token: initialToken } : { kind: "check-email" },
   );
   const [email, setEmail] = useState(initialEmail);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
 
   const [cooldown, setCooldown] = useCooldown();
-  const started = useRef(false);
 
   function handleVerifyError(error: unknown) {
     if (
@@ -94,10 +100,48 @@ export function VerifyEmailView({
     });
   }
 
-  useEffect(() => {
-    if (!initialToken || started.current) return;
+  async function handleVerify() {
+    if (phase.kind !== "ready-to-verify") return;
 
-    started.current = true;
+    const token = phase.token;
+    setPhase({ kind: "verifying" });
+
+    try {
+      const result = await verify.mutateAsync({ token });
+      // Set success state DULU agar UI render, baru logout + redirect
+      setPhase({ kind: "success", accountType: result.accountType });
+    } catch (error) {
+      handleVerifyError(error);
+    }
+  }
+
+  // Side effect: setelah success state ter-render, logout dan redirect
+  useEffect(() => {
+    if (phase.kind === "success") {
+      const doLogoutAndRedirect = async () => {
+        await logout();
+        let target: string;
+        // phase.accountType hanya tersedia saat kind === "success"
+        const accountType = phase.accountType as TokenAccountType;
+        if (accountType === "ORGANIZER") {
+          if (sessionAccountType === "ORGANIZER") {
+            target = "/organizer/verification";
+          } else {
+            target = loginPath("/organizer/verification");
+          }
+        } else {
+          // STUDENT
+          target = "/login";
+        }
+        router.push(target);
+      };
+      doLogoutAndRedirect();
+    }
+  }, [phase.kind, phase, sessionAccountType]);
+
+  // Hapus token dari URL saat component mount (S-05)
+  useEffect(() => {
+    if (!initialToken) return;
 
     const url = new URL(window.location.href);
     url.searchParams.delete("token");
@@ -106,13 +150,6 @@ export function VerifyEmailView({
       "",
       `${url.pathname}${url.search}${url.hash}`,
     );
-
-    verify
-      .mutateAsync({ token: initialToken })
-      .then((result) => {
-        setPhase({ kind: "success", accountType: result.accountType });
-      })
-      .catch(handleVerifyError);
   }, [initialToken]);
 
   async function handleResend(event: FormEvent<HTMLFormElement>) {
@@ -149,15 +186,6 @@ export function VerifyEmailView({
     }
   }
 
-  function successTarget(accountType: TokenAccountType): string {
-    if (accountType === "ORGANIZER") {
-      return sessionAccountType === "ORGANIZER"
-        ? "/organizer/verification"
-        : loginPath("/organizer/verification");
-    }
-    return "/login";
-  }
-
   const showEmailInput =
     !email || phase.kind === "invalid" || phase.kind === "rate-limited";
   const resendDisabled = cooldown > 0 || resend.isPending;
@@ -169,6 +197,7 @@ export function VerifyEmailView({
         : "Kirim ulang";
 
   const isSuccess = phase.kind === "success";
+  const isReadyToVerify = phase.kind === "ready-to-verify";
   // Form is only shown for check-email and invalid states (where user needs to input email)
   const showForm = phase.kind === "check-email" || phase.kind === "invalid";
 
@@ -203,7 +232,63 @@ export function VerifyEmailView({
           </p>
         )}
 
-        {/* Success State */}
+        {/* Ready to Verify State - Manual button to prevent pre-fetch consumption */}
+        {isReadyToVerify && (
+          <div className="flex flex-col gap-4">
+            <div
+              className="bg-[#F0F9FF] border border-[#BAE6FD] rounded-xl p-4 flex items-start gap-3"
+              role="status"
+            >
+              <svg
+                className="w-5 h-5 flex-shrink-0 text-[#0369A1] mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+              <p className="font-body text-[14px] text-[#0369A1] font-medium leading-relaxed">
+                Kami telah mengirim tautan verifikasi ke <strong>{email || initialEmail}</strong>. Klik tombol di bawah untuk memverifikasi.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              className="w-full min-h-[44px] rounded-lg font-semibold text-[14px] flex items-center justify-center transition-colors duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white shadow-sm"
+              onClick={handleVerify}
+              disabled={verify.isPending}
+              aria-busy={verify.isPending}
+            >
+              {verify.isPending ? (
+                <>
+                  <svg
+                    aria-hidden="true"
+                    className="size-4 animate-spin mr-2"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                    <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+                  </svg>
+                  Memverifikasi...
+                </>
+              ) : (
+                "Verifikasi Email"
+              )}
+            </Button>
+          </div>
+        )}
+
+        {/* Success State - auto redirect after showing success message */}
         {isSuccess && (
           <div className="flex flex-col gap-4">
             {/* Success Alert - persis design-stitch: bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-4 */}
@@ -228,21 +313,28 @@ export function VerifyEmailView({
               </p>
             </div>
 
-            {/* Action Button */}
-            <Button
-              type="button"
-              className="w-full min-h-[44px] rounded-lg font-semibold text-[14px] flex items-center justify-center transition-colors duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white shadow-sm"
-              onClick={() => router.push(successTarget(phase.accountType))}
-            >
-              {phase.accountType === "ORGANIZER" && sessionAccountType === "ORGANIZER"
-                ? "Lanjut unggah dokumen"
-                : "Masuk ke Akun"}
-            </Button>
+            {/* Redirecting indicator */}
+            <p role="status" className="flex items-center justify-center gap-2 font-body text-body text-text-muted">
+              <svg
+                aria-hidden="true"
+                className="w-5 h-5 animate-spin text-primary"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" />
+              </svg>
+              Mengalihkan...
+            </p>
           </div>
         )}
 
         {/* Check Email / Invalid / Rate Limited / Error States with Form */}
-        {!isSuccess && phase.kind !== "verifying" && (
+        {!isSuccess && !isReadyToVerify && phase.kind !== "verifying" && (
           <div className="flex flex-col gap-4">
             {/* Status Alert */}
             {phase.kind === "check-email" && (

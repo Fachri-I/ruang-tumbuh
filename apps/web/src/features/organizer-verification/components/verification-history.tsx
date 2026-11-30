@@ -1,5 +1,4 @@
 import { DateTime } from "@/components/shared/date-time";
-import { StatusBadge } from "@/components/shared/status-badge";
 import type { VerificationSubmission } from "@/lib/types/contracts";
 import { VerificationDocumentList } from "./verification-document-list";
 
@@ -8,58 +7,99 @@ export interface VerificationHistoryProps {
 }
 
 /**
- * P-11: riwayat pengajuan sebelumnya (terbaru dulu). Berkas lama tetap
- * tercantum walau objeknya sudah dihapus sesuai retensi (D-21).
+ * P-11: riwayat pengajuan sebelumnya (terbaru dulu) - design-stitch exact match.
+ * Timeline style dengan vertical line dan dots untuk setiap status.
  */
 export function VerificationHistory({ history }: VerificationHistoryProps) {
   if (history.length === 0) return null;
 
+  // Map status to dot color
+  const getDotClass = (status: VerificationSubmission["status"]) => {
+    switch (status) {
+      case "PENDING":
+        return "bg-warning-ink ring-4 ring-warning-bg";
+      case "APPROVED":
+        return "bg-success-ink ring-4 ring-success-bg";
+      case "REJECTED":
+        return "bg-danger-ink ring-4 ring-danger-bg";
+      case "NEED_MORE_DOCS":
+        return "bg-info-ink ring-4 ring-info-bg";
+      default:
+        return "bg-success-ink ring-4 ring-success-bg";
+    }
+  };
+
+  const getStatusLabel = (status: VerificationSubmission["status"]) => {
+    switch (status) {
+      case "PENDING":
+        return "Menunggu tinjauan admin";
+      case "APPROVED":
+        return "Terverifikasi";
+      case "REJECTED":
+        return "Ditolak";
+      case "NEED_MORE_DOCS":
+        return "Perlu dokumen tambahan";
+      default:
+        return status;
+    }
+  };
+
   return (
     <section
       aria-labelledby="verification-history-title"
-      className="rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-6)] shadow-sm"
+      className="bg-surface rounded-xl p-6 shadow-sm border border-border flex flex-col"
     >
-      <h2
-        id="verification-history-title"
-        className="text-h3 font-semibold text-text"
-      >
+      <h2 id="verification-history-title" className="font-h4 text-h4 text-[#0F172A] mb-4">
         Riwayat pengajuan
       </h2>
 
-      <ol className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
-        {history.map((submission) => (
-          <li
+      <div className="flex flex-col">
+        {history.map((submission, index) => (
+          <div
             key={submission.id}
-            className="rounded-[var(--radius-lg)] border border-border bg-canvas p-[var(--space-4)]"
+            className="flex gap-4 relative"
+            style={{ paddingBottom: index === history.length - 1 ? 0 : "1.5rem" }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-              <StatusBadge kind="verification" value={submission.status} />
-              <p className="text-small text-text-muted">
-                Diajukan <DateTime value={submission.createdAt} mode="full" />
+            {/* Vertical line - only show if not last item */}
+            {index < history.length - 1 && (
+              <div className="absolute top-2.5 left-[5px] bottom-0 w-[2px] bg-border" />
+            )}
+            {/* Dot */}
+            <div
+              className={`relative z-10 w-3 h-3 rounded-full shrink-0 mt-1 ${getDotClass(submission.status)}`}
+            />
+            {/* Content */}
+            <div className="flex flex-col">
+              <span className="font-small text-small text-text-subtle">
+                {DateTime({ value: submission.createdAt, mode: "full" })}
+              </span>
+              <span className="font-body text-body font-semibold text-[#0F172A] mt-0.5">
+                {getStatusLabel(submission.status)}
+              </span>
+              <p className="font-body text-body text-text-muted mt-0.5">
+                {submission.notes
+                  ? submission.notes
+                  : submission.status === "PENDING"
+                    ? "Dokumen berhasil diajukan dan masuk dalam antrean verifikasi."
+                    : submission.status === "APPROVED"
+                      ? "Dokumen legalitas organisasi Anda telah diverifikasi."
+                      : submission.status === "REJECTED"
+                        ? "Pengajuan verifikasi organisasi Anda ditolak."
+                        : "Dokumen tambahan telah diunggah dan menunggu tinjauan."}
               </p>
+
+              {submission.documents.length > 0 && (
+                <div className="mt-3">
+                  <VerificationDocumentList
+                    documents={submission.documents}
+                    label={`Berkas pengajuan ${submission.id}`}
+                  />
+                </div>
+              )}
             </div>
-
-            {submission.reviewedAt ? (
-              <p className="mt-[var(--space-1)] text-small text-text-muted">
-                Ditinjau <DateTime value={submission.reviewedAt} mode="full" />
-              </p>
-            ) : null}
-
-            {submission.notes ? (
-              <p className="mt-[var(--space-2)] text-small text-text">
-                {submission.notes}
-              </p>
-            ) : null}
-
-            <div className="mt-[var(--space-3)]">
-              <VerificationDocumentList
-                documents={submission.documents}
-                label={`Berkas pengajuan ${submission.id}`}
-              />
-            </div>
-          </li>
+          </div>
         ))}
-      </ol>
+      </div>
     </section>
   );
 }

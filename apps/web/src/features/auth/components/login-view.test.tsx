@@ -7,6 +7,7 @@ import { LoginView } from "./login-view";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => "/",
 }));
 
 function renderView(reason?: string | null) {

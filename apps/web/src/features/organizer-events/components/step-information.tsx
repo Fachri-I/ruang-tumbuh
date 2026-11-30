@@ -1,13 +1,14 @@
 "use client";
 
 import { EVENT_CATEGORY } from "@ruang-tumbuh/shared";
-import { MarkdownContent } from "@/components/shared/markdown-content";
 import { CATEGORY_LABELS } from "@/lib/format/category";
 import { PosterField } from "./poster-field";
 import type { EventStepProps } from "./step-types";
 import {
   describedBy,
   WIZARD_INPUT_CLASS,
+  WIZARD_INPUT_WITH_ICON_CLASS,
+  WIZARD_SELECT_CLASS,
   WIZARD_TEXTAREA_CLASS,
   WizardField,
 } from "./wizard-field";
@@ -19,6 +20,7 @@ export interface StepInformationProps extends EventStepProps {
 /**
  * Langkah 1 P-13: informasi acara. Hanya judul wajib pada draf pertama
  * (D-10); kategori sampai poster boleh menyusul lewat A-27.
+ * Design-stitch exact match: docs/design-stitch/penyelenggara/P-13_buat-acara/desktop-langkah-1/index.html
  */
 export function StepInformation({
   values,
@@ -30,17 +32,18 @@ export function StepInformation({
   return (
     <section
       aria-labelledby="step-information-title"
-      className="flex flex-col gap-[var(--space-5)]"
+      className="flex flex-col gap-[var(--space-6)]"
     >
-      <div className="flex flex-col gap-[var(--space-1)]">
-        <h2 id="step-information-title" className="text-h3 font-bold text-text">
+      <div className="flex flex-col gap-[var(--space-2)]">
+        <h2 id="step-information-title" className="font-h3 text-h3 text-on-surface font-bold">
           Informasi acara
         </h2>
-        <p className="text-body text-text-muted">
+        <p className="font-body text-body text-text-muted">
           Lengkapi detail esensial agar peserta memahami kegiatan Anda.
         </p>
       </div>
 
+      {/* Field 1: Judul */}
       <WizardField
         id="event-title"
         label="Judul acara"
@@ -62,41 +65,51 @@ export function StepInformation({
           })}
           onChange={(event) => onChange("title", event.target.value)}
           className={WIZARD_INPUT_CLASS}
+          placeholder="Masukkan judul acara..."
         />
       </WizardField>
 
+      {/* Field 2: Kategori */}
       <WizardField
         id="event-category"
         label="Kategori"
         error={errors.category}
         hint="Kategori menentukan warna lencana pada katalog."
       >
-        <select
-          id="event-category"
-          value={values.category}
-          disabled={disabled}
-          aria-invalid={errors.category ? true : undefined}
-          aria-describedby={describedBy("event-category", {
-            hint: "Kategori menentukan warna lencana pada katalog.",
-            error: errors.category,
-          })}
-          onChange={(event) =>
-            onChange(
-              "category",
-              event.target.value as EventStepProps["values"]["category"],
-            )
-          }
-          className={WIZARD_INPUT_CLASS}
-        >
-          <option value="">Pilih kategori acara…</option>
-          {EVENT_CATEGORY.map((category) => (
-            <option key={category} value={category}>
-              {CATEGORY_LABELS[category]}
+        <div className="relative flex items-center">
+          <select
+            id="event-category"
+            value={values.category}
+            disabled={disabled}
+            aria-invalid={errors.category ? true : undefined}
+            aria-describedby={describedBy("event-category", {
+              hint: "Kategori menentukan warna lencana pada katalog.",
+              error: errors.category,
+            })}
+            onChange={(event) =>
+              onChange(
+                "category",
+                event.target.value as EventStepProps["values"]["category"],
+              )
+            }
+            className={WIZARD_SELECT_CLASS}
+          >
+            <option className="text-text-subtle" disabled value="">
+              Pilih kategori acara...
             </option>
-          ))}
-        </select>
+            {EVENT_CATEGORY.map((category) => (
+              <option key={category} value={category}>
+                {CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </select>
+          <span className="material-symbols-outlined absolute right-3 pointer-events-none text-text-subtle text-[20px]">
+            expand_more
+          </span>
+        </div>
       </WizardField>
 
+      {/* Field 3: Lokasi atau tautan */}
       <WizardField
         id="event-location"
         label="Lokasi atau tautan"
@@ -104,21 +117,28 @@ export function StepInformation({
         hint="Alamat ruang kegiatan, atau tautan rapat daring (http/https)."
         counter={`${values.location.length}/255`}
       >
-        <input
-          id="event-location"
-          value={values.location}
-          maxLength={255}
-          disabled={disabled}
-          aria-invalid={errors.location ? true : undefined}
-          aria-describedby={describedBy("event-location", {
-            hint: "Alamat ruang kegiatan, atau tautan rapat daring (http/https).",
-            error: errors.location,
-          })}
-          onChange={(event) => onChange("location", event.target.value)}
-          className={WIZARD_INPUT_CLASS}
-        />
+        <div className="relative flex items-center">
+          <span className="material-symbols-outlined absolute left-3 text-text-subtle text-[20px] pointer-events-none">
+            location_on
+          </span>
+          <input
+            id="event-location"
+            value={values.location}
+            maxLength={255}
+            disabled={disabled}
+            aria-invalid={errors.location ? true : undefined}
+            aria-describedby={describedBy("event-location", {
+              hint: "Alamat ruang kegiatan, atau tautan rapat daring (http/https).",
+              error: errors.location,
+            })}
+            onChange={(event) => onChange("location", event.target.value)}
+            className={WIZARD_INPUT_WITH_ICON_CLASS}
+            placeholder="Contoh: Gedung Rektorat Lt. 3 atau tautan Zoom..."
+          />
+        </div>
       </WizardField>
 
+      {/* Field 4: Deskripsi */}
       <WizardField
         id="event-description"
         label="Deskripsi"
@@ -129,7 +149,7 @@ export function StepInformation({
         <textarea
           id="event-description"
           value={values.description}
-          rows={8}
+          rows={5}
           maxLength={10000}
           disabled={disabled}
           aria-invalid={errors.description ? true : undefined}
@@ -139,18 +159,15 @@ export function StepInformation({
           })}
           onChange={(event) => onChange("description", event.target.value)}
           className={WIZARD_TEXTAREA_CLASS}
+          placeholder="Tuliskan deskripsi lengkap acara..."
         />
+        <p className="font-small text-small text-text-subtle flex items-center gap-[var(--space-2)]">
+          <span className="material-symbols-outlined text-[16px] text-text-subtle">info</span>
+          Untuk acara berbayar, tulis instruksi transfer manual di deskripsi.
+        </p>
       </WizardField>
 
-      {values.description.trim().length > 0 ? (
-        <div className="flex flex-col gap-[var(--space-2)] rounded-[var(--radius-xl)] border border-border bg-canvas p-[var(--space-4)]">
-          <p className="text-label font-semibold text-text-subtle">
-            Pratinjau deskripsi
-          </p>
-          <MarkdownContent source={values.description} />
-        </div>
-      ) : null}
-
+      {/* Field 5: Poster */}
       <PosterField
         posterKey={values.posterKey}
         posterUrl={posterUrl}

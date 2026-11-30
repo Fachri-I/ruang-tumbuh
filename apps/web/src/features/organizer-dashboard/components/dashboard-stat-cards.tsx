@@ -1,11 +1,4 @@
 import Link from "next/link";
-import {
-  CalendarCheck,
-  CalendarDays,
-  Clock,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
 import type { OrganizerDashboardCounts } from "@/lib/types/contracts";
 
 export interface DashboardStatCardsProps {
@@ -17,7 +10,11 @@ interface StatCard {
   value: number;
   hint: string;
   href: string;
-  icon: LucideIcon;
+  // Material Symbols icon name
+  icon: string;
+  // Icon background color class for mobile
+  iconBgClass: string;
+  iconColorClass: string;
   /** Kartu "Menunggu seleksi" adalah tautan tindak lanjut (UIUX P-19). */
   action?: string;
 }
@@ -30,6 +27,9 @@ function formatCount(value: number): string {
  * Empat kartu ringkasan P-19 (UIUX 4). Seluruh kartu adalah tautan: tiga
  * mengarah ke daftar acara, sedangkan "Menunggu seleksi" mengarah ke tab
  * acara dibuka agar pendaftar dapat segera ditinjau.
+ * 
+ * Desktop: bg-surface p-5 rounded-xl shadow-sm hover:shadow-md, Material Symbols icon
+ * Mobile: bg-surface rounded-2xl p-4 shadow-sm hover:shadow-md border border-border, icon in colored badge
  */
 export function DashboardStatCards({ counts }: DashboardStatCardsProps) {
   const cards: StatCard[] = [
@@ -38,68 +38,100 @@ export function DashboardStatCards({ counts }: DashboardStatCardsProps) {
       value: counts.totalEvents,
       hint: "Semua acara yang Anda kelola",
       href: "/organizer/events",
-      icon: CalendarDays,
+      icon: "calendar_today",
+      iconBgClass: "bg-slate-50",
+      iconColorClass: "text-slate-600",
     },
     {
       label: "Acara dibuka",
       value: counts.openEvents,
       hint: "Termasuk yang kuotanya penuh",
       href: "/organizer/events?tab=open",
-      icon: CalendarCheck,
+      icon: "event_available",
+      iconBgClass: "bg-emerald-50",
+      iconColorClass: "text-emerald-600",
     },
     {
       label: "Total terdaftar",
       value: counts.totalRegistered,
       hint: "Akumulasi peserta terdaftar",
       href: "/organizer/events",
-      icon: Users,
+      icon: "group",
+      iconBgClass: "bg-blue-50",
+      iconColorClass: "text-blue-600",
     },
     {
       label: "Menunggu seleksi",
       value: counts.pendingSelection,
       hint: "Tinjau pendaftar acara dibuka",
       href: "/organizer/events?tab=open",
-      icon: Clock,
+      icon: "schedule",
+      iconBgClass: "bg-amber-50",
+      iconColorClass: "text-amber-600",
       action: "Tinjau",
     },
   ];
 
   return (
-    <ul className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map((card) => {
-        const Icon = card.icon;
+    <ul
+      className="grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-4 mb-space-3xl"
+      role="list"
+      aria-label="Ringkasan statistik acara"
+    >
+      {cards.map((card) => (
+        <li key={card.label}>
+          <Link
+            href={card.href}
+            className="block bg-surface rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer sm:rounded-2xl sm:p-4 sm:border sm:border-border"
+            aria-label={`${card.label}: ${formatCount(card.value)}`}
+          >
+            {/* Desktop layout: icon next to label */}
+            <div className="flex items-start justify-between gap-[var(--space-2)] hidden sm:flex">
+              <span className="font-label text-label text-text-muted">
+                {card.label}
+              </span>
+              <span
+                className="material-symbols-outlined text-text-subtle text-[22px] shrink-0"
+                style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}
+                aria-hidden="true"
+              >
+                {card.icon}
+              </span>
+            </div>
 
-        return (
-          <li key={card.label}>
-            <Link
-              href={card.href}
-              className="flex h-full flex-col rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-5)] shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <span className="flex items-start justify-between gap-[var(--space-2)]">
-                <span className="text-label font-semibold text-text-muted">
-                  {card.label}
+            {/* Mobile layout: label with icon in colored badge */}
+            <div className="flex items-center justify-between mb-2 sm:hidden">
+              <span className="font-medium text-[13px] text-text-muted">
+                {card.label}
+              </span>
+              <div
+                className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.iconBgClass} ${card.iconColorClass}`}
+                aria-hidden="true"
+              >
+                <span
+                  className="material-symbols-outlined text-[16px]"
+                  style={{ fontVariationSettings: "'FILL' 0, 'wght' 400" }}
+                >
+                  {card.icon}
                 </span>
-                <Icon
-                  aria-hidden="true"
-                  className="size-5 shrink-0 text-text-subtle"
-                  strokeWidth={1.75}
-                />
-              </span>
-              <span className="mt-[var(--space-3)] text-h1 font-bold tracking-tight text-text">
-                {formatCount(card.value)}
-              </span>
-              <span className="mt-[var(--space-1)] flex items-center gap-[var(--space-1)] text-small text-text-subtle">
-                {card.hint}
-                {card.action ? (
-                  <span className="font-semibold text-primary-ink">
-                    · {card.action}
-                  </span>
-                ) : null}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
+              </div>
+            </div>
+
+            <div className="font-h1 text-h1 font-bold text-on-surface leading-tight sm:text-[24px]">
+              {formatCount(card.value)}
+            </div>
+
+            <div className="mt-[var(--space-1)] font-small text-small text-text-subtle sm:font-micro sm:text-micro sm:mt-1">
+              {card.hint}
+              {card.action ? (
+                <span className="font-semibold text-primary-ink ml-1">
+                  · {card.action}
+                </span>
+              ) : null}
+            </div>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

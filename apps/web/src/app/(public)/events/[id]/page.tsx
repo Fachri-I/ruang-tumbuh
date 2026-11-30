@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  HydrationBoundary,
-  QueryClient,
-  dehydrate,
-} from "@tanstack/react-query";
 import { UuidSchema } from "@ruang-tumbuh/shared";
 import { RetryError } from "@/components/feedback/retry-error";
 import {
@@ -12,7 +7,6 @@ import {
   EventDetailContent,
 } from "@/features/catalog/components/event-detail";
 import { RegistrationCard } from "@/features/registrations/components/registration-card";
-import { qk } from "@/lib/api/query-keys";
 import { ApiError } from "@/lib/api/errors";
 import { serverFetch } from "@/lib/api/server";
 import { getServerEnv } from "@/lib/env";
@@ -114,16 +108,9 @@ export async function generateMetadata({
   }
 }
 
-/** Detail acara di-*hydrate* agar `refetch` setelah galat `409` bekerja. */
+/** Direct render RegistrationCard with server event data. */
 function HydratedRegistrationCard({ event }: { event: EventDetail }) {
-  const queryClient = new QueryClient();
-  queryClient.setQueryData(qk.event(event.id), event);
-
-  return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <RegistrationCard eventId={event.id} eventData={event} />
-    </HydrationBoundary>
-  );
+  return <RegistrationCard eventId={event.id} eventData={event} />;
 }
 
 export default async function EventDetailPage({

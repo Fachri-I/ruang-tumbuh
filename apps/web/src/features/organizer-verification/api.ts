@@ -57,6 +57,7 @@ export async function uploadFile(
   file: File,
   purpose: UploadPurpose,
   onProgress?: (percent: number) => void,
+  options?: { headers?: Record<string, string> },
 ): Promise<{ objectKey: string }> {
-  return uploadToStorage(purpose, file, onProgress);
+  return uploadToStorage(purpose, file, onProgress, options);
 }

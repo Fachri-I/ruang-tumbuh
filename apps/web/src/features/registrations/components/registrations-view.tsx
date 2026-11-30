@@ -410,7 +410,7 @@ export function RegistrationsView() {
       {/* ============================================================
          DESKTOP LAYOUT
          ============================================================ */}
-      <section className="hidden lg:block">
+      <section className="hidden lg:block" data-testid="desktop-registrations">
         <main
           id="main"
           className="mx-auto w-full max-w-[1200px] px-6 py-8"
@@ -429,7 +429,11 @@ export function RegistrationsView() {
           ) : null}
 
           {/* Pill Tabs - match design-stitch desktop exactly */}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Filter status pendaftaran"
+            className="mt-6 flex flex-wrap items-center gap-2"
+          >
             {tabItems.map((tabItem) => (
               <button
                 key={tabItem.value}
@@ -521,7 +525,7 @@ export function RegistrationsView() {
       {/* ============================================================
          MOBILE LAYOUT
          ============================================================ */}
-      <section className="lg:hidden">
+      <section className="lg:hidden" data-testid="mobile-registrations">
         <main className="flex-1 flex flex-col relative w-full pt-4 pb-safe bg-canvas min-h-[100dvh]">
           {/* Sticky Header - match catalog dashboard pattern */}
           <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
