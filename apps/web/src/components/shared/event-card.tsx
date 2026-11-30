@@ -188,8 +188,8 @@ export function EventCard({
         "p-4 flex flex-col justify-between cursor-pointer relative"
       )}
       style={{
-        animation: "cardSlideUpFade 350ms cubic-bezier(0.16, 1, 0.3, 1) both",
-        animationDelay: `${Math.min(index, 12) * 55}ms`,
+        animation: "cardSlideUpFade 400ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        animationDelay: `${Math.min(index, 8) * 65}ms`,
       }}
     >
       <div>

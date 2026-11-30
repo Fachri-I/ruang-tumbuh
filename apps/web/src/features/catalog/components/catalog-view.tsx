@@ -155,25 +155,25 @@ export function CatalogView() {
 
   return (
     <section aria-labelledby="catalog-heading">
-      {/* SCOPED ANIMATION STYLES */}
+      {/* SCOPED ANIMATION STYLES (Zero-Dependency Spring Physics) */}
       <style>{`
         @keyframes cardSlideUpFade {
-          from {
+          0% {
             opacity: 0;
-            transform: translateY(14px);
+            transform: translateY(20px) scale(0.97);
           }
-          to {
+          100% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
           }
         }
         @media (prefers-reduced-motion: reduce) {
           @keyframes cardSlideUpFade {
-            from {
+            0% {
               opacity: 1;
               transform: none;
             }
-            to {
+            100% {
               opacity: 1;
               transform: none;
             }
@@ -293,10 +293,13 @@ export function CatalogView() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+        <div
+          key={`${selectedCategory}-${debouncedSearch}`}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full"
+        >
           {filteredEvents.map((event, index) => (
             <EventCard
-              key={`${selectedCategory}-${debouncedSearch}-${event.id}`}
+              key={event.id}
               event={event}
               index={index}
             />
