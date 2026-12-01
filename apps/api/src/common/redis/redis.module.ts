@@ -11,7 +11,7 @@ import { REDIS } from "./redis.types.js";
 
 @Injectable()
 class RedisCloser implements OnApplicationShutdown {
-  constructor(@Inject(REDIS) private readonly client: Redis) {}
+  constructor(@Inject(REDIS) private readonly _client: Redis) {}
 
   async onApplicationShutdown(): Promise<void> {
     // Upstash REST client tidak perlu close (stateless HTTP)
