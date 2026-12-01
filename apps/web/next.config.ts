@@ -132,6 +132,15 @@ const nextConfig: NextConfig = {
   rewrites,
   headers,
   images: {
+    localPatterns: [
+      {
+        pathname: "/**",
+        search: "*",
+      },
+      {
+        pathname: "/**",
+      },
+    ],
     remotePatterns: remotePattern ? [remotePattern] : [],
     dangerouslyAllowLocalIP: true,
   },

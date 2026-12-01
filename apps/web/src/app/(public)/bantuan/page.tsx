@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, Mail } from "lucide-react";
-import { PublicHeader } from "@/components/layout/public-header";
+import { useMemo, useState } from "react";
+import { ChevronDown, HelpCircle, Mail } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface FAQItem {
   id: string;
@@ -34,7 +34,7 @@ const faqItems: FAQItem[] = [
     id: "4",
     category: "tiket",
     question: "Bagaimana jika kuota kegiatan yang ingin saya ikuti sudah penuh?",
-    answer: "Jika kuota tertera penuh, pendaftaran untuk acara tersebut otomatis ditutup oleh sistem. Pantau berkala jika ada peserta lain yang membatalkan pendaftaran atau jika panelia membuka kuota tambahan.",
+    answer: "Jika kuota tertera penuh, pendaftaran untuk acara tersebut otomatis ditutup oleh sistem. Pantau berkala jika ada peserta lain yang membatalkan pendaftaran atau jika panitia membuka kuota tambahan.",
   },
   {
     id: "5",
@@ -61,9 +61,19 @@ export default function BantuanPage() {
   const [activeCategory, setActiveCategory] = useState<typeof categories[number]["id"]>("all");
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(["1"]));
 
-  const filteredItems = faqItems.filter(
-    (item) => activeCategory === "all" || item.category === activeCategory,
-  );
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: faqItems.length };
+    for (const item of faqItems) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredItems = useMemo(() => {
+    return faqItems.filter(
+      (item) => activeCategory === "all" || item.category === activeCategory,
+    );
+  }, [activeCategory]);
 
   const toggleItem = (id: string) => {
     setExpandedItems((prev) => {
@@ -78,127 +88,136 @@ export default function BantuanPage() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-canvas">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-[var(--space-3)] focus:left-[var(--space-3)] focus:z-60 focus:rounded-[var(--radius-lg)] focus:bg-primary focus:px-[var(--space-4)] focus:py-[var(--space-2)] focus:text-body focus:font-semibold focus:text-on-primary"
-      >
-        Lewati ke konten utama
-      </a>
+    <main id="main" className="w-full max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 py-8 w-full">
+      <div className="flex flex-col w-full">
+        {/* Page Header dengan animasi fade halus */}
+        <header className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10 animate-hero-fade">
+          <span className="text-xs uppercase tracking-wider text-primary-ink font-bold mb-2">
+            Pusat Bantuan
+          </span>
+          <h1 className="font-h1 text-h1 text-text tracking-tight mb-3">
+            Pertanyaan yang Sering Diajukan (FAQ)
+          </h1>
+          <p className="font-body text-body text-text-muted leading-relaxed">
+            Temukan jawaban cepat seputar pendaftaran acara, penggunaan tiket digital, dan akun Ruang Tumbuh.
+          </p>
+        </header>
 
-      <PublicHeader />
-
-      <div className="flex-1 pt-16">
-        <main id="main" className="w-full max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 pt-4 pb-8 w-full">
-          <div className="flex flex-col w-full">
-            {/* Page Header */}
-            <header className="flex flex-col items-center text-center max-w-2xl mx-auto mb-8">
-              <h1 className="font-h1 text-h1 text-text tracking-tight mb-2">
-                Pertanyaan yang Sering Diajukan (FAQ)
-              </h1>
-              <p className="font-body text-body text-text-muted leading-relaxed">
-                Temukan jawaban cepat seputar pendaftaran acara, penggunaan tiket digital, dan akun Ruang Tumbuh.
-              </p>
-            </header>
-
-            {/* Category Tabs */}
-            <nav aria-label="Kategori Bantuan" className="w-full mb-16">
-              <div className="flex items-center justify-start md:justify-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`faq-tab-btn whitespace-nowrap px-6 py-2 rounded-full font-h4 text-body font-semibold transition-all duration-200 ${
-                      activeCategory === cat.id
-                        ? "bg-primary-container text-on-primary shadow-sm"
-                        : "bg-surface text-text-muted hover:text-text hover:bg-surface-container shadow-sm"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </nav>
-
-            {/* FAQ List (Accordion) */}
-            <section aria-label="Daftar Pertanyaan" className="flex flex-col gap-4 max-w-3xl mx-auto mb-20 w-full">
-              {filteredItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="faq-item group bg-surface rounded-xl p-8 shadow-sm transition-all duration-200 hover:shadow-md"
-                  data-category={item.category}
+        {/* Category Tabs (Pills Navigation persis Katalog) */}
+        <nav aria-label="Kategori Bantuan" className="w-full mb-10">
+          <div className="flex items-center justify-start md:justify-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat.id;
+              const count = categoryCounts[cat.id] ?? 0;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  aria-selected={isActive}
+                  className={cn(
+                    "min-h-[40px] px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2 shrink-0",
+                    isActive
+                      ? "bg-[#2563EB] text-white shadow-xs"
+                      : "bg-surface border border-border text-text-muted hover:bg-[#EFF6FF] hover:text-[#1D4ED8] hover:border-[#BFDBFE]"
+                  )}
                 >
-                  <button
-                    aria-expanded={expandedItems.has(item.id)}
-                    className="faq-toggle w-full flex items-center justify-between text-left gap-4 focus:outline-none"
-                    type="button"
-                    onClick={() => toggleItem(item.id)}
+                  <span>{cat.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "px-1.5 py-0.5 text-xs rounded-full transition-opacity duration-200 font-medium",
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-[#475569]"
+                    )}
                   >
-                    <span className="font-h4 text-h4 text-text font-semibold group-hover:text-primary-ink transition-colors">
-                      {item.question}
-                    </span>
-                    <span
-                      className={`faq-icon flex-shrink-0 w-8 h-8 rounded-full bg-canvas flex items-center justify-center text-text-muted transition-transform duration-200 ${
-                        expandedItems.has(item.id) ? "rotate-180" : ""
-                      }`}
-                    >
-                      <ChevronDown className="text-[20px]" />
-                    </span>
-                  </button>
-                  <div
-                    className={`faq-content overflow-hidden transition-all duration-200 pt-4 ${
-                      expandedItems.has(item.id) ? "" : "hidden"
-                    }`}
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* FAQ List (Accordion dengan Staggered Entrance Animation) */}
+        <section
+          key={activeCategory}
+          aria-label="Daftar Pertanyaan"
+          className="flex flex-col gap-4 max-w-3xl mx-auto mb-16 w-full"
+        >
+          {filteredItems.map((item, index) => {
+            const isExpanded = expandedItems.has(item.id);
+            return (
+              <article
+                key={item.id}
+                className="animate-card-enter group bg-surface border border-border rounded-2xl p-6 sm:p-7 shadow-sm transition-all duration-300 hover:shadow-md hover:border-[#CBD5E1]"
+                style={{ "--stagger": Math.min(index, 6) } as React.CSSProperties}
+              >
+                <button
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center justify-between text-left gap-4 focus:outline-none cursor-pointer"
+                  type="button"
+                  onClick={() => toggleItem(item.id)}
+                >
+                  <span className="font-h4 text-h4 text-text font-bold group-hover:text-primary-ink transition-colors duration-200">
+                    {item.question}
+                  </span>
+                  <span
+                    className={cn(
+                      "flex-shrink-0 w-8 h-8 rounded-full bg-primary-soft flex items-center justify-center text-primary-ink transition-transform duration-300 ease-out",
+                      isExpanded ? "rotate-180 bg-[#DBEAFE]" : "group-hover:scale-105"
+                    )}
                   >
-                    <p className="font-body text-body text-text-muted leading-relaxed">
+                    <ChevronDown className="w-5 h-5" />
+                  </span>
+                </button>
+                <div
+                  className={cn(
+                    "grid transition-all duration-300 ease-out",
+                    isExpanded ? "grid-rows-[1fr] opacity-100 pt-4" : "grid-rows-[0fr] opacity-0"
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <p className="font-body text-body text-text-muted leading-relaxed border-t border-border/60 pt-4">
                       {item.answer}
                     </p>
                   </div>
-                </article>
-              ))}
-            </section>
-
-            {/* Contact Support */}
-            <aside className="max-w-3xl mx-auto w-full bg-surface rounded-xl p-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-                <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center flex-shrink-0">
-                    <span className="material-symbols-outlined text-primary-ink text-[24px]">help</span>
-                  </div>
-                  <div>
-                    <h2 className="font-h4 text-h4 text-text font-semibold mb-1">
-                      Masih butuh bantuan lain?
-                    </h2>
-                    <p className="font-body text-body text-text-muted">
-                      Tim dukungan kampus siap membantu jika Anda mengalami kendala teknis atau pertanyaan khusus.
-                    </p>
-                  </div>
                 </div>
-                <a
-                  href="mailto:support@ruangtumbuh.ac.id"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap h-11 px-8 rounded-lg bg-surface text-text hover:bg-canvas font-body text-body font-semibold shadow-sm transition-all duration-200 focus:outline-none"
-                >
-                  <Mail className="text-[18px] text-text-muted" />
-                  Hubungi Dukungan Kampus
-                </a>
-              </div>
-            </aside>
-          </div>
-        </main>
-      </div>
+              </article>
+            );
+          })}
+        </section>
 
-      <footer className="w-full bg-surface border-t border-border mt-auto">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-[#2563EB] flex items-center justify-center text-sm font-bold text-white shadow-sm">
-              R
+        {/* Contact Support Card dengan Motion Lift & Interactive Button */}
+        <aside
+          className="animate-card-enter group max-w-3xl mx-auto w-full bg-gradient-to-br from-surface to-primary-soft/40 border border-border rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all duration-300"
+          style={{ "--stagger": 4 } as React.CSSProperties}
+        >
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 ease-out shadow-xs text-primary-ink">
+                <HelpCircle className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="font-h4 text-h4 text-text font-bold mb-1">
+                  Masih butuh bantuan lain?
+                </h2>
+                <p className="font-body text-body text-text-muted">
+                  Tim dukungan kampus siap membantu jika Anda mengalami kendala teknis atau pertanyaan khusus.
+                </p>
+              </div>
             </div>
-            <span className="text-base font-bold text-text">Ruang Tumbuh</span>
+            <a
+              href="mailto:support@ruangtumbuh.ac.id"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-6 rounded-xl bg-surface border border-border-strong text-text hover:border-[#2563EB] hover:text-[#2563EB] hover:bg-canvas font-body text-body font-semibold shadow-xs transition-all duration-200 active:scale-95 focus:outline-none"
+            >
+              <Mail className="w-4 h-4 text-text-muted group-hover:text-primary-ink transition-colors" />
+              Hubungi Dukungan
+            </a>
           </div>
-          <p className="text-xs md:text-sm text-text-muted">© 2025 Ruang Tumbuh. Platform Kolaborasi & Pengembangan Diri.</p>
-        </div>
-      </footer>
-    </div>
+        </aside>
+      </div>
+    </main>
   );
 }

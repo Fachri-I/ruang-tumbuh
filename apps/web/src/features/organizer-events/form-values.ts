@@ -18,6 +18,8 @@ export interface EventFormValues {
   description: string;
   posterKey: string | null;
   eventDate: string;
+  eventEndDate?: string;
+  timeZone?: "WIB" | "WITA" | "WIT";
   registrationDeadline: string;
   maxQuota: string;
   requiresSelection: boolean;
@@ -33,6 +35,8 @@ export const EMPTY_EVENT_FORM: EventFormValues = {
   description: "",
   posterKey: null,
   eventDate: "",
+  eventEndDate: "",
+  timeZone: "WIB",
   registrationDeadline: "",
   maxQuota: "",
   requiresSelection: false,
@@ -89,6 +93,8 @@ export function fromOrganizerEvent(event: OrganizerEvent): EventFormValues {
     description: event.description ?? "",
     posterKey: event.posterKey,
     eventDate: toDateTimeLocal(event.eventDate),
+    eventEndDate: "",
+    timeZone: "WIB",
     registrationDeadline: toDateTimeLocal(event.registrationDeadline),
     maxQuota: event.maxQuota === null ? "" : String(event.maxQuota),
     requiresSelection: event.requiresSelection,

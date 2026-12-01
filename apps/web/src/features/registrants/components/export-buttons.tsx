@@ -71,8 +71,8 @@ export function ExportButtons({ eventId, status }: ExportButtonsProps) {
   const busy = pendingFormat !== null;
 
   return (
-    <div className="flex flex-col gap-[var(--space-2)]">
-      <div className="grid grid-cols-2 gap-[var(--space-2)] sm:flex sm:items-center">
+    <div className="flex flex-col gap-[var(--space-2)] w-full sm:w-auto">
+      <div className="grid grid-cols-2 gap-2 sm:gap-[var(--space-2)] w-full sm:flex sm:w-auto sm:items-center">
         {(["csv", "xlsx"] as const).map((format) => {
           const loading = pendingFormat === format;
           const Icon = format === "csv" ? Download : FileSpreadsheet;
@@ -82,6 +82,7 @@ export function ExportButtons({ eventId, status }: ExportButtonsProps) {
               key={format}
               type="button"
               variant="secondary"
+              className="w-full sm:w-auto justify-center"
               onClick={() => void handleExport(format)}
               disabled={busy}
               aria-busy={loading || undefined}
@@ -89,12 +90,12 @@ export function ExportButtons({ eventId, status }: ExportButtonsProps) {
               {loading ? (
                 <LoaderCircle
                   aria-hidden="true"
-                  className="size-4 animate-spin"
+                  className="size-4 animate-spin shrink-0"
                 />
               ) : (
-                <Icon aria-hidden="true" className="size-5" />
+                <Icon aria-hidden="true" className="size-5 shrink-0" />
               )}
-              Ekspor {FORMAT_LABEL[format]}
+              <span className="truncate">Ekspor {FORMAT_LABEL[format]}</span>
             </Button>
           );
         })}

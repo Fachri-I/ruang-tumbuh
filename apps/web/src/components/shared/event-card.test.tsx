@@ -58,16 +58,16 @@ describe("EventCard", () => {
     expect(screen.getByText("88 / 150 terisi")).toBeInTheDocument();
   });
 
-  it("memakai gradien kategori saat poster tidak tersedia (selalu)", () => {
+  it("selalu menampilkan gambar poster asli kategori saat posterUrl kosong (tanpa gradien default)", () => {
     const { container } = render(<EventCard event={EVENT} />);
 
-    // Tidak ada img element (next/image tidak dipakai)
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    // Cek gradien pakai hardcoded color classes (design-stitch)
+    const img = screen.getByRole("img", { name: `Poster ${EVENT.title}` });
+    expect(img).toBeInTheDocument();
+    expect(img).toHaveAttribute("src", "/images/posters/seminar.jpg");
+
     const posterDiv = container.querySelector(".aspect-video");
     expect(posterDiv).not.toBeNull();
-    expect(posterDiv).toHaveClass("from-cat-seminar-from");
-    expect(posterDiv).toHaveClass("to-cat-seminar-to");
+    expect(posterDiv).not.toHaveClass("from-cat-seminar-from");
   });
 
   it("menampilkan badge status untuk acara yang tidak dibuka", () => {
@@ -84,15 +84,16 @@ describe("EventCard", () => {
     expect(screen.getByText("Kuota Penuh")).toBeInTheDocument();
   });
 
-  it("tidak menampilkan img poster (selalu pakai gradien kategori)", () => {
+  it("menampilkan img poster saat posterUrl tersedia", () => {
     render(
       <EventCard
         event={{ ...EVENT, posterUrl: "https://cdn.example/poster.jpg" }}
       />,
     );
 
-    // Poster selalu gradien kategori, bukan next/image
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    const img = screen.getByRole("img", { name: `Poster ${EVENT.title}` });
+    expect(img).toBeInTheDocument();
+    expect(img).toHaveAttribute("src", "https://cdn.example/poster.jpg");
   });
 
   it("menyimpan dan mengganti status favorit saat tombol bookmark diklik", () => {

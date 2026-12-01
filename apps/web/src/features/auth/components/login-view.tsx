@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Alert } from "@/components/feedback/alert";
 import { LoginForm } from "./login-form";
-import { Landmark, HelpCircle } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 
 export interface LoginViewProps {
   /** `?next=` dari halaman yang membutuhkan login (P-02, guard). */
@@ -31,11 +31,12 @@ export function LoginView({ next, reason }: LoginViewProps) {
         <span className="absolute bottom-[-480px] left-[-200px] size-[760px] rounded-full border border-white/12 pointer-events-none" aria-hidden="true" />
 
         {/* Logo */ }
-        <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
-          <span className="size-10 rounded-[10px] bg-white text-[#2563EB] grid place-items-center">
-            <Landmark aria-hidden="true" className="size-[22px]" strokeWidth={2} />
-          </span>
-          RuangTumbuh
+        <div className="relative z-10 flex items-center">
+          <img
+            src="/images/logo.png"
+            alt="Ruang Tumbuh"
+            className="h-9 w-auto object-contain rounded-lg bg-white/95 px-2.5 py-1 shadow-sm"
+          />
         </div>
 
         {/* Hero content */ }
@@ -157,14 +158,13 @@ export function LoginView({ next, reason }: LoginViewProps) {
         {/* Fixed header */ }
         <header className="fixed top-0 w-full max-w-[375px] z-50 bg-canvas/80 backdrop-blur-xl pt-safe">
           <div className="h-14 px-gutter flex items-center justify-between border-b border-border bg-canvas/90 backdrop-blur-md">
-            <div className="flex items-center gap-space-sm">
-              <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm shrink-0">
-                <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-              </div>
-              <span className="font-h4 text-h4 font-bold text-text tracking-tight">
-                Ruang Tumbuh
-              </span>
-            </div>
+            <Link href="/" className="flex items-center select-none">
+              <img
+                src="/images/logo.png"
+                alt="Ruang Tumbuh"
+                className="h-8 w-auto object-contain"
+              />
+            </Link>
             <Link
               href="/bantuan"
               className="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-container transition-all font-label text-label"

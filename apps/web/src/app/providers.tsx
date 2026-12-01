@@ -9,6 +9,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api/errors";
 import { MockProvider } from "@/mocks/mock-provider";
+import { RouteLoadingProvider } from "@/components/ui/route-loading-overlay";
 
 /**
  * FRONTEND 6.3: galat global dipetakan ke halaman sistem. Navigasi penuh
@@ -63,7 +64,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MockProvider>{children}</MockProvider>
+      <MockProvider>
+        <RouteLoadingProvider>{children}</RouteLoadingProvider>
+      </MockProvider>
     </QueryClientProvider>
   );
 }

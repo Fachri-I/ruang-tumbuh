@@ -15,6 +15,7 @@ import {
 
 export interface StepInformationProps extends EventStepProps {
   posterUrl: string | null;
+  onPosterChange?: (posterKey: string | null, previewUrl?: string | null) => void;
 }
 
 /**
@@ -28,6 +29,7 @@ export function StepInformation({
   onChange,
   disabled,
   posterUrl,
+  onPosterChange,
 }: StepInformationProps) {
   return (
     <section
@@ -172,7 +174,10 @@ export function StepInformation({
         posterKey={values.posterKey}
         posterUrl={posterUrl}
         category={values.category}
-        onChange={(posterKey) => onChange("posterKey", posterKey)}
+        onChange={(posterKey, previewUrl) => {
+          onChange("posterKey", posterKey);
+          onPosterChange?.(posterKey, previewUrl);
+        }}
         disabled={disabled}
       />
     </section>

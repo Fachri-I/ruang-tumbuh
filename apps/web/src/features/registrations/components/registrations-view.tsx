@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Ticket } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
@@ -272,7 +272,7 @@ function MobileRegistrationCard({
           {canViewTicket ? (
             <Link
               href={`/student/registrations/${registration.id}`}
-              className="flex-1 h-11 bg-primary-container text-on-primary font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-primary-hover transition-colors"
+              className="flex-1 h-11 bg-primary-container text-on-primary font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-primary-hover active:scale-95 transition-all duration-200"
             >
               Lihat tiket
             </Link>
@@ -280,7 +280,7 @@ function MobileRegistrationCard({
           {canReregister ? (
             <Link
               href={`/events/${event.id}`}
-              className="flex-1 h-11 bg-surface border border-border text-text font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-canvas transition-colors"
+              className="flex-1 h-11 bg-surface border border-border text-text font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-canvas active:scale-95 transition-all duration-200"
             >
               Daftar lagi
             </Link>
@@ -288,7 +288,7 @@ function MobileRegistrationCard({
           {canCancel ? (
             <Button
               size="sm"
-              className="flex-1 h-11 bg-surface border border-danger text-danger font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-danger-bg transition-colors"
+              className="flex-1 h-11 bg-surface border border-danger text-danger font-h4 text-h4 rounded-xl flex items-center justify-center hover:bg-danger-bg active:scale-95 transition-all duration-200"
               onClick={() => onCancel(registration)}
             >
               Batalkan
@@ -411,16 +411,34 @@ export function RegistrationsView() {
          DESKTOP LAYOUT
          ============================================================ */}
       <section className="hidden lg:block" data-testid="desktop-registrations">
+        {/* Page Header - persis menu Katalog Dashboard */}
+        <header className="animate-hero-fade motion-reduce:animate-none w-full bg-gradient-to-r from-blue-600 via-primary to-blue-700 text-white border-b border-blue-500/20 px-6 py-5 shadow-sm shrink-0">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-primary-ink font-micro text-micro">
+                    NEW
+                  </span>
+                  <span className="font-label text-label text-white tracking-wider">
+                    Aktivitas Mahasiswa
+                  </span>
+                </div>
+                <h1 className="font-h1 text-h1 text-white font-semibold">
+                  Pendaftaran saya
+                </h1>
+                <p className="font-body text-body text-white max-w-xl">
+                  Kelola dan pantau status pendaftaran kegiatan Anda.
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+
         <main
           id="main"
           className="mx-auto w-full max-w-[1200px] px-6 py-8"
         >
-          {/* Page Header */}
-          <header className="flex flex-col gap-2">
-            <h1 className="font-h1 text-h1 text-text">
-              Pendaftaran saya
-            </h1>
-          </header>
 
           {session && !session.emailVerified ? (
             <div className="mt-6">
@@ -442,10 +460,10 @@ export function RegistrationsView() {
                 aria-selected={tabItem.value === tab}
                 onClick={() => goToTab(tabItem.value as RegistrationTab)}
                 className={cn(
-                  "font-h4 text-h4 rounded-full px-4 py-2 transition-colors",
+                  "font-h4 text-h4 rounded-full px-4 py-2 transition-all duration-200 active:scale-95 cursor-pointer",
                   tabItem.value === tab
-                    ? "bg-primary-container text-on-primary"
-                    : "bg-surface text-text-muted border border-border hover:bg-surface-container-low",
+                    ? "bg-primary-container text-on-primary shadow-xs"
+                    : "bg-surface text-text-muted border border-border hover:bg-primary-soft hover:text-primary-ink",
                 )}
               >
                 {tabItem.label}
@@ -499,16 +517,24 @@ export function RegistrationsView() {
                 />
               )
             ) : result ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                {result.data.map((registration) => (
-                  <RegistrationRow
+              <div
+                key={`desktop-${tab}-${page}`}
+                className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start"
+              >
+                {result.data.map((registration, index) => (
+                  <div
                     key={registration.id}
-                    registration={registration}
-                    onCancel={(target) => {
-                      setNotice(null);
-                      setCancelTarget(target);
-                    }}
-                  />
+                    className="animate-card-enter motion-reduce:animate-none"
+                    style={{ "--stagger": Math.min(index, 8) } as CSSProperties}
+                  >
+                    <RegistrationRow
+                      registration={registration}
+                      onCancel={(target) => {
+                        setNotice(null);
+                        setCancelTarget(target);
+                      }}
+                    />
+                  </div>
                 ))}
               </div>
             ) : null}
@@ -526,22 +552,20 @@ export function RegistrationsView() {
          MOBILE LAYOUT
          ============================================================ */}
       <section className="lg:hidden" data-testid="mobile-registrations">
-        <main className="flex-1 flex flex-col relative w-full pt-4 pb-safe bg-canvas min-h-[100dvh]">
-          {/* Sticky Header - match catalog dashboard pattern */}
-          <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
-            <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
-              <div className="flex flex-col">
-                <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
-                  Pendaftaran saya
-                </h1>
-                <p className="font-body text-body text-text-muted mt-1 leading-snug">
-                  Kelola dan pantau status pendaftaran kegiatan Anda.
-                </p>
-              </div>
+        <main className="flex-1 flex flex-col relative w-full pt-0 pb-safe min-h-[100dvh]">
+          {/* Sticky Header - persis model mobile penyelenggara, full width responsif */}
+          <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-blue-600 via-primary to-blue-700 text-white pt-3.5 pb-4.5 px-5 rounded-b-3xl shadow-lg shadow-blue-900/15 border-b border-blue-500/20 mb-5">
+            <div className="flex flex-col gap-1 max-w-xl mx-auto">
+              <h1 className="font-h2 text-h2 text-white font-bold tracking-tight">
+                Pendaftaran saya
+              </h1>
+              <p className="font-small text-small text-blue-100 leading-snug">
+                Kelola dan pantau status pendaftaran kegiatan Anda.
+              </p>
             </div>
           </header>
 
-          <div className="flex flex-col w-full max-w-[375px] mx-auto pb-20 px-4">
+          <div className="flex flex-col w-full max-w-[375px] sm:max-w-md mx-auto pb-20 px-4">
 
             {/* Horizontal Scroll Tabs */}
             <div className="flex space-x-2 overflow-x-auto no-scrollbar mt-5 mb-4 -mx-margin px-margin">
@@ -553,9 +577,9 @@ export function RegistrationsView() {
                   aria-selected={tabItem.value === tab}
                   onClick={() => goToTab(tabItem.value as RegistrationTab)}
                   className={cn(
-                    "shrink-0 rounded-full px-3 py-1.5 font-label text-label transition-colors",
+                    "shrink-0 rounded-full px-3 py-1.5 font-label text-label transition-all duration-200 active:scale-95 cursor-pointer",
                     tabItem.value === tab
-                      ? "bg-primary-container text-on-primary"
+                      ? "bg-primary-container text-on-primary shadow-xs"
                       : "bg-surface border border-border text-text-muted hover:bg-canvas",
                   )}
                 >
@@ -617,16 +641,23 @@ export function RegistrationsView() {
                   />
                 )
               ) : result ? (
-                result.data.map((registration) => (
-                  <MobileRegistrationCard
-                    key={registration.id}
-                    registration={registration}
-                    onCancel={(target) => {
-                      setNotice(null);
-                      setCancelTarget(target);
-                    }}
-                  />
-                ))
+                <div key={`mobile-${tab}-${page}`} className="flex flex-col space-y-3">
+                  {result.data.map((registration, index) => (
+                    <div
+                      key={registration.id}
+                      className="animate-card-enter motion-reduce:animate-none"
+                      style={{ "--stagger": Math.min(index, 8) } as CSSProperties}
+                    >
+                      <MobileRegistrationCard
+                        registration={registration}
+                        onCancel={(target) => {
+                          setNotice(null);
+                          setCancelTarget(target);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
               ) : null}
             </div>
           </div>

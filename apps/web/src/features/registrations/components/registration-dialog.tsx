@@ -18,6 +18,7 @@ import {
 } from "@/components/dynamic-form/dynamic-form-renderer";
 import type { EventDetail } from "@/lib/types/contracts";
 import { Alert } from "@/components/feedback/alert";
+import { EventPoster } from "@/components/shared/event-poster";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
 import { useRegisterForEvent } from "../hooks";
@@ -225,26 +226,13 @@ export function RegistrationDialog({
             </div>
 
             {/* Event Summary */}
-            <div className="flex items-start gap-3 rounded-lg bg-canvas p-3 border border-border">
-              <div
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                  categoryFromColor,
-                )}
-              >
-                <span
-                  className="material-symbols-outlined text-[20px] select-none"
-                  aria-hidden="true"
-                >
-                  {event.category === "SEMINAR"
-                    ? "menu_book"
-                    : event.category === "WORKSHOP"
-                    ? "palette"
-                    : event.category === "KEPANITIAAN"
-                    ? "groups"
-                    : "event"}
-                </span>
-              </div>
+            <div className="flex items-center gap-3.5 rounded-xl bg-canvas p-3 border border-border">
+              <EventPoster
+                category={event.category}
+                posterUrl={event.posterUrl}
+                title={event.title}
+                className="w-24 shrink-0 rounded-lg shadow-xs"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-text">{event.title}</p>
                 <p className="text-small text-text-muted truncate">

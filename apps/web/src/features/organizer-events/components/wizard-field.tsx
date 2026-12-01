@@ -3,21 +3,21 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Kelas input P-13; token warna dipakai agar tidak ada nilai warna mentah. */
+/** Kelas input P-13; border tegas dan jelas agar terlihat nyaman oleh mata. */
 export const WIZARD_INPUT_CLASS =
-  "w-full min-h-[44px] rounded-lg bg-surface-container-low px-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+  "w-full min-h-[44px] rounded-lg bg-white border border-[#CBD5E1] px-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none transition-all disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle shadow-xs";
 
 export const WIZARD_INPUT_WITH_ICON_CLASS =
-  "w-full min-h-[44px] rounded-lg bg-surface-container-low pl-10 pr-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+  "w-full min-h-[44px] rounded-lg bg-white border border-[#CBD5E1] pl-10 pr-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none transition-all disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle shadow-xs";
 
 export const WIZARD_SELECT_CLASS =
-  "w-full min-h-[44px] rounded-lg bg-surface-container-low px-[var(--space-4)] pr-10 font-body text-body text-on-surface appearance-none focus:bg-surface focus:outline-none transition-colors cursor-pointer disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+  "w-full min-h-[44px] rounded-lg bg-white border border-[#CBD5E1] px-[var(--space-4)] pr-10 font-body text-body text-on-surface appearance-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none transition-all cursor-pointer disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle shadow-xs";
 
 export const WIZARD_TEXTAREA_CLASS =
-  "w-full min-h-[120px] rounded-lg bg-surface-container-low p-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors resize-y disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+  "w-full min-h-[120px] rounded-lg bg-white border border-[#CBD5E1] p-[var(--space-4)] font-body text-body text-on-surface placeholder:text-text-subtle focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none transition-all resize-y disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle shadow-xs";
 
 export const WIZARD_NUMBER_INPUT_CLASS =
-  "w-full min-h-[44px] rounded-lg bg-surface-container-low pl-10 pr-16 font-body text-body text-on-surface placeholder:text-text-subtle focus:bg-surface focus:outline-none transition-colors disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle";
+  "w-full min-h-[44px] rounded-lg bg-white border border-[#CBD5E1] pl-10 pr-16 font-body text-body text-on-surface placeholder:text-text-subtle focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none transition-all disabled:cursor-not-allowed disabled:bg-canvas disabled:text-text-subtle shadow-xs";
 
 export interface WizardFieldProps {
   id: string;

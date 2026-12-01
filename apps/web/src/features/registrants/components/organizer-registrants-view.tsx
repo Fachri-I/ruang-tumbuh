@@ -6,6 +6,7 @@ import { ChevronRight, TriangleExclamationPoint, Users } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { OrganizerPageHeader } from "@/components/shared/organizer-page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { TabFilter } from "@/components/shared/tab-filter";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -158,11 +159,11 @@ export function OrganizerRegistrantsView({ eventId }: { eventId: string }) {
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
+      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] pt-0 pb-[var(--space-8)] md:py-[var(--space-8)]"
     >
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-[var(--space-1)] text-small text-text-muted"
+        className="hidden md:flex flex-wrap items-center gap-[var(--space-1)] text-small text-text-muted mb-[var(--space-3)]"
       >
         <Link
           href="/organizer/events"
@@ -176,31 +177,27 @@ export function OrganizerRegistrantsView({ eventId }: { eventId: string }) {
         </span>
       </nav>
 
-      <header className="mt-[var(--space-3)] flex flex-col gap-[var(--space-4)] md:flex-row md:items-start md:justify-between">
-        <div className="flex min-w-0 flex-col gap-[var(--space-2)]">
-          <h1 className="text-balance text-h1 font-bold tracking-tight text-text">
-            {event ? `Pendaftar: ${event.title}` : "Pendaftar acara"}
-          </h1>
-          <p className="max-w-2xl text-body text-text-muted">
-            {event
-              ? `${requiresSelection ? "Dengan seleksi" : "Tanpa seleksi"} · ${
-                  event.maxQuota === null
-                    ? "Kuota belum diatur"
-                    : `Kapasitas ${event.maxQuota} peserta`
-                }`
-              : "Kelola seleksi dan pantau pendaftar acara Anda."}
-          </p>
-        </div>
+      <OrganizerPageHeader
+        title={event ? `Pendaftar: ${event.title}` : "Pendaftar acara"}
+        subtitle={
+          event
+            ? `${requiresSelection ? "Dengan seleksi" : "Tanpa seleksi"} · ${
+                event.maxQuota === null
+                  ? "Kuota belum diatur"
+                  : `Kapasitas ${event.maxQuota} peserta`
+              }`
+            : "Kelola seleksi dan pantau pendaftar acara Anda."
+        }
+      />
 
-        {event ? (
-          <div className="shrink-0">
-            <ExportButtons
-              eventId={eventId}
-              status={tab === "all" ? undefined : tab}
-            />
-          </div>
-        ) : null}
-      </header>
+      {event ? (
+        <div className="mt-4 w-full flex justify-center sm:justify-end">
+          <ExportButtons
+            eventId={eventId}
+            status={tab === "all" ? undefined : tab}
+          />
+        </div>
+      ) : null}
 
       {event && counts ? (
         <div className="mt-[var(--space-6)]">

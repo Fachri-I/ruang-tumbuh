@@ -228,14 +228,16 @@ export function TicketView({ registrationId }: { registrationId: string }) {
   const desktopContent = (
     <>
       {/* Top Bar: Back Link + Status Pill */}
-      <div className="w-full max-w-[420px] mx-auto flex items-center justify-between mb-4 px-1">
-        <BackLink />
+      <div className="w-full max-w-[420px] print:max-w-[460px] mx-auto flex items-center justify-between mb-4 px-1">
+        <div className="print:hidden">
+          <BackLink />
+        </div>
         <StatusPill label={pillConfig.label} tone={pillConfig.tone} />
       </div>
 
       {/* Ticket Card - slightly wider ticket shape with side gaps on desktop */}
       <div
-        className="w-full max-w-[420px] mx-auto rounded-2xl bg-surface shadow-md overflow-hidden relative transition-all duration-300 hover:shadow-xl"
+        className="w-full max-w-[420px] print:max-w-[460px] mx-auto rounded-2xl bg-surface shadow-md print:shadow-none print:border print:border-border print:break-inside-avoid overflow-hidden relative transition-all duration-300 hover:shadow-xl"
       >
         {/* 1. Gradient Poster - adjusted for better proportion */}
         <div
@@ -665,7 +667,7 @@ export function TicketView({ registrationId }: { registrationId: string }) {
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
+        <div className="grid grid-cols-2 gap-3 pt-1 print:hidden">
           <button
             type="button"
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-primary-soft text-primary-ink font-h4 text-h4 font-semibold active:scale-[0.98] transition-transform"
@@ -780,27 +782,25 @@ export function TicketView({ registrationId }: { registrationId: string }) {
 
   return (
     <>
-      {/* Desktop */}
-      <section className="hidden lg:block">{desktopContent}</section>
+      {/* Desktop & Print */}
+      <section className="hidden lg:block print:block print:w-full print:py-4">{desktopContent}</section>
 
       {/* Mobile */}
-      <section className="lg:hidden">
-        <main className="flex-1 flex flex-col relative w-full pt-4 pb-safe bg-canvas min-h-[100dvh]">
-          {/* Sticky Header - match catalog/registrations pattern */}
-          <header className="sticky top-0 w-full max-w-[375px] mx-auto z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
-            <div className="flex flex-col gap-space-sm pt-space-md mb-space-lg">
-              <div className="flex flex-col">
-                <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
-                  Detail Tiket
-                </h1>
-                <p className="font-body text-body text-text-muted mt-1 leading-snug">
-                  Tiket akses masuk untuk kegiatan Anda.
-                </p>
-              </div>
+      <section className="lg:hidden print:hidden">
+        <main className="flex-1 flex flex-col relative w-full pt-0 pb-safe min-h-[100dvh]">
+          {/* Sticky Header - persis model mobile penyelenggara, full width responsif */}
+          <header className="sticky top-0 w-full z-30 bg-gradient-to-r from-blue-600 via-primary to-blue-700 text-white pt-3.5 pb-4.5 px-5 rounded-b-3xl shadow-lg shadow-blue-900/15 border-b border-blue-500/20 mb-5">
+            <div className="flex flex-col gap-1 max-w-xl mx-auto">
+              <h1 className="font-h2 text-h2 text-white font-bold tracking-tight">
+                Detail Tiket
+              </h1>
+              <p className="font-small text-small text-blue-100 leading-snug">
+                Tiket akses masuk untuk kegiatan Anda.
+              </p>
             </div>
           </header>
 
-          <div className="flex flex-col w-full max-w-[375px] mx-auto pb-20 px-4 overflow-x-hidden">
+          <div className="flex flex-col w-full max-w-[375px] sm:max-w-md mx-auto pb-20 px-4 overflow-x-hidden">
             <div className="flex flex-col space-y-4 max-w-full">
               {mobileContent}
             </div>

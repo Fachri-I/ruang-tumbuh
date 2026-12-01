@@ -15,13 +15,14 @@ export function StudentBottomNav() {
   const isKatalog = pathname === "/student/katalog" || pathname.startsWith("/student/katalog/") || pathname === "/student";
   const isProfile = pathname === "/student/profile" || pathname.startsWith("/student/profile/");
 
-  const baseLink = "flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors";
+  const baseLink =
+    "flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-all duration-200 active:scale-95";
   const activeClass = "text-primary-ink";
-  const inactiveClass = "text-text-muted";
+  const inactiveClass = "text-text-muted hover:text-text";
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(15,23,42,0.04)] md:hidden"
+      className="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(15,23,42,0.04)] md:hidden print:hidden"
       aria-label="Navigasi utama mahasiswa"
     >
       <div className="h-14 px-margin grid grid-cols-3">
@@ -30,7 +31,13 @@ export function StudentBottomNav() {
           aria-current={isRegistrations ? "page" : undefined}
           className={`${baseLink} ${isRegistrations ? activeClass : inactiveClass}`}
         >
-          <span className="material-symbols-outlined text-[20px]">confirmation_number</span>
+          <span
+            className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
+              isRegistrations ? "scale-110" : ""
+            }`}
+          >
+            confirmation_number
+          </span>
           <span className="font-micro text-micro font-semibold">
             Pendaftaran Saya
           </span>
@@ -40,7 +47,13 @@ export function StudentBottomNav() {
           aria-current={isKatalog ? "page" : undefined}
           className={`${baseLink} ${isKatalog ? activeClass : inactiveClass}`}
         >
-          <span className="material-symbols-outlined text-[22px]">explore</span>
+          <span
+            className={`material-symbols-outlined text-[22px] transition-transform duration-200 ${
+              isKatalog ? "scale-110" : ""
+            }`}
+          >
+            explore
+          </span>
           <span className="font-micro text-micro font-semibold">Katalog</span>
         </Link>
         <Link
@@ -48,7 +61,13 @@ export function StudentBottomNav() {
           aria-current={isProfile ? "page" : undefined}
           className={`${baseLink} ${isProfile ? activeClass : inactiveClass}`}
         >
-          <span className="material-symbols-outlined text-[22px]">person</span>
+          <span
+            className={`material-symbols-outlined text-[22px] transition-transform duration-200 ${
+              isProfile ? "scale-110" : ""
+            }`}
+          >
+            person
+          </span>
           <span className="font-micro text-micro font-semibold">Profil</span>
         </Link>
       </div>

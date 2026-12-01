@@ -98,6 +98,15 @@ export function CatalogView() {
 
   // Filter kegiatan berdasarkan kategori dan pencarian live
   const events = result?.data ?? [];
+
+  // Hitung jumlah kegiatan per kategori untuk badge count pada pill tab
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { ALL: events.length };
+    for (const e of events) {
+      counts[e.category] = (counts[e.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [events]);
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
       // Filter kategori
@@ -155,34 +164,8 @@ export function CatalogView() {
 
   return (
     <section aria-labelledby="catalog-heading">
-      {/* SCOPED ANIMATION STYLES (Zero-Dependency Spring Physics) */}
-      <style>{`
-        @keyframes cardSlideUpFade {
-          0% {
-            opacity: 0;
-            transform: translateY(20px) scale(0.97);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          @keyframes cardSlideUpFade {
-            0% {
-              opacity: 1;
-              transform: none;
-            }
-            100% {
-              opacity: 1;
-              transform: none;
-            }
-          }
-        }
-      `}</style>
-
-      {/* HEADER & INTRO SECTION (sesuai Stitch) */}
-      <section className="flex flex-col items-start">
+      {/* HEADER & INTRO SECTION (sesuai Stitch + hero fade-in) */}
+      <section className="flex flex-col items-start animate-hero-fade">
         <p className="text-xs uppercase tracking-wider text-primary-ink font-bold">
           Katalog kegiatan
         </p>
@@ -197,7 +180,7 @@ export function CatalogView() {
 
       {/* SEARCH BAR (Lebar penuh, tinggi min 44px, border #CBD5E1, fokus ring-2 #2563EB, radius 12px) */}
       <div className="w-full mt-6">
-        <div className="relative w-full">
+        <div className="relative w-full rounded-[12px] transition-all duration-200 focus-within:ring-2 focus-within:ring-[#2563EB] focus-within:ring-offset-2">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#475569]">
             <Search className="w-5 h-5" aria-hidden="true" />
           </div>
@@ -207,14 +190,14 @@ export function CatalogView() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari acara, seminar, atau organisasi..."
             aria-label="Cari acara, seminar, atau organisasi"
-            className="w-full h-[44px] min-h-[44px] pl-11 pr-11 py-2.5 rounded-[12px] bg-white border border-[#CBD5E1] text-[#0F172A] text-sm placeholder:text-[#475569]/70 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all shadow-xs"
+            className="w-full h-[44px] min-h-[44px] pl-11 pr-11 py-2.5 rounded-[12px] bg-white border border-[#CBD5E1] text-[#0F172A] text-sm placeholder:text-[#475569]/70 focus:outline-none transition-all shadow-xs"
           />
           {searchQuery.length > 0 && (
             <button
               type="button"
               onClick={handleClearSearch}
               aria-label="Hapus pencarian"
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#475569] hover:text-[#0F172A] cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#475569] hover:text-[#0F172A] cursor-pointer transition-all duration-150 active:scale-95"
             >
               <div className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors">
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -232,6 +215,7 @@ export function CatalogView() {
       >
         {CATEGORIES.map((cat) => {
           const isActive = selectedCategory === cat.id;
+          const count = categoryCounts[cat.id] ?? 0;
           return (
             <button
               key={cat.id}
@@ -239,14 +223,26 @@ export function CatalogView() {
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
               aria-selected={isActive}
+              aria-label={cat.label}
               className={cn(
-                "min-h-[38px] px-3.5 py-1.5 rounded-full font-semibold text-[13px] sm:text-sm whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center shrink-0",
+                "min-h-[38px] px-3.5 py-1.5 rounded-full font-semibold text-[13px] sm:text-sm whitespace-nowrap transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shrink-0",
                 isActive
                   ? "bg-[#2563EB] text-white shadow-xs"
-                  : "bg-white border border-[#E2E8F0] text-[#475569] hover:bg-slate-50 hover:text-[#0F172A]"
+                  : "bg-white border border-[#E2E8F0] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#1D4ED8] hover:border-[#BFDBFE]"
               )}
             >
-              {cat.label}
+              <span>{cat.label}</span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "px-1.5 py-0.5 text-xs rounded-full transition-opacity duration-200 font-medium",
+                  isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-[#475569]"
+                )}
+              >
+                {count}
+              </span>
             </button>
           );
         })}
@@ -298,11 +294,17 @@ export function CatalogView() {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full"
         >
           {filteredEvents.map((event, index) => (
-            <EventCard
+            <div
               key={event.id}
-              event={event}
-              index={index}
-            />
+              className="animate-card-enter group h-full flex flex-col"
+              style={
+                {
+                  "--stagger": Math.min(index, 8),
+                } as React.CSSProperties
+              }
+            >
+              <EventCard event={event} index={index} />
+            </div>
           ))}
         </div>
       )}

@@ -21,6 +21,8 @@ export interface ResponsiveTableProps<T> {
   /** Keterangan tabel untuk pembaca layar (disembunyikan secara visual). */
   caption?: string;
   className?: string;
+  /** Render kustom untuk tampilan kartu di perangkat mobile (< 768px). */
+  renderMobileCard?: (row: T) => ReactNode;
 }
 
 /**
@@ -34,6 +36,7 @@ export function ResponsiveTable<T>({
   rowKey,
   caption,
   className,
+  renderMobileCard,
 }: ResponsiveTableProps<T>) {
   return (
     <>
@@ -95,26 +98,30 @@ export function ResponsiveTable<T>({
             key={rowKey(row)}
             className="rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-4)] shadow-sm"
           >
-            <dl className="flex flex-col gap-[var(--space-2)]">
-              {columns.map((column) => {
-                const label = column.label ?? column.header;
+            {renderMobileCard ? (
+              renderMobileCard(row)
+            ) : (
+              <dl className="flex flex-col gap-[var(--space-2)]">
+                {columns.map((column) => {
+                  const label = column.label ?? column.header;
 
-                return (
-                  <div
-                    key={column.key}
-                    data-label={label}
-                    className="flex items-start justify-between gap-[var(--space-3)]"
-                  >
-                    <dt className="shrink-0 text-label font-semibold uppercase tracking-wide text-text-subtle">
-                      {label}
-                    </dt>
-                    <dd className="min-w-0 text-right text-body text-text">
-                      {column.cell(row)}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
+                  return (
+                    <div
+                      key={column.key}
+                      data-label={label}
+                      className="flex items-start justify-between gap-[var(--space-3)]"
+                    >
+                      <dt className="shrink-0 text-label font-semibold uppercase tracking-wide text-text-subtle">
+                        {label}
+                      </dt>
+                      <dd className="min-w-0 text-right text-body text-text">
+                        {column.cell(row)}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
           </li>
         ))}
       </ul>

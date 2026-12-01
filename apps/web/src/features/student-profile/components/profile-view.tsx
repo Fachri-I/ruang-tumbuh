@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import { useStudentProfile } from "../hooks";
 import { StudentBottomNav } from "@/features/shared/components/StudentBottomNav";
@@ -74,7 +75,7 @@ export function ProfileView() {
 
   if (profileQuery.isError) {
     return (
-      <main id="main" className="w-full max-w-[960px] mx-auto pt-16 bg-[#F8FAFC] p-8">
+      <main id="main" className="w-full max-w-[960px] mx-auto pt-16 p-8">
         <ErrorState
           error={
             profileQuery.error instanceof Error
@@ -91,7 +92,7 @@ export function ProfileView() {
 
   if (!profile) {
     return (
-      <main id="main" className="w-full max-w-[960px] mx-auto pt-16 bg-[#F8FAFC] p-8">
+      <main id="main" className="w-full max-w-[960px] mx-auto pt-16 p-8">
         <div className="flex flex-col gap-1 text-center py-12">
           <p className="font-h1 font-bold text-text">Profil tidak ditemukan</p>
           <p className="text-body text-text-muted">
@@ -104,10 +105,10 @@ export function ProfileView() {
 
   // Desktop layout (hidden on mobile)
   const desktopLayout = (
-    <main id="main" className="w-full min-h-screen pt-16 bg-[#F8FAFC] p-8">
+    <main id="main" className="w-full min-h-screen pt-16 p-8">
       <div className="w-full max-w-[960px] mx-auto flex flex-col gap-6">
         {/* ===== Profile Header Banner ===== */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
+        <div className="animate-hero-fade motion-reduce:animate-none bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden">
           {/* Top gradient bar */}
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#2563EB] via-[#60A5FA] to-[#93C5FD]"></div>
 
@@ -150,19 +151,39 @@ export function ProfileView() {
           {/* Left/Main Column: Data Diri & Ubah Kata Sandi (2 cols span) */}
           <div className="lg:col-span-2 flex flex-col gap-6 min-h-0">
             {/* Card 1: Data diri */}
-            <ProfileForm profile={profile} />
+            <div
+              className="animate-card-enter motion-reduce:animate-none"
+              style={{ "--stagger": 0 } as CSSProperties}
+            >
+              <ProfileForm profile={profile} />
+            </div>
 
             {/* Card 2: Ubah Kata Sandi */}
-            <ChangePasswordCard />
+            <div
+              className="animate-card-enter motion-reduce:animate-none"
+              style={{ "--stagger": 1 } as CSSProperties}
+            >
+              <ChangePasswordCard />
+            </div>
           </div>
 
           {/* Right Column: Keamanan Akun & Keluar */}
           <div className="flex flex-col gap-6 min-h-0">
             {/* Keamanan Akun Card */}
-            <SecurityCard profile={profile} />
+            <div
+              className="animate-card-enter motion-reduce:animate-none"
+              style={{ "--stagger": 2 } as CSSProperties}
+            >
+              <SecurityCard profile={profile} />
+            </div>
 
             {/* Card 3: Keluar */}
-            <LogoutCard />
+            <div
+              className="animate-card-enter motion-reduce:animate-none"
+              style={{ "--stagger": 3 } as CSSProperties}
+            >
+              <LogoutCard />
+            </div>
           </div>
         </div>
       </div>
@@ -171,34 +192,54 @@ export function ProfileView() {
 
   // Mobile layout (hidden on desktop)
   const mobileLayout = (
-    <main id="main" className="flex-1 flex flex-col relative w-full max-w-[375px] mx-auto pb-safe bg-canvas min-h-[100dvh]">
-      {/* Page Header - match catalog mobile header pattern, sticky */}
-      <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-border pt-1 pb-space-sm px-4">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="font-h2 text-h2 text-text font-bold tracking-tight">
+    <main id="main" className="flex-1 flex flex-col relative w-full pt-0 pb-safe min-h-[100dvh]">
+      {/* Page Header - persis model mobile penyelenggara, full width responsif */}
+      <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-blue-600 via-primary to-blue-700 text-white pt-3.5 pb-4.5 px-5 rounded-b-3xl shadow-lg shadow-blue-900/15 border-b border-blue-500/20 mb-5">
+        <div className="flex flex-col gap-1 max-w-xl mx-auto">
+          <h1 className="font-h2 text-h2 text-white font-bold tracking-tight">
             Profil
           </h1>
-          <p className="font-body text-body text-text-muted">
+          <p className="font-small text-small text-blue-100 leading-snug">
             Kelola data diri dan keamanan akun mahasiswa Anda
           </p>
         </div>
       </header>
 
-      <div className="flex flex-col w-full px-4 pb-6 space-y-4">
+      <div className="flex flex-col w-full max-w-[375px] sm:max-w-md mx-auto px-4 pb-6 space-y-4">
 
         {/* Stacked Cards */}
         <div className="flex flex-col space-y-4">
           {/* Card 1: Data Diri */}
-          <ProfileForm profile={profileQuery.data!} mobile />
+          <div
+            className="animate-card-enter motion-reduce:animate-none"
+            style={{ "--stagger": 0 } as CSSProperties}
+          >
+            <ProfileForm profile={profileQuery.data!} mobile />
+          </div>
 
           {/* Card 2: Ubah Kata Sandi */}
-          <ChangePasswordCard mobile />
+          <div
+            className="animate-card-enter motion-reduce:animate-none"
+            style={{ "--stagger": 1 } as CSSProperties}
+          >
+            <ChangePasswordCard mobile />
+          </div>
 
           {/* Card 3: Keamanan Akun */}
-          <SecurityCard profile={profileQuery.data!} mobile />
+          <div
+            className="animate-card-enter motion-reduce:animate-none"
+            style={{ "--stagger": 2 } as CSSProperties}
+          >
+            <SecurityCard profile={profileQuery.data!} mobile />
+          </div>
 
           {/* Card 4: Keluar */}
-          <LogoutCard mobile />
+          <div
+            className="animate-card-enter motion-reduce:animate-none"
+            style={{ "--stagger": 3 } as CSSProperties}
+          >
+            <LogoutCard mobile />
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,6 @@
 import { HttpResponse, http } from "msw";
+
+const mockStorageFiles = new Map<string, { body: ArrayBuffer; contentType: string }>();
 import {
   EVENT_CATEGORY,
   ORGANIZER_EVENT_TABS,
@@ -446,7 +448,7 @@ function applyEventBody(
   if (body.posterKey !== undefined) {
     next.posterKey = optionalString(body.posterKey);
     next.posterUrl = next.posterKey
-      ? `https://cdn.test/${next.posterKey}`
+      ? `/api/mock-storage/${next.posterKey}`
       : null;
   }
   if (body.eventDate !== undefined) {
@@ -1669,7 +1671,7 @@ export const handlers = [
       id: crypto.randomUUID(),
       title: optionalString(body.title) ?? "",
       category: (body.category as OrganizerEventFixture["category"]) ?? null,
-      posterUrl: posterKey ? `https://cdn.test/${posterKey}` : null,
+      posterUrl: posterKey ? `/api/mock-storage/${posterKey}` : null,
       posterKey,
       location: optionalString(body.location),
       description: optionalString(body.description),
@@ -2494,11 +2496,26 @@ export const handlers = [
     });
   }),
 
-  // Mock handler for PUT to mock storage (same-origin, interceptable by MSW)
+  // Mock handler for PUT & GET to mock storage (same-origin, interceptable by MSW)
   http.put("/api/mock-storage/*", async ({ request }) => {
-    // In mock environment, just accept the upload and return success
-    // Read the body to consume it (required for XHR upload progress)
-    await request.arrayBuffer();
+    const url = new URL(request.url);
+    const key = url.pathname.replace(/^\/api\/mock-storage\//, "");
+    const body = await request.arrayBuffer();
+    const contentType = request.headers.get("content-type") ?? "image/jpeg";
+    mockStorageFiles.set(key, { body, contentType });
     return new HttpResponse(null, { status: 200 });
+  }),
+
+  http.get("/api/mock-storage/*", ({ request }) => {
+    const url = new URL(request.url);
+    const key = url.pathname.replace(/^\/api\/mock-storage\//, "");
+    const stored = mockStorageFiles.get(key);
+    if (!stored) {
+      return new HttpResponse(null, { status: 404 });
+    }
+    return new HttpResponse(stored.body, {
+      status: 200,
+      headers: { "Content-Type": stored.contentType },
+    });
   }),
 ];

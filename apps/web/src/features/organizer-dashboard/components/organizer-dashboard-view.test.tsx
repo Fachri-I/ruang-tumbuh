@@ -134,10 +134,8 @@ describe("OrganizerDashboardView (P-19)", () => {
       "/organizer/events/11111111-1111-4111-8111-111111111111/registrations",
     );
     expect(screen.getAllByText("9 / 25 terisi")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: /Buat acara/ })).toHaveAttribute(
-      "href",
-      "/organizer/events/new",
-    );
+    // Tombol Buat acara dihapus dari dasbor penyelenggara (dipusatkan di menu Acara Saya)
+    expect(screen.queryByRole("link", { name: /Buat acara/ })).toBeNull();
   });
 
   it("menampilkan keadaan kosong dengan ajakan membuat acara", async () => {
@@ -150,8 +148,8 @@ describe("OrganizerDashboardView (P-19)", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: /Buat acara/ }).length,
-    ).toBeGreaterThanOrEqual(2);
+      screen.getByRole("link", { name: /Buat acara/ }),
+    ).toHaveAttribute("href", "/organizer/events/new");
     expect(screen.queryByText("Acara terbaru")).toBeInTheDocument();
   });
 

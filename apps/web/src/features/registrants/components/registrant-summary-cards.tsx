@@ -36,30 +36,34 @@ function SummaryCard({
   children,
 }: SummaryCardProps) {
   return (
-    <section className="flex flex-col justify-between gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-border bg-surface p-[var(--space-5)] shadow-sm">
-      <div className="flex items-center justify-between gap-[var(--space-2)]">
+    <section className="flex flex-col justify-between h-full min-h-[148px] sm:min-h-[160px] rounded-2xl border border-border bg-surface p-3.5 sm:p-5 shadow-xs transition-shadow hover:shadow-sm">
+      <div className="flex items-center justify-between gap-1.5">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-[var(--radius-full)] px-[var(--space-2)] py-0.5 text-label font-semibold ${TONE_CLASS[tone]}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] sm:text-xs font-semibold shrink-0 ${TONE_CLASS[tone]}`}
         >
           <span
             aria-hidden="true"
-            className="size-1.5 rounded-[var(--radius-full)] bg-current"
+            className="size-1.5 rounded-full bg-current"
           />
           {label}
         </span>
         <Icon
           aria-hidden="true"
-          className="size-5 shrink-0 text-text-subtle"
+          className="size-4 sm:size-5 shrink-0 text-text-subtle"
           strokeWidth={1.75}
         />
       </div>
 
-      <div className="flex flex-col gap-[var(--space-2)]">
-        <p className="text-h2 font-bold tabular-nums text-text">{value}</p>
-        {children}
+      <div className="my-auto flex flex-col justify-center gap-1.5 py-1">
+        <p className="text-xl sm:text-2xl lg:text-3xl font-extrabold tabular-nums tracking-tight text-text leading-tight">
+          {value}
+        </p>
+        {children ? <div className="mt-1 w-full">{children}</div> : null}
       </div>
 
-      <p className="text-small text-text-subtle">{hint}</p>
+      <p className="text-[11px] sm:text-xs text-text-subtle leading-normal truncate pt-1.5 border-t border-border/40 mt-auto" title={hint}>
+        {hint}
+      </p>
     </section>
   );
 }

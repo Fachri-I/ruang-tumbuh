@@ -140,9 +140,13 @@ export function proxy(request: NextRequest): NextResponse {
   const env = getProxyEnv();
   const { pathname } = request.nextUrl;
 
-  // API same-origin (rewrite `next.config.ts`) diteruskan apa adanya, termasuk
-  // di host admin agar P-17/P-18 dapat memanggil `/admin/*`.
-  if (pathname === "/api" || pathname.startsWith("/api/")) {
+  // API same-origin (rewrite `next.config.ts`) dan aset gambar `/images/*`
+  // diteruskan apa adanya, termasuk di host admin agar logo & gambar tampil.
+  if (
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/images/")
+  ) {
     return NextResponse.next();
   }
 
@@ -168,5 +172,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|images/).*)"],
 };

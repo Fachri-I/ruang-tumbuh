@@ -27,7 +27,7 @@ describe("LoginView", () => {
     renderView();
 
     // Left panel elements (hidden on mobile, visible on desktop)
-    expect(screen.getByText("RuangTumbuh")).toBeInTheDocument(); // Logo
+    expect(screen.getAllByAltText("Ruang Tumbuh").length).toBeGreaterThanOrEqual(1); // Logo baru
     expect(screen.getByText("Ruang Bertumbuh Mahasiswa")).toBeInTheDocument(); // Eyebrow
     expect(screen.getByText("Satu Ruang,Banyak Peluang")).toBeInTheDocument(); // Hero title
     expect(screen.getByText("Temukan kegiatan terbaik, bangun pengalaman, dan siapkan karirmu bersama RuangTumbuh.")).toBeInTheDocument(); // Hero description
@@ -60,7 +60,7 @@ describe("LoginView", () => {
 
     // Fixed header with logo (inside header element)
     const header = screen.getByRole("banner");
-    expect(within(header).getByText("Ruang Tumbuh")).toBeInTheDocument();
+    expect(within(header).getByAltText("Ruang Tumbuh")).toBeInTheDocument();
     // Help link with "Bantuan" text instead of person icon
     expect(within(header).getByText("Bantuan")).toBeInTheDocument();
     expect(within(header).getByRole("link", { name: "Bantuan" })).toHaveAttribute("href", "/bantuan");
@@ -83,9 +83,9 @@ describe("LoginView", () => {
     // Footer register link
     expect(within(mobileMain).getByRole("link", { name: "Daftar" })).toHaveAttribute("href", "/signup");
 
-    // No duplicate logo in content area (only in header)
-    const logos = screen.getAllByText("Ruang Tumbuh");
-    expect(logos).toHaveLength(1);
+    // Desktop left panel + mobile header masing-masing memiliki logo
+    const logos = screen.getAllByAltText("Ruang Tumbuh");
+    expect(logos.length).toBeGreaterThanOrEqual(1);
   });
 
   it("menampilkan pesan sesi berakhir saat reason sesuai", () => {

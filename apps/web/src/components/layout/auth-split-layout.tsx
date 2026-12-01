@@ -63,11 +63,12 @@ export function AuthSplitLayout({
             {/* Content */}
             <div className="relative z-10 flex flex-col justify-between p-12 lg:p-16 text-white h-full">
               {/* Top: Logo Ruang Tumbuh */}
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shadow-sm">
-                  <span className="font-display font-extrabold text-[#2563EB] text-lg leading-none">R</span>
-                </div>
-                <span className="font-display font-bold text-white text-xl tracking-tight">Ruang Tumbuh</span>
+              <div className="flex items-center">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-9 w-auto object-contain rounded-lg bg-white/95 px-2.5 py-1 shadow-sm"
+                />
               </div>
 
               {/* Center: Hero Headline Display */}
@@ -109,18 +110,12 @@ export function AuthSplitLayout({
             {/* Content */}
             <div className="relative z-10 flex flex-col justify-between p-[56px] lg:p-[56px_64px_0] flex-col text-white h-full">
               {/* Top: Logo Ruang Tumbuh - matching P-04 login */}
-              <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
-                <span className="size-10 rounded-[10px] bg-white text-[#2563EB] grid place-items-center">
-                  <svg className="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M10 18v-7" />
-                    <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />
-                    <path d="M14 18v-7" />
-                    <path d="M18 18v-7" />
-                    <path d="M3 22h18" />
-                    <path d="M6 18v-7" />
-                  </svg>
-                </span>
-                RuangTumbuh
+              <div className="relative z-10 flex items-center">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-9 w-auto object-contain rounded-lg bg-white/95 px-2.5 py-1 shadow-sm"
+                />
               </div>
 
               {/* Center: Hero Headline Display - matching P-04 login */}
@@ -207,11 +202,12 @@ export function AuthSplitLayout({
             {/* Content */}
             <div className="relative z-10 flex flex-col justify-between p-8 lg:p-14 text-on-primary h-full">
               {/* Top Branding */}
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface shadow-sm">
-                  <span className="font-display font-extrabold text-h3 text-primary-container leading-none">R</span>
-                </div>
-                <span className="font-h2 text-h3 font-bold tracking-tight text-on-primary">Ruang Tumbuh</span>
+              <div className="flex items-center">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-9 w-auto object-contain rounded-lg bg-white/95 px-2.5 py-1 shadow-sm"
+                />
               </div>
 
               {/* Mid Display Headline - Admin variant */}
@@ -477,12 +473,13 @@ export function AuthSplitLayout({
                   <ArrowLeft aria-hidden="true" className="size-5 text-text" />
                 </button>
               )}
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-                  <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-                </div>
-                <span className="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-              </div>
+              <Link href="/" className="flex items-center select-none">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-8 w-auto object-contain"
+                />
+              </Link>
             </div>
             {showHelpLink && (
               <Link
@@ -529,14 +526,12 @@ export function AuthSplitLayout({
                   <ArrowLeft aria-hidden="true" className="size-[22px]" />
                 </button>
               )}
-              <span
-                aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-[var(--radius-md)] bg-primary-container text-h4 font-bold text-on-primary"
-              >
-                R
-              </span>
-              <Link href="/" className="text-h3 font-bold tracking-tight text-text">
-                Ruang Tumbuh
+              <Link href="/" className="flex items-center select-none">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-8 w-auto object-contain"
+                />
               </Link>
             </div>
           )}

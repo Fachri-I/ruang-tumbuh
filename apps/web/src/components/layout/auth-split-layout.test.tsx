@@ -16,7 +16,7 @@ describe("AuthSplitLayout", () => {
         name: "Tumbuh bersama kegiatan kampus",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Formulir")).toBeInTheDocument();
+    expect(screen.getAllByText("Formulir").length).toBeGreaterThan(0);
     expect(screen.queryByText("Host admin")).not.toBeInTheDocument();
   });
 

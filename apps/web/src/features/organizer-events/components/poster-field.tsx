@@ -16,7 +16,7 @@ export interface PosterFieldProps {
   posterKey: string | null;
   posterUrl: string | null;
   category: EventCategory | "";
-  onChange: (posterKey: string | null) => void;
+  onChange: (posterKey: string | null, previewUrl?: string | null) => void;
   disabled?: boolean;
 }
 
@@ -49,8 +49,9 @@ export function PosterField({
         updateItem(item.id, { progress }),
       );
 
+      const previewUrl = URL.createObjectURL(item.file);
       updateItem(item.id, { status: "success", progress: 100 });
-      onChange(uploaded.objectKey);
+      onChange(uploaded.objectKey, previewUrl);
     } catch {
       updateItem(item.id, {
         status: "error",

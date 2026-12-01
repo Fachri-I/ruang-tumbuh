@@ -7,10 +7,12 @@ import { Alert } from "@/components/feedback/alert";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { OrganizerPageHeader } from "@/components/shared/organizer-page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { TabFilter } from "@/components/shared/tab-filter";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/errors";
+import { cn } from "@/lib/utils";
 import type { OrganizerEventListItem } from "@/lib/types/contracts";
 import { readOrganizerEventCounts } from "../api";
 import { useDeleteEvent, useOrganizerEvents } from "../hooks";
@@ -158,16 +160,28 @@ export function OrganizerEventsView() {
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
+      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] pt-0 pb-[var(--space-8)] md:py-[var(--space-8)]"
     >
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <h1 className="text-h1 font-bold tracking-tight text-text">
-          Acara saya
-        </h1>
-        <p className="max-w-2xl text-body text-text-muted">
-          Kelola acara, pantau pendaftar, dan atur status publikasi.
-        </p>
-      </header>
+      <OrganizerPageHeader
+        title="Acara saya"
+        subtitle="Kelola acara, pantau pendaftar, dan atur status publikasi."
+        action={
+          totalItems > 0 ? (
+            <Link
+              href="/organizer/events/new"
+              className={cn(
+                buttonVariants({ variant: "secondary" }),
+                "hidden md:inline-flex shrink-0 gap-1.5 bg-surface text-primary-ink border-transparent hover:bg-primary-soft shadow-sm",
+              )}
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                add
+              </span>
+              <span>Buat acara</span>
+            </Link>
+          ) : undefined
+        }
+      />
 
       <div className="mt-[var(--space-6)]">
         <TabFilter

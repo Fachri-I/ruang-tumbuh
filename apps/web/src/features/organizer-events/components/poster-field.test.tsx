@@ -61,7 +61,7 @@ describe("PosterField (P-13)", () => {
     await user.upload(fileInput(container), file);
 
     await waitFor(() =>
-      expect(onChange).toHaveBeenCalledWith("posters/org/1.jpg"),
+      expect(onChange).toHaveBeenCalledWith("posters/org/1.jpg", expect.any(String)),
     );
     expect(uploadFileMock).toHaveBeenCalledWith(
       "POSTER",

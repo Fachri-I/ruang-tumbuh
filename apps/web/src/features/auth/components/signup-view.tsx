@@ -131,12 +131,13 @@ export function SignupView() {
                   <path d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
               </button>
-              <div className="flex items-center gap-space-sm">
-                <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-sm">
-                  <span className="font-h4 text-h4 font-bold text-on-primary leading-none">R</span>
-                </div>
-                <span className="font-h4 text-h4 font-bold text-text tracking-tight">Ruang Tumbuh</span>
-              </div>
+              <Link href="/" className="flex items-center select-none">
+                <img
+                  src="/images/logo.png"
+                  alt="Ruang Tumbuh"
+                  className="h-8 w-auto object-contain"
+                />
+              </Link>
             </div>
             <a className="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-container transition-all text-small font-medium" href="#bantuan">
               <svg className="w-3.5 h-3.5 text-text-subtle" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">

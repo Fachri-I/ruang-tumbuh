@@ -150,7 +150,7 @@ export default async function EventDetailPage({
   }
 
   return (
-    <main id="main" className="w-full pt-16 bg-canvas flex-grow">
+    <main id="main" className="w-full bg-canvas flex-grow">
       <div className="flex flex-col w-full">
         <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 py-8">
           <div className="mb-6">

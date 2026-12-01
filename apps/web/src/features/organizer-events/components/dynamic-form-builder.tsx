@@ -64,8 +64,17 @@ interface EditorState {
 
 function nextFieldKey(fields: DynamicFormField[]): string {
   const used = new Set(fields.map((field) => field.field));
-  let index = fields.length + 1;
+  let maxIndex = 0;
 
+  for (const field of fields) {
+    const match = /^pertanyaan_(\d+)$/.exec(field.field);
+    if (match?.[1]) {
+      const parsed = Number.parseInt(match[1], 10);
+      if (parsed > maxIndex) maxIndex = parsed;
+    }
+  }
+
+  let index = Math.max(fields.length + 1, maxIndex + 1);
   while (used.has(`pertanyaan_${index}`)) index += 1;
 
   return `pertanyaan_${index}`;
@@ -328,8 +337,14 @@ export function DynamicFormBuilder({
       }
     }
 
+    const resolvedKey =
+      editor.index === -1 &&
+      value.some((current) => current.field === editor.fieldKey)
+        ? nextFieldKey(value)
+        : editor.fieldKey;
+
     const field: DynamicFormField = {
-      field: editor.fieldKey,
+      field: resolvedKey,
       label,
       type: editor.type,
       required: editor.required,
@@ -442,7 +457,7 @@ export function DynamicFormBuilder({
             <span className="font-micro text-micro text-text-subtle uppercase tracking-wider">Konfigurasi Kolom</span>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-4)] items-end">
-            <div className="lg:col-span-6 flex flex-col gap-1.5">
+            <div className="lg:col-span-5 flex flex-col gap-1.5">
               <label className="font-label text-label text-on-surface" htmlFor={`${idPrefix}-label`}>Label</label>
               <input
                 id={`${idPrefix}-label`}
@@ -452,7 +467,7 @@ export function DynamicFormBuilder({
                   setEditor({ ...editor, label: event.target.value })
                 }
                 aria-invalid={editor.error ? true : undefined}
-                className="h-11 px-[var(--space-4)] rounded-lg bg-surface text-body font-body text-on-surface placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                className="h-11 px-[var(--space-4)] rounded-lg bg-white border border-[#CBD5E1] text-body font-body text-on-surface placeholder:text-text-subtle shadow-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
                 placeholder="Contoh: Portofolio atau Link CV"
               />
               {editor.error && editor.error.includes("Label") && (
@@ -473,7 +488,7 @@ export function DynamicFormBuilder({
                       type: event.target.value as DynamicFormFieldType,
                     })
                   }
-                  className="w-full h-11 px-[var(--space-4)] pr-10 appearance-none rounded-lg bg-surface text-body font-body text-on-surface shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  className="w-full h-11 px-[var(--space-4)] pr-10 appearance-none rounded-lg bg-white border border-[#CBD5E1] text-body font-body text-on-surface shadow-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-all cursor-pointer"
                 >
                   {Object.entries(FIELD_TYPE_LABELS).map(([type, label]) => (
                     <option key={type} value={type}>
@@ -491,6 +506,40 @@ export function DynamicFormBuilder({
                 </p>
               )}
             </div>
+            <div className="lg:col-span-3 flex flex-col gap-1.5 justify-center">
+              <span className="font-label text-label text-on-surface">Keharusan</span>
+              <label
+                htmlFor={`${idPrefix}-required`}
+                className="h-11 px-3.5 rounded-lg bg-white border border-[#CBD5E1] shadow-xs flex items-center justify-between gap-2 cursor-pointer select-none hover:border-[#94A3B8] transition-colors"
+              >
+                <span className="font-small text-small text-text font-medium whitespace-nowrap">
+                  Wajib diisi
+                </span>
+                <input
+                  checked={editor.required}
+                  className="sr-only"
+                  id={`${idPrefix}-required`}
+                  type="checkbox"
+                  onChange={(event) =>
+                    setEditor({ ...editor, required: event.target.checked })
+                  }
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "w-10 h-6 rounded-full relative transition-colors p-0.5 shrink-0 inline-flex items-center",
+                    editor.required ? "bg-[#2563EB]" : "bg-[#CBD5E1]",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-200",
+                      editor.required ? "translate-x-4" : "translate-x-0",
+                    )}
+                  />
+                </span>
+              </label>
+            </div>
             {editor.type === "dropdown" && (
               <div className="lg:col-span-12 flex flex-col gap-1.5">
                 <label
@@ -506,29 +555,11 @@ export function DynamicFormBuilder({
                     setEditor({ ...editor, optionsText: event.target.value })
                   }
                   rows={4}
-                  className="h-28 px-[var(--space-4)] py-[var(--space-3)] rounded-lg bg-surface text-body font-body text-on-surface placeholder:text-text-subtle shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container resize-none"
+                  className="h-28 px-[var(--space-4)] py-[var(--space-3)] rounded-lg bg-white border border-[#CBD5E1] text-body font-body text-on-surface placeholder:text-text-subtle shadow-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 resize-none transition-all"
                   placeholder="Contoh: S, M, L, XL"
                 />
               </div>
             )}
-            <div className="lg:col-span-2 flex flex-col gap-1.5 justify-center">
-              <span className="font-label text-label text-on-surface">Keharusan</span>
-              <label className="h-11 px-[var(--space-4)] rounded-lg bg-surface shadow-sm flex items-center justify-between cursor-pointer select-none">
-                <span className="font-small text-small text-text-muted">Wajib diisi</span>
-                <input
-                  checked={editor.required}
-                  className="sr-only peer"
-                  id={`${idPrefix}-required`}
-                  type="checkbox"
-                  onChange={(event) =>
-                    setEditor({ ...editor, required: event.target.checked })
-                  }
-                />
-                <div className="w-9 h-5 bg-surface-container-highest peer-checked:bg-primary-container rounded-full relative transition-colors p-0.5">
-                  <div className="w-4 h-4 bg-on-primary rounded-full transition-transform peer-checked:translate-x-4" />
-                </div>
-              </label>
-            </div>
           </div>
           <div className="flex items-center justify-end gap-[var(--space-2)] pt-[var(--space-2)]">
             <button

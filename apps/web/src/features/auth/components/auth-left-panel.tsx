@@ -1,7 +1,5 @@
 "use client";
 
-import { Landmark } from "lucide-react";
-
 /**
  * Panel kiri gradien biru + ilustrasi gedung (design-stitch exact match untuk P-03).
  * Acuan visual: `docs/design-stitch/mahasiswa/P-03_daftar-akun/desktop/index.html`
@@ -22,11 +20,12 @@ export function AuthLeftPanel() {
       />
 
       {/* Logo */}
-      <div className="relative z-10 flex items-center gap-3 font-bold text-[22px] tracking-[-0.02em]">
-        <span className="size-10 rounded-[10px] bg-white text-[#2563EB] grid place-items-center">
-          <Landmark aria-hidden="true" className="size-[22px]" strokeWidth={2} />
-        </span>
-        RuangTumbuh
+      <div className="relative z-10 flex items-center">
+        <img
+          src="/images/logo.png"
+          alt="Ruang Tumbuh"
+          className="h-9 w-auto object-contain rounded-lg bg-white/95 px-2.5 py-1 shadow-sm"
+        />
       </div>
 
       {/* Hero content */}

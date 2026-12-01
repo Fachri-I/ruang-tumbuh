@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { OrganizerPageHeader } from "@/components/shared/organizer-page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { useSession } from "@/features/auth/hooks";
 import { ApiError } from "@/lib/api/errors";
@@ -83,25 +84,13 @@ export function OrganizerDashboardView() {
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] py-[var(--space-8)]"
+      className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] pt-0 pb-[var(--space-8)] md:py-[var(--space-8)]"
     >
-      {/* Greeting Row - Desktop & Mobile */}
-      <header className="flex flex-col gap-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between mb-space-2xl">
-        <div className="flex flex-col gap-[var(--space-2)] min-w-0">
-          <h1 className="font-h1 text-h1 font-bold text-on-surface truncate sm:text-h1">
-            Halo, {displayName}
-          </h1>
-        </div>
-        <Link
-          href="/organizer/events/new"
-          className="inline-flex items-center justify-center gap-space-sm bg-primary-container hover:bg-primary-hover text-on-primary font-h4 text-h4 px-space-xl py-space-sm rounded-xl min-h-[44px] transition-colors shadow-sm cursor-pointer shrink-0"
-        >
-          <span className="material-symbols-outlined text-[20px] leading-none" style={{ fontVariationSettings: "'FILL' 0, 'wght' 300" }}>
-            add
-          </span>
-          <span>+ Buat acara</span>
-        </Link>
-      </header>
+      {/* Greeting Header */}
+      <OrganizerPageHeader
+        title={`Halo, ${displayName}`}
+        subtitle="Pantau ringkasan kegiatan dan status organisasi Anda."
+      />
 
       <div className="mt-[var(--space-8)]">
         {dashboard.isPending ? <DashboardSkeleton /> : null}

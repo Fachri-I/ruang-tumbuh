@@ -85,8 +85,6 @@ export function StepSchedule({
         <WizardField
           id="waktu-selesai"
           label="Waktu selesai"
-          required
-          error={errors.registrationDeadline}
           hint="Waktu harus lebih lambat dari waktu mulai kegiatan"
         >
           <div className="relative flex items-center">
@@ -94,15 +92,10 @@ export function StepSchedule({
             <input
               id="waktu-selesai"
               type="datetime-local"
-              value={values.registrationDeadline}
+              value={values.eventEndDate ?? ""}
               disabled={disabled}
-              aria-invalid={errors.registrationDeadline ? true : undefined}
-              aria-describedby={describedBy("waktu-selesai", {
-                hint: "Waktu harus lebih lambat dari waktu mulai kegiatan",
-                error: errors.registrationDeadline,
-              })}
               onChange={(event) =>
-                onChange("registrationDeadline", event.target.value)
+                onChange("eventEndDate", event.target.value)
               }
               className={WIZARD_INPUT_WITH_ICON_CLASS}
               placeholder="Pilih tanggal dan jam selesai..."
@@ -117,22 +110,16 @@ export function StepSchedule({
           id="zona-waktu"
           label="Zona waktu"
           required
-          error={errors.eventDate}
           hint="Zona waktu yang akan ditampilkan ke calon peserta"
         >
           <div className="relative flex items-center">
             <span className="material-symbols-outlined absolute left-3 text-text-subtle text-[20px] pointer-events-none">public</span>
             <select
               id="zona-waktu"
-              value={values.eventDate ? "WIB" : "WIB"} // placeholder, actual value not in form yet
+              value={values.timeZone ?? "WIB"}
               disabled={disabled}
-              aria-invalid={errors.eventDate ? true : undefined}
-              aria-describedby={describedBy("zona-waktu", {
-                hint: "Zona waktu yang akan ditampilkan ke calon peserta",
-                error: errors.eventDate,
-              })}
-              onChange={() => {
-                // Zona waktu is handled separately in the form
+              onChange={(event) => {
+                onChange("timeZone", event.target.value as "WIB" | "WITA" | "WIT");
               }}
               className={WIZARD_SELECT_CLASS}
             >
@@ -225,7 +212,7 @@ export function StepSchedule({
               </p>
             )}
           </div>
-          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0 select-none">
             <input
               className="sr-only peer"
               id="selection-toggle"
@@ -236,20 +223,20 @@ export function StepSchedule({
             />
             <div
               className={`
-                w-14 h-8 rounded-full peer-focus:outline-none transition-colors shadow-inner
-                ${selectionLocked || disabled ? "opacity-50 cursor-not-allowed" : ""}
+                w-14 h-8 rounded-full transition-colors duration-200 ease-in-out p-1 flex items-center shadow-inner
+                ${selectionLocked || disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                 ${values.requiresSelection
-                  ? "peer-checked:bg-primary-container peer-checked:after:translate-x-6 peer-checked:after:border-white"
-                  : "bg-surface-container-highest after:bg-white after:border-gray-300"
+                  ? "bg-[#2563EB]"
+                  : "bg-[#CBD5E1] border border-[#94A3B8]/40"
                 }
               `}
             >
               <div
                 className={`
-                  w-6 h-6 rounded-full transition-all
-                  ${values.requiresSelection ? "translate-x-6" : "translate-x-1"}
+                  w-6 h-6 rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out
+                  ${values.requiresSelection ? "translate-x-6" : "translate-x-0"}
                 `}
-              ></div>
+              />
             </div>
           </label>
         </div>

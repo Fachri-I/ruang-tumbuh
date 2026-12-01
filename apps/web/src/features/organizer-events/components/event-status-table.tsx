@@ -173,6 +173,75 @@ export function EventStatusTable({
       rowKey={(event) => event.id}
       caption="Daftar acara yang Anda kelola"
       className={cn("rounded-[var(--radius-xl)]")}
+      renderMobileCard={(event) => (
+        <div className="flex flex-col gap-3">
+          {/* Header Kartu: Poster, Info & Status */}
+          <div className="flex items-start gap-3">
+            <div className="w-20 sm:w-24 shrink-0">
+              {event.category ? (
+                <EventPoster
+                  category={event.category}
+                  posterUrl={event.posterUrl}
+                  title={event.title}
+                  sizes="96px"
+                  className="rounded-lg aspect-video w-full"
+                  iconClassName="size-5"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex aspect-video w-full items-center justify-center rounded-lg bg-canvas text-text-subtle"
+                >
+                  <CalendarDays className="size-5" strokeWidth={1.75} />
+                </div>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  {event.category ? (
+                    <CategoryBadge category={event.category} />
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold text-text-muted">
+                      Belum dikategorikan
+                    </span>
+                  )}
+                  {event.requiresSelection ? (
+                    <span className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-ink">
+                      Seleksi
+                    </span>
+                  ) : null}
+                </div>
+                <StatusBadge kind="event" value={event.displayStatus} />
+              </div>
+              <h3 className="line-clamp-2 text-sm sm:text-base font-bold text-text leading-snug">
+                {event.title}
+              </h3>
+            </div>
+          </div>
+
+          {/* Baris Jadwal & Pendaftar */}
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-border/50 text-xs sm:text-small text-text-muted">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-subtle font-medium">Jadwal:</span>
+              <Schedule event={event} />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-text-subtle font-medium">Pendaftar:</span>
+              <Registrants event={event} />
+            </div>
+          </div>
+
+          {/* Baris Tombol Aksi */}
+          <div className="pt-2 border-t border-border/50 flex justify-end">
+            <EventActions
+              event={event}
+              onCancel={onCancel}
+              onDelete={onDelete}
+            />
+          </div>
+        </div>
+      )}
       columns={[
         {
           key: "event",

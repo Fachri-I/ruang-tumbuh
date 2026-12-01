@@ -45,18 +45,21 @@ export function OrganizerLogoutCard() {
     <>
       <section
         aria-labelledby="profile-logout-heading"
-        className="bg-surface rounded-2xl p-[var(--space-6)] shadow-sm border border-danger-border flex flex-col md:flex-row md:items-center justify-between gap-[var(--space-6)] transition-all hover:shadow-md"
+        className="bg-white rounded-xl p-4 lg:p-5 shadow-sm border border-[#E2E8F0] flex flex-col gap-4 transition-all hover:shadow-md"
       >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-danger-bg border border-danger-border flex items-center justify-center text-danger shrink-0">
-            <LogOut aria-hidden="true" className="w-6 h-6 text-danger" />
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#B91C1C] shrink-0">
+            <LogOut aria-hidden="true" className="w-5 h-5 text-[#B91C1C]" />
           </div>
           <div className="flex flex-col gap-0.5">
-            <h2 id="profile-logout-heading" className="font-h3 text-h3 text-[#0F172A]">
+            <h2
+              id="profile-logout-heading"
+              className="text-[15px] font-semibold text-[#0F172A]"
+            >
               Keluar
             </h2>
-            <p className="font-body text-body text-text-muted">
-              Akhiri sesi ini dari peramban Anda.
+            <p className="text-[12px] text-[#64748B]">
+              Akhiri sesi akun pada perangkat ini.
             </p>
           </div>
         </div>
@@ -66,7 +69,7 @@ export function OrganizerLogoutCard() {
             setError(null);
             setOpen(true);
           }}
-          className="h-11 px-6 bg-surface border border-danger text-danger hover:bg-danger hover:text-white rounded-xl font-body font-semibold text-body transition-all inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] self-start md:self-auto shadow-xs"
+          className="w-full h-11 px-4 bg-white border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] rounded-lg font-semibold text-[14px] transition-all inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={logout.isPending}
         >
           <LogOut aria-hidden="true" className="w-4 h-4" />
@@ -75,7 +78,7 @@ export function OrganizerLogoutCard() {
 
         {/* Error Alert */}
         {error && (
-          <Alert tone="danger" className="w-full md:w-auto">
+          <Alert tone="danger" className="w-full">
             {error}
           </Alert>
         )}

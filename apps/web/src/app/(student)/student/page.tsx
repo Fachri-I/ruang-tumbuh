@@ -12,13 +12,13 @@ import { CatalogDashboardView } from "@/features/catalog/components/catalog-dash
  */
 export default function StudentDashboardPage() {
   return (
-    <div className="flex flex-col h-full">
-      {/* Page Header - persis design-stitch P-01_katalog-dashboard */}
-      <header className="px-4 py-4 md:px-6 md:py-5 border-b border-border bg-surface sticky top-16 z-40 shrink-0">
+    <div className="flex flex-col h-full w-full">
+      {/* Page Header - Sticky curved blue on mobile, flat surface on desktop */}
+      <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-blue-600 via-primary to-blue-700 text-white pt-3.5 pb-4.5 px-5 rounded-b-3xl shadow-lg shadow-blue-900/15 border-b border-blue-500/20 mb-5 md:static md:bg-surface md:text-text md:border-b md:border-border md:px-6 md:py-5 md:rounded-none md:shadow-none md:mb-0 shrink-0">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-1">
+              <div className="hidden md:flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-soft text-primary-ink font-micro text-micro">
                   NEW
                 </span>
@@ -26,16 +26,16 @@ export default function StudentDashboardPage() {
                   Aktivitas Mahasiswa
                 </span>
               </div>
-              <h1 className="font-h1 text-h1 text-text font-bold tracking-tight">
+              <h1 className="font-h2 md:font-h1 text-h2 md:text-h1 text-white md:text-text font-bold tracking-tight">
                 Katalog Acara Kampus
               </h1>
-              <p className="font-body text-body text-text-muted max-w-xl">
+              <p className="font-small md:font-body text-small md:text-body text-blue-100 md:text-text-muted max-w-xl">
                 Temukan seminar, workshop, dan kepanitiaan untuk mengembangkan potensimu.
               </p>
             </div>
 
             {/* Semester chip */}
-            <div className="flex items-center gap-2 bg-surface px-4 py-2 rounded-xl border border-border shadow-sm shrink-0">
+            <div className="hidden md:flex items-center gap-2 bg-surface px-4 py-2 rounded-xl border border-border shadow-sm shrink-0">
               <span className="material-symbols-outlined text-primary-ink text-[20px]">
                 calendar_month
               </span>

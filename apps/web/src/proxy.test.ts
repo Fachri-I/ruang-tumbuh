@@ -98,6 +98,17 @@ describe("proxy: host admin", () => {
     expect(rewritePath(response)).toBe("/adm/login");
   });
 
+  it("meneruskan aset gambar /images/logo.png di host admin tanpa 404", () => {
+    const response = proxy(
+      makeRequest("http://admin.localhost/images/logo.png", {
+        host: "admin.localhost",
+      }),
+    );
+
+    expect(isPassThrough(response)).toBe(true);
+    expect(response.status).toBe(200);
+  });
+
   it("membiarkan /health tanpa cookie agar pemeriksaan liveness berjalan", () => {
     const response = proxy(
       makeRequest("http://admin.localhost/health", { host: "admin.localhost" }),

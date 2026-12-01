@@ -11,15 +11,12 @@ export function SystemHeader() {
   return (
     <header className="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
       <div className="h-14 px-gutter flex items-center justify-between">
-        <div className="flex items-center gap-space-sm">
-          <div className="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
-            <span className="text-on-primary font-h3 text-h3 font-bold select-none leading-none">
-              R
-            </span>
-          </div>
-          <span className="font-h4 text-h4 text-text tracking-tight">
-            Ruang Tumbuh
-          </span>
+        <div className="flex items-center">
+          <img
+            src="/images/logo.png"
+            alt="Ruang Tumbuh"
+            className="h-8 w-auto object-contain"
+          />
         </div>
         <div className="flex items-center gap-space-xs">
           <span className="sr-only">System Page</span>

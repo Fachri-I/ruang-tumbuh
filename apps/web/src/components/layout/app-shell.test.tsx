@@ -202,4 +202,39 @@ describe("AppShell", () => {
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/login"));
   });
+
+  it("menampilkan SproutBackground di dashboard mahasiswa dan penyelenggara", () => {
+    pathname.current = "/student/katalog";
+    const { unmount } = renderWithClient(
+      <AppShell variant="student" identity={{ displayName: "Nabila" }}>
+        <p>Konten Mahasiswa</p>
+      </AppShell>,
+    );
+
+    const bgStudent = screen.getByTestId("sprout-background");
+    expect(bgStudent).toBeInTheDocument();
+    expect(bgStudent).toHaveAttribute("aria-hidden", "true");
+    expect(bgStudent).toHaveClass("pointer-events-none", "z-0");
+    unmount();
+
+    pathname.current = "/organizer";
+    renderWithClient(
+      <AppShell variant="organizer" identity={{ displayName: "HMJ Ekonomi" }}>
+        <p>Konten Penyelenggara</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByTestId("sprout-background")).toBeInTheDocument();
+  });
+
+  it("mengecualikan SproutBackground pada dashboard admin", () => {
+    pathname.current = "/";
+    renderWithClient(
+      <AppShell variant="admin" identity={{ displayName: "Super Admin" }}>
+        <p>Konten Admin</p>
+      </AppShell>,
+    );
+
+    expect(screen.queryByTestId("sprout-background")).not.toBeInTheDocument();
+  });
 });

@@ -10,6 +10,7 @@ import {
 } from "@ruang-tumbuh/shared";
 import type { ZodIssue } from "zod";
 import { Alert } from "@/components/feedback/alert";
+import { OrganizerPageHeader } from "@/components/shared/organizer-page-header";
 import { Button } from "@/components/ui/button";
 import { ApiError, type FieldDetail } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,9 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
   );
 
   const [values, setValues] = useState<EventFormValues>(initialValues);
+  const [posterPreviewUrl, setPosterPreviewUrl] = useState<string | null>(
+    event?.posterUrl ?? null,
+  );
 
   /* ── Helper ── */
   function setField<K extends EventFormKey>(key: K, value: EventFormValues[K]) {
@@ -245,7 +249,7 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
           setSuccessMessage("Acara berhasil diterbitkan dan sudah tampil di katalog.");
           // Give time for the message to be visible before navigation
           setTimeout(() => {
-            router.push(`/organizer/events/${result.id}`);
+            router.push("/organizer/events");
           }, 1000);
           return;
         }
@@ -317,9 +321,9 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
   }
 
   /* ── Poster preview ── */
-  const posterUrl = values.posterKey
-    ? `/api/upload/${values.posterKey}?purpose=POSTER`
-    : null;
+  const posterUrl =
+    posterPreviewUrl ??
+    (values.posterKey && event?.posterUrl ? event.posterUrl : null);
 
   /* ── Stepper variant: horizontal for step 1, grid for steps 2-4 ── */
   const stepperVariant = currentStep === 1 ? "horizontal" : "grid";
@@ -342,29 +346,27 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
   return (
     <main className="min-h-screen bg-surface-container-lowest flex flex-col">
       {/* Header */}
-      <header className="border-b border-border bg-surface sticky top-0 z-10">
-        <div className="mx-auto w-full max-w-7xl px-[var(--gutter)]">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-[var(--space-4)]">
-              <Link href="/organizer/events" className="p-2 rounded-lg hover:bg-surface-container-low transition-colors">
-                <svg className="w-5 h-5 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-              </Link>
-              <div>
-                <h1 className="font-h3 text-h3 text-on-surface font-bold">
-                  {isEdit ? "Edit acara" : "Buat acara"}
-                </h1>
-                <p className="font-small text-small text-text-muted">
-                  {isEdit
-                    ? "Perbarui detail acara Anda"
-                    : "Isi 4 langkah untuk mempublikasikan acara"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] pt-0 md:pt-[var(--space-8)]">
+        <OrganizerPageHeader
+          title={isEdit ? "Edit acara" : "Buat acara"}
+          subtitle={
+            isEdit
+              ? "Perbarui detail acara Anda"
+              : "Isi 4 langkah untuk mempublikasikan acara"
+          }
+          leading={
+            <Link
+              href="/organizer/events"
+              aria-label="Kembali ke Acara saya"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+            </Link>
+          }
+        />
+      </div>
 
       {/* Stepper */}
       <div className="border-b border-border bg-surface">
@@ -379,7 +381,7 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
       </div>
 
       {/* Form Content */}
-      <div className="flex-1 flex items-start justify-center px-[var(--gutter)] py-[var(--space-6)] pb-[var(--space-10)]">
+      <div className="flex-1 flex items-start justify-center px-[var(--gutter)] pt-[var(--space-6)] pb-20 md:pb-28">
         <div className={cn("w-full", getContainerClass())}>
           {/* Read-only alert for CANCELLED/ENDED events */}
           {isReadonly && (
@@ -432,6 +434,9 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
               onChange={setField}
               disabled={disabled}
               posterUrl={posterUrl}
+              onPosterChange={(_key, preview) => {
+                setPosterPreviewUrl(preview ?? null);
+              }}
             />
           )}
 
@@ -482,51 +487,91 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
 
           {/* Actions */}
           {!isReadonly && (
-            <div className="mt-[var(--space-6)] pt-[var(--space-6)] border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-[var(--space-3)]">
-              <div className="flex gap-[var(--space-3)]">
-                {currentStep > 1 && (
+            <div className="mt-8 pt-6 pb-6 mb-8 border-t border-border">
+              {currentStep < STEP_COUNT ? (
+                <div
+                  className={cn(
+                    "grid gap-3 w-full sm:flex sm:items-center sm:justify-between",
+                    currentStep > 1 ? "grid-cols-2" : "grid-cols-1",
+                  )}
+                >
+                  {currentStep > 1 ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handleBack}
+                      disabled={disabled}
+                      className="h-11 w-full sm:w-auto justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[18px] mr-1">
+                        arrow_back
+                      </span>
+                      Kembali
+                    </Button>
+                  ) : (
+                    <span className="hidden sm:block" />
+                  )}
+
+                  <Button
+                    type="button"
+                    onClick={handleNext}
+                    disabled={disabled}
+                    className="h-11 w-full sm:w-auto justify-center"
+                  >
+                    Selanjutnya
+                    <span className="material-symbols-outlined text-[18px] ml-1">
+                      arrow_forward
+                    </span>
+                  </Button>
+                </div>
+              ) : isPublished ? (
+                <div className="grid grid-cols-2 gap-3 w-full sm:flex sm:items-center sm:justify-between">
                   <Button
                     type="button"
                     variant="secondary"
                     onClick={handleBack}
                     disabled={disabled}
-                    className="h-11"
+                    className="h-11 w-full sm:w-auto justify-center"
                   >
-                    <span className="material-symbols-outlined text-[18px] mr-1">arrow_back</span>
+                    <span className="material-symbols-outlined text-[18px] mr-1">
+                      arrow_back
+                    </span>
                     Kembali
                   </Button>
-                )}
-              </div>
-
-              <div className="flex gap-[var(--space-3)] ml-auto">
-                {currentStep < STEP_COUNT ? (
-                  <Button
-                    type="button"
-                    onClick={handleNext}
-                    disabled={disabled}
-                    className="h-11"
-                  >
-                    Selanjutnya
-                    <span className="material-symbols-outlined text-[18px] ml-1">arrow_forward</span>
-                  </Button>
-                ) : isPublished ? (
                   <Button
                     type="button"
                     disabled
-                    className="h-11"
+                    className="h-11 w-full sm:w-auto justify-center"
                     aria-label="Acara sudah terbit"
                   >
-                    <span className="material-symbols-outlined text-[18px] mr-1">publish</span>
+                    <span className="material-symbols-outlined text-[18px] mr-1">
+                      publish
+                    </span>
                     Acara sudah terbit
                   </Button>
-                ) : (
-                  <>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 w-full sm:flex sm:items-center sm:justify-between">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleBack}
+                    disabled={disabled}
+                    className="h-11 w-full sm:w-auto justify-center order-2 sm:order-1"
+                  >
+                    <span className="material-symbols-outlined text-[18px] mr-1">
+                      arrow_back
+                    </span>
+                    Kembali
+                  </Button>
+
+                  <div className="contents sm:flex sm:items-center sm:gap-3 sm:ml-auto sm:order-2">
                     <Button
                       type="button"
                       variant="secondary"
                       onClick={() => handleSubmit(false)}
                       disabled={disabled}
-                      className="h-11"
+                      className="h-11 w-full sm:w-auto justify-center order-3 sm:order-1"
                     >
                       Simpan Draf
                     </Button>
@@ -534,14 +579,16 @@ export function EventWizard({ event, initialStep = 1 }: EventWizardProps) {
                       type="button"
                       onClick={() => handleSubmit(true)}
                       disabled={disabled}
-                      className="h-11"
+                      className="col-span-2 h-11 w-full sm:w-auto justify-center order-1 sm:order-2"
                     >
-                      <span className="material-symbols-outlined text-[18px] mr-1">publish</span>
+                      <span className="material-symbols-outlined text-[18px] mr-1">
+                        publish
+                      </span>
                       Terbitkan
                     </Button>
-                  </>
-                )}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

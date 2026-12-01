@@ -44,7 +44,7 @@ export function StudentEventDetailClient({ initialEvent, initialSession }: Stude
     return (
       <main id="main" className="w-full bg-canvas flex-grow">
         <div className="flex flex-col w-full">
-          <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 pb-8">
+          <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 py-6 md:py-8">
             <RetryError
               message="Acara tidak ditemukan"
               className="mt-[var(--space-8)]"
@@ -60,8 +60,8 @@ export function StudentEventDetailClient({ initialEvent, initialSession }: Stude
     <>
       <main id="main" className="w-full bg-canvas flex-grow">
         <div className="flex flex-col w-full">
-          <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 pb-8">
-            <div className="mb-6 mt-4">
+          <div className="max-w-[1200px] w-full mx-auto px-4 md:px-8 py-6 md:py-8">
+            <div className="mb-6">
               <EventBreadcrumb />
             </div>
 

@@ -72,7 +72,7 @@ describe("handler MSW dari kontrak 3.8", () => {
       "QUOTA_FULL",
       "REGISTRATION_CLOSED",
     ]);
-    expect(data[1]?.posterUrl).toBeNull();
+    expect(data[1]?.posterUrl).toBe("/images/posters/workshop.jpg");
     expect(JSON.stringify(data)).not.toMatch(
       /passwordHash|deletedAt|organizerId|posterKey|documentKey|studentId/,
     );

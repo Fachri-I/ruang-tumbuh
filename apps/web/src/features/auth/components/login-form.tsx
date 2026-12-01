@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert } from "@/components/feedback/alert";
 import { Button } from "@/components/ui/button";
+import { useRouteLoading } from "@/components/ui/route-loading-overlay";
 import { ApiError } from "@/lib/api/errors";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { useLogin } from "../hooks";
@@ -47,6 +48,7 @@ export interface LoginFormProps {
  */
 export function LoginForm({ next, variant = "desktop" }: LoginFormProps) {
   const router = useRouter();
+  const { startLoading } = useRouteLoading();
   const mutation = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -72,6 +74,7 @@ export function LoginForm({ next, variant = "desktop" }: LoginFormProps) {
         password: values.password,
       });
 
+      startLoading("Berhasil masuk! Menyiapkan akun...");
       router.replace(safeRedirect(next, account.homePath));
     } catch (error) {
       if (error instanceof ApiError && error.code === "INVALID_CREDENTIALS") {

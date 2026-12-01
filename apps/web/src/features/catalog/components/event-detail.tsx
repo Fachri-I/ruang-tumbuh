@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { EventDetail } from "@/lib/types/contracts";
 import { DateTime } from "@/components/shared/date-time";
+import { EventPoster } from "@/components/shared/event-poster";
 import { MarkdownContent } from "@/components/shared/markdown-content";
 import { CATEGORY_LABELS } from "@/lib/format/category";
 import { STATUS_LABELS, STATUS_TONE } from "@/lib/format/status-labels";
@@ -76,13 +77,6 @@ const CATEGORY_STYLE: Record<
     badge: "bg-[#E2E8F0] text-[#334155]",
     gradient: "from-[#475569] via-[#334155] to-[#1E293B]",
   },
-};
-
-const CATEGORY_ICON: Record<EventDetail["category"], string> = {
-  SEMINAR: "menu_book",
-  WORKSHOP: "palette",
-  KEPANITIAAN: "groups",
-  LAINNYA: "event",
 };
 
 function CategoryBadge({ category }: { category: EventDetail["category"] }) {
@@ -186,77 +180,18 @@ function InfoRow({
  * yang disanitasi (S-15). Dirender Server Component agar HTML sudah lengkap di ISR.
  */
 export function EventDetailContent({ event }: { event: EventDetail }) {
-  const categoryStyle = CATEGORY_STYLE[event.category];
-  const iconName = CATEGORY_ICON[event.category];
-
   return (
     <article className="flex min-w-0 flex-1 flex-col gap-6 md:gap-8">
       <div className="flex flex-col gap-4 md:gap-6">
-        {/* Poster 16:9 — persis design-stitch + elemen grafis kaya */}
-        <div
-          className={cn(
-            "relative w-full overflow-hidden shadow-sm",
-            "aspect-[16/9] md:aspect-video rounded-xl bg-gradient-to-br",
-            categoryStyle.gradient,
-          )}
-        >
-          {event.posterUrl ? (
-            <img
-              src={event.posterUrl}
-              alt={`Poster ${event.title}`}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="eager"
-            />
-          ) : (
-            <>
-              {/* Radial gradient light */}
-              <div
-                className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/30 via-transparent to-transparent pointer-events-none"
-                aria-hidden="true"
-              />
-              {/* Decorative Geometric Vector Elements */}
-              <svg
-                className="absolute -right-8 -bottom-8 w-48 h-48 md:w-64 md:h-64 text-white/10 pointer-events-none"
-                fill="currentColor"
-                viewBox="0 0 200 200"
-                aria-hidden="true"
-              >
-                <circle cx="100" cy="100" r="85" />
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="55"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  strokeDasharray="6,6"
-                />
-              </svg>
-              <svg
-                className="absolute -left-6 -top-6 w-36 h-36 md:w-48 md:h-48 text-white/10 pointer-events-none"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-                viewBox="0 0 100 100"
-                aria-hidden="true"
-              >
-                <circle cx="50" cy="50" r="40" />
-                <circle cx="50" cy="50" r="20" strokeDasharray="4,4" />
-              </svg>
-              {/* Centered Glassmorphic Icon Badge */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-16 h-16 md:w-22 md:h-22 rounded-2xl md:rounded-3xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-lg">
-                  <span
-                    className="material-symbols-outlined text-[36px] md:text-[50px] select-none drop-shadow-sm"
-                    aria-hidden="true"
-                  >
-                    {iconName}
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+        {/* Poster 16:9 — selalu gambar poster asli */}
+        <EventPoster
+          category={event.category}
+          posterUrl={event.posterUrl}
+          title={event.title}
+          priority
+          sizes="(min-width: 1024px) 720px, 100vw"
+          className="aspect-[16/9] md:aspect-video rounded-xl shadow-sm"
+        />
 
         {/* Category, Status, & "Dengan seleksi" pills row — persis design-stitch */}
         <div className="flex flex-wrap items-center gap-2 md:gap-2.5">

@@ -255,4 +255,34 @@ describe("DynamicFormBuilder (P-13, F-10)", () => {
       screen.getByRole("button", { name: "Tambah pertanyaan" }),
     ).toBeDisabled();
   });
+
+  it("menjamin kunci pertanyaan selalu unik meski setelah menghapus dan menambah ulang", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Harness
+        initial={[
+          {
+            field: "pertanyaan_2",
+            label: "Pertanyaan Kedua",
+            type: "text",
+            required: false,
+            options: null,
+          },
+        ]}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Tambah pertanyaan" }));
+    await user.type(screen.getByLabelText("Label"), "Pertanyaan Baru");
+    await user.click(screen.getByLabelText("Wajib diisi"));
+    await user.click(screen.getByRole("button", { name: "Simpan pertanyaan" }));
+
+    const output = onChange.mock.calls.at(-1)?.[0] as DynamicFormField[];
+    expect(output).toHaveLength(2);
+    expect(new Set(output.map((f) => f.field)).size).toBe(2);
+    expect(output[1]?.field).toBe("pertanyaan_3");
+    expect(output[1]?.required).toBe(true);
+  });
 });

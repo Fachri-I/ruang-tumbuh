@@ -79,21 +79,22 @@ export function OrganizerIdentityCard({ profile }: OrganizerIdentityCardProps) {
   return (
     <section
       aria-labelledby="organizer-identity-heading"
-      className="bg-surface rounded-[var(--radius-xl)] p-[var(--space-6)] shadow-sm border border-border flex flex-col gap-[var(--space-6)]"
+      className="rounded-xl border border-[#E2E8F0] bg-white p-4 lg:p-6 shadow-sm flex flex-col gap-5"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-primary-soft border border-blue-100 flex items-center justify-center text-primary-ink shadow-sm">
-            <Building2 aria-hidden="true" className="w-7 h-7 text-primary" />
-          </div>
-          <div className="flex flex-col">
-            <h2
-              id="organizer-identity-heading"
-              className="font-h3 text-h3 text-[#0F172A]"
-            >
-              Identitas organisasi
-            </h2>
-          </div>
+      {/* Card Header — selaras dengan blok Data diri Profil Mahasiswa */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+        <div className="flex items-center gap-3">
+          <Building2
+            aria-hidden="true"
+            className="size-6 text-[#2563EB] shrink-0"
+            strokeWidth={1.75}
+          />
+          <h2
+            id="organizer-identity-heading"
+            className="text-[18px] lg:text-[20px] leading-[28px] font-semibold text-[#0F172A]"
+          >
+            Identitas organisasi
+          </h2>
         </div>
         <div className="self-start sm:self-auto">
           <span className={verificationDisplay.className}>

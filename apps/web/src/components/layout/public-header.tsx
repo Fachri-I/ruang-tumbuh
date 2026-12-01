@@ -76,8 +76,13 @@ export function PublicHeader() {
   const guestMenu = useDisclosureMenu();
   const accountMenu = useDisclosureMenu();
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
 
-  const account = session.data ?? null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const account = mounted ? (session.data ?? null) : null;
   const homeLabel =
     account?.accountType === "STUDENT" ? "Pendaftaran Saya" : "Dasbor";
 
@@ -98,17 +103,13 @@ export function PublicHeader() {
         <Link
           href="/"
           aria-label="Ruang Tumbuh — beranda"
-          className="flex items-center gap-3 select-none"
+          className="flex items-center select-none"
         >
-          <span
-            aria-hidden="true"
-            className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center text-white font-bold text-lg shadow-sm"
-          >
-            R
-          </span>
-          <span className="text-lg md:text-xl font-bold text-[#0F172A] tracking-tight">
-            Ruang Tumbuh
-          </span>
+          <img
+            src="/images/logo.png"
+            alt="Ruang Tumbuh"
+            className="h-8 md:h-9 w-auto object-contain"
+          />
         </Link>
 
         {/* Navigasi desktop: Katalog Acara / Tentang Kami / Bantuan */}

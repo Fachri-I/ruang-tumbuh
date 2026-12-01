@@ -29,14 +29,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
       <footer className="w-full bg-surface border-t border-border mt-auto">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-[#2563EB] flex items-center justify-center text-sm font-bold text-white shadow-sm"
-            >
-              R
-            </span>
-            <span className="text-base font-bold text-text">Ruang Tumbuh</span>
+          <div className="flex items-center">
+            <img
+              src="/images/logo.png"
+              alt="Ruang Tumbuh"
+              className="h-7 w-auto object-contain"
+            />
           </div>
           <p className="text-xs md:text-sm text-text-muted">© 2025 Ruang Tumbuh. Platform Kolaborasi & Pengembangan Diri.</p>
         </div>
