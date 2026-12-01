@@ -47,21 +47,21 @@ RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 
 WORKDIR /app
 
-# Copy package files
+# Copy workspace files
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
 COPY packages/email-templates/package.json packages/email-templates/
 
-# Install production dependencies only
-RUN pnpm install --frozen-lockfile --prod
-
-# Copy built application from base (API + all packages dist)
+# Copy built dist folders from base
 COPY --from=base /app/apps/api/dist ./apps/api/dist
 COPY --from=base /app/packages/shared/dist ./packages/shared/dist
 COPY --from=base /app/packages/db/dist ./packages/db/dist
 COPY --from=base /app/packages/email-templates/dist ./packages/email-templates/dist
+
+# Install production dependencies (this will link workspace packages)
+RUN pnpm install --frozen-lockfile --prod
 
 # Set environment variables
 ENV NODE_ENV=production

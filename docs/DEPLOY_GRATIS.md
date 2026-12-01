@@ -2,6 +2,28 @@
 
 Panduan lengkap deploy **end-to-end gratis** untuk monorepo Ruang Tumbuh (Next.js + NestJS + PostgreSQL + Redis + S3 + Worker + Email).
 
+> **Status implementasi (1 Desember 2026)**: stack di dokumen ini **sudah berjalan di production**.
+>
+> | Komponen | Provider terpasang |
+> |---|---|
+> | Frontend | Vercel — `https://ruangtumbuh-id.vercel.app` |
+> | Backend API + Worker | Railway (satu service) — `https://ruang-tumbuh-production.up.railway.app` |
+> | Database | Neon PostgreSQL |
+> | Redis | Upstash (REST + TCP) |
+> | Object Storage | **Supabase Storage** (bukan Cloudflare R2) |
+> | Email | **Brevo HTTP API** (bukan Resend, bukan SMTP) |
+> | Domain | *belum ada* — memakai domain `*.vercel.app` |
+>
+> Rincian kronologi, masalah nyata, dan troubleshooting ada di [`docs/proses_deploy.md`](proses_deploy.md).
+> Akun yang tersedia untuk uji coba ada di [`docs/auth_website.md`](auth_website.md).
+
+### Riwayat revisi dokumen
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 2026-11-29 | Versi awal: Cloudflare R2 + Resend + domain `.id` + Cloudflare DNS |
+| 1.1 | 2026-12-01 | R2 → **Supabase Storage**; Resend → **Brevo HTTP API**; SMTP tidak dipakai (Railway memblokir port SMTP); Vercel memakai `turbo run build` + catatan strict env; worker menyatu dengan API; domain ditunda |
+
 ---
 
 ## 📋 Daftar Isi
@@ -21,86 +43,108 @@ Panduan lengkap deploy **end-to-end gratis** untuk monorepo Ruang Tumbuh (Next.j
 13. [Post-Deploy Checklist](#13-post-deploy-checklist)
 14. [Troubleshooting](#14-troubleshooting)
 15. [Estimasi Biaya Pasca Free Tier](#15-estimasi-biaya-pasca-free-tier)
+16. [Riwayat Keputusan Provider](#16-riwayat-keputusan-provider)
 
 ---
 
 ## 1. Arsitektur & Topologi
 
+> Diagram ini menggambarkan **kondisi yang benar-benar terpasang** (1 Desember 2026), bukan target ideal.
+
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        CLOUDFLARE (DNS + CDN + WAF)                 │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐  │
-│  │ ruangtumbuh.id   │  │ api.ruangtumbuh.id│  │ admin.ruangtumbuh.id│ │
-│  │ (Frontend Web)   │  │ (Backend API)    │  │ (Admin Dashboard) │  │
-│  └────────┬─────────┘  └────────┬─────────┘  └────────┬─────────┘  │
-└───────────┼─────────────────────┼─────────────────────┼────────────┘
-            │                     │                     │
-    ┌───────┴───────┐     ┌───────┴───────┐     ┌───────┴───────┐
-    │   VERCEL      │     │   RAILWAY     │     │   VERCEL      │
-    │  (Frontend)   │     │  (API + Worker)│     │  (Admin)      │
-    └───────┬───────┘     └───────┬───────┘     └───────┬───────┘
-            │                     │                     │
-            │     ┌───────────────┼───────────────┐     │
-            │     ▼               ▼               ▼     │
-            │ ┌────────┐    ┌──────────┐    ┌──────────┐  │
-            │ │ NEON   │    │ UPSTASH  │    │  CLOUDFLARE R2 │
-            │ │PostgreSQL│  │  Redis   │    │  (S3)    │  │
-            │ └────────┘    └──────────┘    └──────────┘  │
-            │                                        │
-            │                                 ┌────────┴────────┐
-            │                                 │    RESEND       │
-            │                                 │  (Email API)    │
-            │                                 └─────────────────┘
-            └────────────────────────────────────────────────────┘
+Browser pengguna
+   │  https://ruangtumbuh-id.vercel.app   (semua request same-origin)
+   ▼
+┌──────────────────────────────┐
+│ VERCEL — apps/web            │  Next.js 16 App Router
+│ ├─ halaman publik (ISR 60s)  │
+│ └─ rewrite /api/v1/*         │ ──► API_INTERNAL_URL
+└──────────────┬───────────────┘
+               │
+               ▼
+┌───────────────────────────────────────────────┐
+│ RAILWAY — satu service "ruang-tumbuh"         │
+│   railway.toml → start:                       │
+│   node dist/worker.js & node dist/main.js     │
+│   (worker BullMQ + HTTP API dalam container)  │
+└───┬───────────────┬──────────────┬────────────┘
+    │               │              │
+    ▼               ▼              ▼
+┌────────┐   ┌────────────┐   ┌────────────────────────┐
+│  NEON  │   │  UPSTASH   │   │  SUPABASE STORAGE      │
+│Postgres│   │  Redis     │   │  posters       (public)│
+│data    │   │ REST + TCP │   │  legal-document(private)│
+└────────┘   └─────┬──────┘   └────────────────────────┘
+                   │
+                   ▼
+            ┌──────────────┐
+            │    BREVO     │
+            │ HTTP API v3  │  email transaksional
+            └──────────────┘
 ```
+
+Yang **tidak** dipakai pada deployment saat ini: Cloudflare DNS/proxy, Cloudflare R2, Resend, domain `ruangtumbuh.id`, dan host admin `admin.*`.
 
 ### Alur Request
 
 ```
-User Browser
-    │
-    ▼
-Cloudflare DNS (Proxy ON) ──→ SSL/TLS Termination ──→ WAF Protection
-    │
-    ├─→ ruangtumbuh.id     ──→ Vercel Edge Network ──→ Next.js App Router
-    ├─→ api.ruangtumbuh.id ──→ Railway Load Balancer ──→ NestJS (Fastify)
-    └─→ admin.ruangtumbuh.id ──→ Vercel Edge Network ──→ Next.js (Admin Host)
+Browser
+  ├─ GET  /                        → Vercel (ISR, cache 60 detik)
+  ├─ POST /api/v1/auth/login       → Vercel rewrite → Railway API → Neon → Set-Cookie rt_session
+  ├─ PUT  <presigned URL>          → langsung ke Supabase Storage (tidak melewati Railway)
+  └─ GET  /organizer/*             → Vercel proxy.ts (cek cookie) → Server Component → API
 ```
 
 ### Data Flow
 
 | Flow | Path |
 |------|------|
-| **Auth Login** | Browser → Vercel → API (Railway) → Neon (users) → Upstash (session) → Cookie HttpOnly |
-| **Upload Poster** | Browser → API → Presigned URL → Cloudflare R2 (direct upload) |
-| **Email Verifikasi** | API Worker → Upstash Queue → Resend API → User Inbox |
-| **Admin Dashboard** | Browser → Vercel (admin host) → API (Railway, x-forwarded-host) → Neon (admins) |
+| **Login** | Browser → Vercel → Railway API → Neon (`students`/`organizations`/`admins`) → cookie `HttpOnly` di domain Vercel |
+| **Upload poster** | Browser → `POST /api/v1/organizer/uploads/presign` → presigned `PUT` → Supabase Storage → API verifikasi `HEAD` + magic bytes |
+| **Email verifikasi** | API (setelah commit) → BullMQ di Upstash → worker → Brevo HTTP API → inbox pengguna |
+| **Admin dashboard** | Belum aktif — butuh host `admin.*` yang tidak tersedia di domain `*.vercel.app` |
 
 ---
 
 ## 2. Pilihan Provider Gratis
 
-| Layer | Provider | Free Tier | Keuntungan |
-|-------|----------|-----------|------------|
-| **Frontend Hosting** | **Vercel Hobby** | 100 GB BW/bln, 10s func | Native Next.js, ISR, Edge, Preview deploy |
-| **Backend Hosting** | **Railway** | 500 jam/bln, $5 kredit | Docker native, managed DB/Redis, no sleep |
-| **Alternatif Backend** | Render Free | 750 jam/bln | Sleep after 15 min idle |
-| **PostgreSQL** | **Neon** | 0.5 GB storage | Serverless, branching, PITR 7 hari |
-| **Alternatif DB** | Supabase | 500 MB | Auth built-in, Realtime |
-| **Redis** | **Upstash** | 10 MB, 10k req/hari | Serverless, HTTP/REST, BullMQ compatible |
-| **Object Storage** | **Cloudflare R2** | 10 GB, **gratis egress** | S3 API, custom domain, no egress fee |
-| **Email** | **Resend** | 3.000 email/bln | React Email, DKIM/SPF/DMARC auto |
-| **Alternatif Email** | Brevo | 300/hari (9k/bln) | Marketing + transaksional |
-| **Domain & DNS** | **Cloudflare** | Gratis | Proxy, WAF, Cache, Analytics |
-| **SSL** | Cloudflare/Vercel/Railway | Auto | Let's Encrypt managed |
-| **CI/CD** | GitHub Actions | 2.000 min/bln | Matrix build, secrets, environments |
-| **Monitoring** | UptimeRobot | 50 monitor | 5 menit interval, multi-channel alert |
+| Layer | Provider terpasang | Free Tier | Alasan dipilih |
+|-------|--------------------|-----------|----------------|
+| **Frontend** | **Vercel Hobby** | 100 GB bandwidth/bln | Native Next.js, ISR, preview deploy, tanpa kartu kredit |
+| **Backend** | **Railway** | kredit $5 / 30 hari | Docker native, API + worker dalam satu service, tanpa sleep |
+| **Database** | **Neon** | 0,5 GB storage | Serverless Postgres, branching, PITR |
+| **Redis** | **Upstash** | 10 MB, 10k req/hari | REST (rate limit/analytics) + TCP (BullMQ) |
+| **Storage** | **Supabase Storage** | 1 GB | S3-compatible, bucket publik, **tidak butuh kartu kredit** |
+| **Email** | **Brevo HTTP API** | 300 email/hari | Satu-satunya jalur yang tidak diblokir Railway (HTTPS, bukan SMTP) |
+| **Domain** | *belum ada* | — | Menunggu keputusan; sementara memakai `ruangtumbuh-id.vercel.app` |
+| **SSL** | Vercel/Railway | otomatis | Tidak perlu konfigurasi |
+| **Monitoring** | UptimeRobot (opsional) | 50 monitor | Belum dipasang |
 
-> **Catatan**: Kombinasi **Vercel + Railway + Neon + Upstash + R2 + Resend** adalah stack "managed" paling lengkap tanpa perlu kelola VPS.
+### Provider yang diganti dan alasannya
+
+| Semula (v1.0) | Diganti | Alasan nyata di lapangan |
+|---|---|---|
+| Cloudflare R2 | **Supabase Storage** | R2 punya kuota gratis 10 GB, tetapi untuk mengaktifkan R2 **wajib menambahkan metode pembayaran**. Supabase bisa dipakai tanpa kartu. |
+| Resend | **Brevo** | Resend hanya bisa mengirim dari domain yang sudah diverifikasi (butuh domain sendiri). Brevo bisa memakai satu alamat pengirim yang diverifikasi (`nama@gmail.com`), cukup untuk fase uji. |
+| SMTP (Mailpit/nodemailer) | **Brevo HTTP API** | Railway memblokir port SMTP 25/465/587/2525 pada plan Free/Trial/Hobby → selalu `Connection timeout`. Jalur HTTPS tidak diblokir. |
+| Domain `.id` + Cloudflare DNS | **domain `*.vercel.app`** | Menunda biaya domain. Konsekuensi: host admin belum bisa dibuat dan email lebih mudah masuk folder Spam. |
+| Worker service terpisah | **satu container dengan API** | Kredit Railway terbatas ($5/30 hari); satu service lebih hemat. Konfigurasi split tetap disiapkan di `railway.worker.toml`. |
+
+> **Catatan**: kombinasi **Vercel + Railway + Neon + Upstash + Supabase + Brevo** adalah stack gratis paling lengkap tanpa perlu kelola VPS dan tanpa kartu kredit.
 
 ---
 
 ## 3. Persiapan Domain & DNS
+
+> **Status saat ini (1 Desember 2026)**: domain **belum dibeli**. Aplikasi berjalan di `https://ruangtumbuh-id.vercel.app` dan API di `https://ruang-tumbuh-production.up.railway.app`. Karena itu:
+>
+> - Tidak ada Cloudflare DNS/CDN pada deployment ini.
+> - Host admin (`admin.domain`) belum bisa dibuat — Vercel tidak menyediakan wildcard subdomain gratis untuk domain `*.vercel.app`. Panel Super Admin baru bisa dipakai setelah punya domain sendiri.
+> - Email lebih mudah masuk folder Spam (lihat Bagian 7).
+>
+> Ketika domain sudah dibeli, ikuti 3.1–3.4 di bawah, lalu **wajib** memperbarui `WEB_ORIGIN`, `ADMIN_ORIGIN`, `WEB_URL` di Railway dan `WEB_URL` di Vercel. Kalau tidak, semua `POST` akan ditolak `403 FORBIDDEN` oleh `OriginGuard`.
+>
+> Aturan penting saat memakai domain sendiri: `WEB_ORIGIN` harus **persis** origin yang dilihat API (skema + host + port, tanpa trailing slash). Domain `admin.*` harus mengarah ke project Vercel yang sama.
 
 ### 3.1 Beli Domain
 
@@ -126,14 +170,15 @@ Cloudflare DNS (Proxy ON) ──→ SSL/TLS Termination ──→ WAF Protection
 |------|------|--------|-------|-----|
 | CNAME | `@` | `cname.vercel-dns.com` | 🟠 Proxied | Auto |
 | CNAME | `www` | `cname.vercel-dns.com` | 🟠 Proxied | Auto |
-| CNAME | `api` | `xxx.railway.app` | 🟠 Proxied | Auto |
+| CNAME | `api` | `ruang-tumbuh-production.up.railway.app` | 🟠 Proxied | Auto |
 | CNAME | `admin` | `cname.vercel-dns.com` | 🟠 Proxied | Auto |
-| TXT | `_dmarc` | `v=DMARC1; p=quarantine; rua=mailto:dmarc@ruangtumbuh.id` | 🔴 DNS Only | Auto |
-| TXT | `@` | `v=spf1 include:_spf.resend.com ~all` | 🔴 DNS Only | Auto |
-| CNAME | `resend._domainkey` | `xxx.dkim.resend.com` | 🔴 DNS Only | Auto |
-| CNAME | `resend1._domainkey` | `xxx.dkim.resend.com` | 🔴 DNS Only | Auto |
+| TXT | `_dmarc` | `v=DMARC1; p=quarantine; rua=mailto:dmarc@domain-anda` | 🔴 DNS Only | Auto |
+| TXT | `@` | `v=spf1 include:_spf.brevo.com ~all` | 🔴 DNS Only | Auto |
+| CNAME | `brevo._domainkey` | `brevo._domainkey.brevo.com` | 🔴 DNS Only | Auto |
+| CNAME | `brevo1._domainkey` | `brevo1._domainkey.brevo.com` | 🔴 DNS Only | Auto |
 
 > **Penting**: Record email (DKIM/SPF/DMARC) **jangan di-proxy** (cloud icon abu-abu) agar validasi DNS berhasil.
+> Catatan: Ganti `resend` → `brevo` pada record DKIM/SPF. Gunakan domain Brevo untuk DKIM (`brevo._domainkey.brevo.com`).
 
 ### 3.4 SSL/TLS Settings (Cloudflare)
 
@@ -253,106 +298,158 @@ export const emailQueue = new Queue('email', {
 
 ---
 
-## 6. Setup Object Storage (S3-compatible) — Cloudflare R2
+## 6. Setup Object Storage (S3-compatible) — Supabase Storage
 
-### 6.1 Buat Bucket R2
+> **Mengapa bukan Cloudflare R2?** R2 punya kuota gratis 10 GB dan bebas egress, tetapi fitur R2 hanya aktif setelah akun Cloudflare menambahkan metode pembayaran. Supabase Storage memberi 1 GB gratis tanpa kartu kredit dan mendukung S3 API (termasuk presigned URL) — cukup untuk poster acara dan dokumen legalitas.
 
-1. Buka [dash.cloudflare.com](https://dash.cloudflare.com) → R2 → **Create Bucket**
-2. Buat 2 bucket:
-   - `ruang-tumbuh-posters` (public)
-   - `ruang-tumbuh-docs` (private)
-3. **Public Access**: Enable untuk `posters` → custom domain `pub-xxx.r2.dev`
+### 6.1 Buat Project Supabase
 
-### 6.2 API Token
+1. Buka [supabase.com](https://supabase.com) → login dengan GitHub → **New project**
+2. **Name**: `ruang-tumbuh` → **Region**: Southeast Asia (Singapore) `ap-southeast-1` → Plan **Free**
+3. Tunggu provisioning ±2 menit
 
-1. **My Profile** → **API Tokens** → **Create Token**
-2. **Permissions**: Object Read & Write → **Specific buckets** → pilih kedua bucket
-3. Copy **Account ID**, **Access Key ID**, **Secret Access Key**
+### 6.2 Buat Dua Bucket
 
-### 6.3 Environment Variables
+**Storage → New bucket** (ulangi dua kali):
+
+| Nama bucket | Public | Dipakai untuk |
+|---|---|---|
+| `posters` | **aktifkan** | poster acara, harus bisa dibaca publik |
+| `legal-document` | jangan | dokumen legalitas organisasi, hanya lewat presigned GET (A-40) |
+
+> Nama bucket bebas; cukup dipetakan ke `S3_BUCKET_POSTERS` dan `S3_BUCKET_LEGAL`.
+
+### 6.3 Buat S3 Access Key
+
+1. **Storage** → **S3** (bagian *Configuration*) → **Access keys**
+2. **New access key** → nama `ruang-tumbuh-api` → **Create**
+3. Salin **Access Key ID** dan **Secret Access Key** (secret hanya tampil sekali)
+
+### 6.4 Environment Variables
 
 ```env
-S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
-S3_REGION=auto
-S3_ACCESS_KEY_ID=<ACCESS_KEY>
-S3_SECRET_ACCESS_KEY=<SECRET_KEY>
-S3_BUCKET_POSTERS=ruang-tumbuh-posters
-S3_BUCKET_DOCS=ruang-tumbuh-docs
-S3_PUBLIC_BASE_URL=https://pub-xxx.r2.dev  # Public bucket domain
+S3_ENDPOINT=https://<PROJECT_REF>.supabase.co/storage/v1/s3
+S3_PRESIGN_ENDPOINT=https://<PROJECT_REF>.supabase.co/storage/v1/s3
+S3_REGION=ap-southeast-1
+S3_ACCESS_KEY_ID=<ACCESS_KEY_ID>
+S3_SECRET_ACCESS_KEY=<SECRET_ACCESS_KEY>
+S3_BUCKET_POSTERS=posters
+S3_BUCKET_LEGAL=legal-document
+STORAGE_PUBLIC_BASE_URL=https://<PROJECT_REF>.supabase.co/storage/v1/object/public/posters
 ```
 
-### 6.4 Presigned URL Flow (Frontend → R2 Direct)
+> `S3_PRESIGN_ENDPOINT` boleh sama dengan `S3_ENDPOINT` karena Supabase diakses lewat internet (tidak ada endpoint internal seperti MinIO di Docker).
+> `STORAGE_PUBLIC_BASE_URL` **sudah termasuk nama bucket**; backend menambahkan `/<objectKey>` di belakangnya.
+
+### 6.5 Presigned URL Flow (Browser → Supabase Direct)
 
 ```
-1. Frontend request POST /api/v1/upload/presigned
-2. API validate → generate presigned PUT URL (5 menit expiry)
-3. Frontend PUT file directly to R2 (bypass API bandwidth)
-4. API verify via HEAD request → save metadata to DB
+1. Browser  POST /api/v1/organizer/uploads/presign   (purpose=POSTER)
+2. API      validasi role + kuota → presigned PUT (TTL 300 detik, Content-Type & Content-Length ditandatangani)
+3. Browser  PUT <presigned URL> → Supabase Storage (file tidak melewati Railway)
+4. API      HEAD + GET 16 byte pertama → cocokkan Content-Type, ukuran, dan magic bytes
+5. Browser  POST /api/v1/organizer/events dengan posterKey
 ```
 
-### 6.5 Limits (Free Tier)
+Catatan teknis:
+- Klien S3 dibuat dengan `forcePathStyle: true` → cocok untuk Supabase.
+- Supabase mengirim `Access-Control-Allow-Origin: *` untuk PUT maupun GET, jadi unggahan langsung dari browser tidak kena CORS.
+- Saat boot, `StorageService.ensureBucketsAndCors()` mencoba `CreateBucket`/`PutBucketCors`. Pada Supabase panggilan ini gagal dan hanya dicatat sebagai warning (`[bucket_create_warn]`) — **bukan masalah**, karena bucket sudah dibuat manual dan publik.
+
+### 6.6 Verifikasi Cepat
+
+```bash
+# 1. presign (butuh cookie organizer)
+curl -X POST "$WEB/api/v1/organizer/uploads/presign" \
+  -H "Origin: $WEB" -H "Content-Type: application/json" -b cookie.txt \
+  -d '{"purpose":"POSTER","filename":"a.png","mimeType":"image/png","sizeBytes":70}'
+
+# 2. unggah ke URL hasil presign
+curl -X PUT "<uploadUrl>" -H "Content-Type: image/png" --data-binary @a.png
+
+# 3. pastikan URL publik bisa dibuka
+curl -I "$STORAGE_PUBLIC_BASE_URL/<objectKey>"   # harus 200 image/png
+```
+
+### 6.7 Limits (Free Tier)
 
 | Limit | Value |
 |-------|-------|
-| Storage | 10 GB |
-| Class A Operations | 1 juta/bln |
-| Class B Operations | 10 juta/bln |
-| **Egress** | **GRATIS** (unlike AWS S3) |
+| Storage | 1 GB |
+| Bandwidth/egress | 2 GB/bulan |
+| Kartu kredit | tidak diperlukan |
+| S3 API | presigned PUT/GET, HEAD, DELETE |
 
 ---
 
-## 7. Setup Email Transaksional — Resend
+## 7. Setup Email Transaksional — Brevo (HTTP API)
 
-### 7.1 Buat Akun Resend
+> **Mengapa bukan Resend?** Resend hanya mengizinkan pengiriman dari domain yang sudah diverifikasi. Tanpa domain sendiri, alamat pengirim tidak bisa dipakai.
+> **Mengapa bukan SMTP?** Railway memblokir port SMTP (25/465/587/2525) pada plan Free/Trial/Hobby. Percobaan ke `smtp-relay.brevo.com:587` selalu berakhir `Connection timeout` setelah 5 percobaan. Jalur **HTTPS ke `api.brevo.com`** tidak diblokir.
 
-1. Buka [resend.com](https://resend.com) → Sign up (GitHub)
-2. **Domains** → **Add Domain** → `mg.ruangtumbuh.id` (subdomain recommended)
-3. Copy 4 DNS records yang diberikan Resend
+### 7.1 Jenis Key Brevo (Jangan Tertukar)
 
-### 7.2 Setup DNS di Cloudflare
+| Jenis | Awalan | Dipakai untuk | Kita pakai? |
+|---|---|---|---|
+| **API key v3** | `xkeysib-...` | `POST https://api.brevo.com/v3/smtp/email` | ya |
+| SMTP key | `xsmtpsib-...` | login SMTP port 587/465 | tidak (port diblokir) |
 
-| Type | Name | Content | Proxy |
-|------|------|---------|-------|
-| TXT | `@` | `v=spf1 include:_spf.resend.com ~all` | 🔴 DNS Only |
-| CNAME | `resend._domainkey` | `xxx.dkim.resend.com` | 🔴 DNS Only |
-| CNAME | `resend1._domainkey` | `xxx.dkim.resend.com` | 🔴 DNS Only |
-| TXT | `_dmarc` | `v=DMARC1; p=quarantine; rua=mailto:dmarc@ruangtumbuh.id` | 🔴 DNS Only |
+Ambil API key di `https://app.brevo.com/settings/keys/api` → **Generate a new API key**.
 
-> **Tunggu verifikasi** (biasanya 5–30 menit, kadang sampai 24 jam).
+### 7.2 Verifikasi Pengirim
 
-### 7.3 API Key
+1. Buka `https://app.brevo.com/settings/senders`
+2. **Add a sender** → isi alamat Gmail yang Anda miliki (contoh `nama@gmail.com`)
+3. Klik tautan verifikasi yang dikirim Brevo ke inbox tersebut
 
-1. **API Keys** → **Create API Key** → Name: `ruang-tumbuh-production`
-2. Permission: **Sending access**
-3. Copy `re_xxx` → simpan ke env `RESEND_API_KEY`
+> Brevo tidak mengizinkan verifikasi *domain* `gmail.com`. Akibatnya Brevo menulis ulang pengirim menjadi `nama@<id>.brevosend.com` dan email lebih sering masuk folder **Spam**. Ini konsekuensi wajar dari opsi tanpa domain.
 
-### 7.4 From Address
+### 7.3 Environment Variables (Railway)
 
 ```env
-EMAIL_FROM=noreply@mg.ruangtumbuh.id
-EMAIL_REPLY_TO=support@ruangtumbuh.id
+EMAIL_PROVIDER=brevo
+BREVO_API_KEY=xkeysib-...
+EMAIL_FROM=Ruang Tumbuh <nama@gmail.com>
+# SMTP_URL boleh dihapus — tidak dipakai saat EMAIL_PROVIDER=brevo
 ```
 
-### 7.5 Template Email (Sudah Ada di Repo)
+### 7.4 Perilaku di Kode
+
+`apps/api/src/common/email/mailer.service.ts`:
 
 ```
-packages/email-templates/
-├── src/
-│   ├── verification-email.tsx      # Verifikasi email mahasiswa/organizer
-│   ├── password-reset-email.tsx    # Reset password
-│   ├── organizer-approved-email.tsx # Organizer disetujui
-│   ├── event-confirmation-email.tsx # Konfirmasi pendaftaran
-│   └── welcome-email.tsx           # Selamat datang
+EMAIL_PROVIDER=smtp    → nodemailer.createTransport(SMTP_URL)   (lokal/Mailpit)
+EMAIL_PROVIDER=resend  → https://api.resend.com/emails          (butuh domain)
+EMAIL_PROVIDER=brevo   → https://api.brevo.com/v3/smtp/email    (dipakai sekarang)
 ```
 
-### 7.6 Limits (Free Tier)
+`EMAIL_FROM` dipecah menjadi `{ name, email }` sehingga format `Nama <alamat@domain>` tetap valid.
+
+### 7.5 Alur Antrean
+
+```
+API (setelah transaksi commit)
+   └─ EmailProducer → BullMQ "email" (Redis TCP Upstash)
+        └─ worker dist/worker.js
+             ├─ sukses → log [email_job_completed] template=verify-email
+             └─ gagal  → log [email_job_failed] ... attempts=1..5
+```
+
+### 7.6 Verifikasi
+
+1. Daftar akun uji lewat web → cek **Railway Deploy Logs** filter `email`
+2. `[email_job_completed]` berarti Brevo menerima email
+3. Cek Gmail dengan pencarian `in:anywhere Ruang Tumbuh` (termasuk folder Spam)
+
+### 7.7 Limits (Free Tier)
 
 | Limit | Value |
 |-------|-------|
-| Emails/month | 3.000 |
-| Contacts | 1.000 |
-| Domains | 1 |
-| **Credit Card** | **Tidak diperlukan** |
+| Email/hari | 300 |
+| Sender terverifikasi | 1 alamat (tanpa domain) |
+| Kartu kredit | tidak diperlukan |
+
+> Saat nanti sudah punya domain: autentikasi domain di Brevo (SPF/DKIM/DMARC) **atau** pindah ke Resend dengan `EMAIL_FROM=noreply@domain-anda`. Dengan begitu email berhenti masuk Spam.
 
 ---
 
@@ -360,224 +457,204 @@ packages/email-templates/
 
 ### 8.1 Persiapan Repo
 
-```bash
-# Pastikan monorepo structure:
-ruang-tumbuh-davelop/
-├── apps/web/          # Next.js App Router
-├── apps/api/          # NestJS
-├── packages/shared/   # Zod schemas
-├── packages/db/       # Drizzle ORM
-└── packages/email-templates/
-```
+- Repo: `Fachri-I/ruang-tumbuh` (publik/private, bebas)
+- Default branch: `main`
+- Turborepo 2 (strict env mode): **wajib** mendaftarkan variabel build di `turbo.json` → `tasks.build.env`
 
 ### 8.2 Import ke Vercel
 
-1. Buka [vercel.com/new](https://vercel.com/new) → Import Git Repository
-2. Pilih repo GitHub → **Continue**
-3. **Framework Preset**: Next.js (auto-detect)
-4. **Root Directory**: `apps/web` ⚠️ **PENTING**
-5. **Build Command**: `pnpm install && pnpm --filter web build` (atau default)
-6. **Output Directory**: `.next/standalone` (sudah di `next.config.ts`)
+1. Buka [vercel.com/new](https://vercel.com/new) → **Import Git Repository**
+   - Jika repo tidak muncul: **Adjust GitHub App Permissions** → pilih repo `Fachri-I/ruang-tumbuh`
+2. Isi layar **Configure Project**:
+
+| Field | Nilai |
+|---|---|
+| Framework Preset | Next.js (otomatis) |
+| **Root Directory** | `apps/web` |
+| *Include source files outside of the Root Directory in the Build Step* | **aktifkan** (wajib: kode `packages/shared` ada di luar `apps/web`) |
+| **Install Command** | `cd ../.. && pnpm install --frozen-lockfile` |
+| **Build Command** | `cd ../.. && pnpm turbo run build --filter=@ruang-tumbuh/web` |
+| **Output Directory** | kosongkan (`.next`) |
+
+3. Klik **Deploy** (±2–6 menit)
+
+> **Kenapa `cd ../..`?** Vercel menjalankan perintah di dalam `apps/web`, sedangkan `pnpm-lock.yaml`, `turbo.json`, dan `packages/shared` ada di root repo.
+>
+> **Kenapa bukan `next build` biasa?** `@ruang-tumbuh/shared` di-*build* lewat Turborepo (`tsup` → `dist/`). Tanpa `turbo`, Next.js akan gagal resolve `@ruang-tumbuh/shared`.
 
 ### 8.3 Environment Variables (Vercel Dashboard → Settings → Environment Variables)
 
-#### Production
+Hanya variabel berikut yang dibutuhkan frontend. **Semua bertipe Plain** (bukan Secret).
 
 | Name | Value | Environment |
 |------|-------|-------------|
-| `NEXT_PUBLIC_API_BASE_URL` | `https://api.ruangtumbuh.id` | Production |
-| `NEXT_PUBLIC_ADMIN_HOST` | `admin.ruangtumbuh.id` | Production |
-| `NEXT_PUBLIC_ADMIN_ORIGIN` | `https://admin.ruangtumbuh.id` | Production |
-| `NEXT_PUBLIC_WEB_ORIGIN` | `https://ruangtumbuh.id` | Production |
-| `ADMIN_HOST` | `admin.ruangtumbuh.id` | Production |
-| `WEB_URL` | `https://ruangtumbuh.id` | Production |
-| `API_INTERNAL_URL` | `https://api.ruangtumbuh.id` | Production |
-| `COOKIE_NAME_ADMIN` | `rt_admin` | Production |
-| `COOKIE_NAME_PUBLIC` | `rt_session` | Production |
-| `NODE_ENV` | `production` | Production |
+| `API_INTERNAL_URL` | `https://ruang-tumbuh-production.up.railway.app` | Production + Preview |
+| `ADMIN_HOST` | `admin.localhost` | Production + Preview |
+| `STORAGE_PUBLIC_BASE_URL` | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/object/public/posters` | Production + Preview |
+| `WEB_URL` | `https://ruangtumbuh-id.vercel.app` | Production + Preview |
 
-#### Preview (Branch Deploy)
+Aturan yang sering menjebak:
 
-| Name | Value |
-|------|-------|
-| `NEXT_PUBLIC_API_BASE_URL` | `https://api-staging.ruangtumbuh.id` |
-| `NEXT_PUBLIC_ADMIN_HOST` | `admin-staging.ruangtumbuh.id` |
-| `NEXT_PUBLIC_ADMIN_ORIGIN` | `https://admin-staging.ruangtumbuh.id` |
-| `NEXT_PUBLIC_WEB_ORIGIN` | `https://staging.ruangtumbuh.id` |
-| `ADMIN_HOST` | `admin-staging.ruangtumbuh.id` |
-| `WEB_URL` | `https://staging.ruangtumbuh.id` |
-| `API_INTERNAL_URL` | `https://api-staging.ruangtumbuh.id` |
+- **`NEXT_PUBLIC_API_BASE_URL` harus KOSONG atau tidak diisi.** Kalau diisi, browser memanggil API lintas origin dan cookie `HttpOnly` tidak akan tersimpan.
+- **Jangan isi `NEXT_PUBLIC_API_MOCKING`.** Nilai `enabled` membuat aplikasi memakai data palsu (MSW), bukan API asli.
+- **Jangan isi `NEXT_PUBLIC_WEB_ORIGIN` / `NEXT_PUBLIC_ADMIN_ORIGIN`** kecuali perlu. Kalau salah isi, `Origin` header yang dikirim ke API tidak match `WEB_ORIGIN` → `403`.
+- `API_INTERNAL_URL` dan `STORAGE_PUBLIC_BASE_URL` dibaca saat **build** (rewrite dan CSP/`next/image`), jadi setelah diubah **wajib redeploy**.
+
+> **Turborepo strict env mode (penting)**: Turborepo 2 hanya meneruskan variabel yang didaftarkan di `turbo.json` ke proses build. Variabel seperti `API_INTERNAL_URL` **wajib** ada di `tasks.build.env`, kalau tidak `next build` melihatnya sebagai `undefined`, rewrite memakai default `http://127.0.0.1:4000`, dan semua `/api/v1/*` di production berakhir `404 DNS_HOSTNAME_RESOLVED_PRIVATE`. Daftar lengkapnya sudah ditambahkan di `turbo.json` (commit `a7232c3`).
 
 ### 8.4 Domains (Vercel Dashboard → Settings → Domains)
 
-1. **Add** → `ruangtumbuh.id` → **Add**
-2. **Add** → `www.ruangtumbuh.id` → **Add** (redirect ke apex)
-3. **Add** → `admin.ruangtumbuh.id` → **Add** (untuk admin host)
-4. Vercel akan memberikan **CNAME target** → tambah ke Cloudflare DNS
+1. Domain `*.vercel.app` pertama biasanya **sudah terpakai** akun lain → Vercel memberi sufiks acak, mis. `ruang-tumbuh-ochre.vercel.app`.
+2. Untuk mengganti: **Settings → Domains** → klik **⋯ / Edit** pada domain tersebut → ketik nama baru (mis. `ruangtumbuh-id`) → **Save**.
+3. **Catat domain final**. Nilai ini harus sama dengan:
+   - `WEB_ORIGIN` dan `WEB_URL` di Railway
+   - `WEB_URL` di Vercel
+4. Domain `admin.*` tidak tersedia di `*.vercel.app`.
 
-### 8.5 Vercel Config (next.config.ts — Sudah Ada)
+### 8.5 Vercel Config (next.config.ts — sudah ada di repo)
 
 ```typescript
 // apps/web/next.config.ts
 const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  poweredByHeader: false,
-  output: 'standalone',  // Required for Vercel
-  turbopack: { root: workspaceRoot },
   rewrites: async () => [{
-    source: '/api/:path*',
-    destination: `${apiInternalUrl}/api/:path*`,
+    source: "/api/v1/:path*",
+    destination: `${apiInternalUrl}/api/v1/:path*`,
   }],
-  // ... headers, images, webpack config
+  headers: async () => [ /* CSP, HSTS, X-Frame-Options, dll */ ],
 };
 ```
 
-### 8.6 Build Optimizations
+`apiInternalUrl` dibaca dari `API_INTERNAL_URL` **saat build**. Header CSP `img-src` juga dihitung dari `STORAGE_PUBLIC_BASE_URL`, sehingga gambar poster Supabase tidak diblokir browser.
 
-```json
-// apps/web/package.json
-{
-  "scripts": {
-    "build": "next build",
-    "start": "node server.js",  // Vercel uses this
-    "lint": "next lint"
-  }
-}
-```
+### 8.6 Catatan Build
+
+- `next build --webpack` dipakai karena PWA (`@serwist/next`) hanya berjalan pada build webpack.
+- Halaman publik memakai ISR (`revalidate = 60`), sehingga saat build Vercel **memanggil API production**. Pastikan `API_INTERNAL_URL` sudah benar sebelum deploy pertama, kalau tidak build bisa gagal atau halaman menampilkan state kosong.
+- Node.js di Vercel sebaiknya **22.x** agar sama dengan container Railway (`node:22`). Build tetap berhasil di versi lebih baru, tetapi menyamakan versi mengurangi risiko "jalan di lokal, gagal di server".
 
 ---
 
 ## 9. Deploy Backend API (Railway)
 
-### 9.1 Persiapan Dockerfile (apps/api/Dockerfile)
+### 9.1 Persiapan Repo
 
-```dockerfile
-# apps/api/Dockerfile
-FROM node:20-alpine AS base
-WORKDIR /app
-RUN npm i -g pnpm@9
+- Repo: `Fachri-I/ruang-tumbuh`
+- Service name: `ruang-tumbuh` (dalam project `determined-creativity`)
+- Build: Dockerfile di `apps/api/Dockerfile`
 
-# Install dependencies
-FROM base AS deps
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/shared/package.json ./packages/shared/
-COPY packages/db/package.json ./packages/db/
-COPY packages/email-templates/package.json ./packages/email-templates/
-COPY apps/api/package.json ./apps/api/
-RUN pnpm install --frozen-lockfile --prod
+### 9.2 Buat Service di Railway
 
-# Build
-FROM base AS builder
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN pnpm --filter @ruang-tumbuh/shared build
-RUN pnpm --filter @ruang-tumbuh/db build
-RUN pnpm --filter api build
+1. Dashboard Railway → project `determined-creativity` → **New Service** → **Dockerfile**
+2. **Repository**: `Fachri-I/ruang-tumbuh`
+3. **Dockerfile Path**: `apps/api/Dockerfile`
+4. **Root Directory**: `/` (root monorepo)
+5. **Start Command**: `sh -c "node dist/worker.js & node dist/main.js"`
+   > Worker dan API jalan di satu container (hemat kredit). Jika nanti ingin pisah, gunakan `railway.worker.toml`.
 
-# Production
-FROM base AS runner
-ENV NODE_ENV=production
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
-COPY --from=builder /app/packages/db/dist ./packages/db/dist
-COPY --from=builder /app/apps/api/dist ./apps/api/dist
-COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
+### 9.3 Environment Variables (Railway → Service → Variables)
 
-WORKDIR /app/apps/api
-EXPOSE 3000
-CMD ["node", "dist/main.js"]
-```
+Semua variabel berikut **Secret** (kecuali `NODE_ENV` yang Plain).
 
-### 9.2 Deploy ke Railway
-
-1. Buka [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub**
-2. Pilih repo → **Deploy Now**
-3. Railway akan auto-detect Dockerfile di `apps/api/Dockerfile`
-4. **Service Name**: `api`
-
-### 9.3 Environment Variables (Railway Dashboard → Variables)
-
-| Variable | Value | Description |
-|----------|-------|-------------|
+| Variable | Value (Contoh Produksi) | Keterangan |
+|---|---|---|
 | `NODE_ENV` | `production` | |
-| `PORT` | `3000` | Railway assign otomatis |
+| `PORT` | `4000` | Railway inject otomatis |
 | `LOG_LEVEL` | `info` | |
-| `DATABASE_URL` | `postgresql://...` | Neon pooled connection |
-| `REDIS_URL` | `rediss://...` | Upstash Redis |
-| `JWT_SECRET_PUBLIC` | `openssl rand -hex 32` | Min 32 char |
-| `JWT_SECRET_ADMIN` | `openssl rand -hex 32` | **Berbeda dari PUBLIC** |
+| `WEB_URL` | `https://ruangtumbuh-id.vercel.app` | Harus sama persis dengan domain Vercel |
+| `WEB_ORIGIN` | `https://ruangtumbuh-id.vercel.app` | Harus sama persis (Origin header) |
+| `ADMIN_ORIGIN` | `https://admin.ruangtumbuh-id.vercel.app` | Dummy agar public host tidak kena guard admin |
+| `ADMIN_HOST` | `admin.localhost` | Sama di Vercel |
+| `TRUSTED_PROXIES` | `10.0.0.0/8,172.16.0.0/12` | CIDR Railway internal |
+| `DATABASE_URL` | `postgresql://...@ep-holy-pond.../neondb?sslmode=require` | Neon pooled |
+| `DB_POOL_MAX` | `20` | |
+| `REDIS_URL` | `rediss://default:...@upstash.io:6379` | Upstash TLS |
+| `JOBS_ENABLED` | `true` | Worker jalan di container yang sama |
+| `JWT_SECRET_APP` | *32+ byte random* | `openssl rand -base64 32` |
+| `JWT_SECRET_ADMIN` | *32+ byte random* | **Harus beda** dari `JWT_SECRET_APP` (S-31, S-35) |
+| `JWT_EXPIRES_IN` | `15m` | Access token |
+| `JWT_REFRESH_EXPIRES_IN` | `7d` | Refresh token |
 | `COOKIE_NAME_PUBLIC` | `rt_session` | |
 | `COOKIE_NAME_ADMIN` | `rt_admin` | |
-| `SESSION_TTL_PUBLIC_DAYS` | `7` | |
-| `SESSION_TTL_ADMIN_HOURS` | `8` | |
-| `WEB_ORIGIN` | `https://ruangtumbuh.id` | CORS |
-| `ADMIN_ORIGIN` | `https://admin.ruangtumbuh.id` | CORS |
-| `WEB_URL` | `https://ruangtumbuh.id` | |
-| `ADMIN_HOST` | `admin.ruangtumbuh.id` | HostGuard |
-| `TRUSTED_PROXIES` | `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12` | Railway IPs |
-| `S3_ENDPOINT` | `https://<id>.r2.cloudflarestorage.com` | R2 |
-| `S3_REGION` | `auto` | |
-| `S3_ACCESS_KEY_ID` | `...` | R2 Token |
-| `S3_SECRET_ACCESS_KEY` | `...` | R2 Token |
-| `S3_BUCKET_POSTERS` | `ruang-tumbuh-posters` | |
-| `S3_BUCKET_DOCS` | `ruang-tumbuh-docs` | |
-| `S3_PUBLIC_BASE_URL` | `https://pub-xxx.r2.dev` | Public bucket |
-| `RESEND_API_KEY` | `re_...` | Resend |
-| `EMAIL_FROM` | `noreply@mg.ruangtumbuh.id` | |
-| `JOBS_ENABLED` | `true` | Worker enabled |
+| `S3_ENDPOINT` | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/s3` | Supabase S3 API |
+| `S3_PRESIGN_ENDPOINT` | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/s3` | Sama di atas |
+| `S3_REGION` | `ap-southeast-1` | |
+| `S3_ACCESS_KEY_ID` | *dari Supabase* | |
+| `S3_SECRET_ACCESS_KEY` | *dari Supabase* | |
+| `S3_BUCKET_POSTERS` | `posters` | |
+| `S3_BUCKET_LEGAL` | `legal-document` | |
+| `STORAGE_PUBLIC_BASE_URL` | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/object/public/posters` | Sudah termasuk bucket |
+| `EMAIL_PROVIDER` | `brevo` | |
+| `BREVO_API_KEY` | `xkeysib-...` | API key v3, **bukan** SMTP key |
+| `EMAIL_FROM` | `Ruang Tumbuh <nama@gmail.com>` | Format `Nama <email>` |
+| `SMTP_URL` | *(kosongkan/hapus)* | Tidak dipakai saat `EMAIL_PROVIDER=brevo` |
 
-### 9.4 Health Check
+### 9.4 Variabel yang WAJIB Sama di Vercel & Railway
 
-```typescript
-// apps/api/src/common/health/health.controller.ts
-@Get('health')
-@HttpCode(200)
-health() {
-  return { status: 'ok', timestamp: new Date().toISOString() };
-}
+| Variable | Vercel | Railway |
+|---|---|---|
+| `WEB_URL` | ✅ | ✅ |
+| `WEB_ORIGIN` | ❌ (jangan isi) | ✅ |
+| `ADMIN_ORIGIN` | ❌ (jangan isi) | ✅ |
+| `ADMIN_HOST` | ✅ | ✅ |
+| `API_INTERNAL_URL` | ✅ | ❌ |
+| `STORAGE_PUBLIC_BASE_URL` | ✅ | ✅ |
+
+### 9.5 Railway Config (railway.toml — sudah ada di repo)
+
+```toml
+# apps/api/railway.toml
+[build]
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "sh -c \"node dist/worker.js & node dist/main.js\""
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
 ```
 
-Railway akan auto-ping `/api/v1/health` untuk liveness.
+### 9.6 Deploy & Verifikasi
 
-### 9.5 Custom Domain (Railway Dashboard → Settings → Domains)
+1. **Deploy** → tunggu image build (3–6 menit)
+2. Cek log: harus muncul
+   - `🚀 Application is running on: http://0.0.0.0:4000`
+   - `🔧 BullMQ Worker started`
+   - `✅ Buckets ready: posters, legal-document` (warning `bucket_create_warn` OK)
+3. Test health: `curl https://ruang-tumbuh-production.up.railway.app/api/v1/health` → `{"status":"ok"}`
+4. Test auth: login via Vercel domain → cookie `rt_session` HttpOnly → `/student/registrations` redirect 307
 
-1. **Custom Domain** → `api.ruangtumbuh.id`
-2. Railway memberikan CNAME target (contoh: `xxx.railway.app`)
-3. Tambah ke Cloudflare DNS: `api` CNAME `xxx.railway.app` → **Proxy ON**
+### 9.7 Troubleshooting Railway
 
-### 9.6 Scaling (Free Tier)
-
-- **500 jam/bulan** gratis
-- **Sleep**: Tidak sleep (berbeda Render)
-- **RAM**: 512 MB default, bisa naik ke 1 GB
-- **CPU**: Shared
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Build gagal `pnpm: command not found` | Base image tidak punya pnpm | Dockerfile sudah pakai `corepack enable && pnpm install` |
+| Health check gagal | Port tidak 4000 | `PORT=4000` di env, `EXPOSE 4000` di Dockerfile |
+| `bucket_create_warn` di log | Supabase tidak izinkan `CreateBucket` via S3 | **Normal** — bucket sudah dibuat manual, abaikan |
+| Cookie tidak tersimpan di browser | `WEB_ORIGIN` ≠ origin request | Pastikan sama persis (tanpa trailing slash) |
+| Email timeout | `SMTP_URL` dipakai tapi port diblokir | Pastikan `EMAIL_PROVIDER=brevo`, hapus `SMTP_URL` |
 
 ---
 
 ## 10. Deploy Worker BullMQ
 
-### 10.1 Opsi 1: Same Service (Railway)
+> **Implementasi saat ini**: Worker **menyatu** dengan API di satu container Railway (hemat kredit $5/30 hari).
+> Konfigurasi terpisah tetap disiapkan di `railway.worker.toml` untuk masa depan.
 
-```json
-// apps/api/package.json
-{
-  "scripts": {
-    "start": "node dist/main.js",
-    "start:worker": "node dist/worker.js"
-  }
-}
+### 10.1 Arsitektur Sekarang
+
+```
+Railway Service "ruang-tumbuh"
+   ├─ node dist/main.js      → HTTP API (NestJS + Fastify)
+   └─ node dist/worker.js    → BullMQ Worker (email queue)
+       └─ Redis (Upstash TCP) → rediss://...
 ```
 
-Di Railway: **Add Service** → **Worker** → Same repo, command: `pnpm --filter api start:worker`
+Start command di `railway.toml`:
+```toml
+startCommand = "sh -c \"node dist/worker.js & node dist/main.js\""
+```
 
-### 10.2 Opsi 2: Separate Service (Recommended)
-
-1. **New Service** di Railway → Same repo
-2. **Root Directory**: `apps/api`
-3. **Start Command**: `node dist/worker.js`
-4. **Environment Variables**: Sama dengan API (shared Redis, DB)
-
-### 10.3 Worker Entry Point (apps/api/src/worker.ts)
+### 10.2 Worker Entry Point (apps/api/src/worker.ts)
 
 ```typescript
 // apps/api/src/worker.ts
@@ -593,23 +670,65 @@ async function bootstrap() {
 bootstrap();
 ```
 
-### 10.4 Queue Processing
+### 10.3 Queue Processing (apps/api/src/modules/email/email.processor.ts)
 
 ```typescript
-// apps/api/src/modules/email/email.processor.ts
 @Processor('email')
 export class EmailProcessor {
-  @Process('send-verification')
-  async sendVerification(job: Job<VerificationEmailJob>) {
-    await this.emailService.sendVerificationEmail(job.data);
-  }
+  constructor(private readonly mailer: MailerService) {}
 
-  @Process('send-password-reset')
-  async sendPasswordReset(job: Job<PasswordResetEmailJob>) {
-    await this.emailService.sendPasswordResetEmail(job.data);
+  @Process('send')
+  async handleSend(job: Job<EmailJobData>) {
+    const { template, to, params } = job.data;
+    await this.mailer.send(template, to, params);
   }
 }
 ```
+
+### 10.4 Alur Email
+
+```
+API (POST /auth/register, dll)
+   └─ setelah transaksi DB commit
+        └─ EmailProducer.add('email', 'send', { template, to, params })
+             └─ BullMQ → Redis (Upstash TCP)
+                  └─ Worker (dist/worker.js)
+                       ├─ sukses → log [email_job_completed] template=verify-email
+                       └─ gagal  → retry (exponential backoff, max 3x) → log [email_job_failed]
+```
+
+### 10.5 Jika Ingin Pisah Service (Masa Depan)
+
+1. Railway → **New Service** → Same repo
+2. **Root Directory**: `apps/api`
+3. **Dockerfile Path**: `apps/api/Dockerfile`
+4. **Start Command**: `node dist/worker.js`
+5. **Environment Variables**: Sama persis dengan API (shared Redis, DB, S3, Brevo)
+
+File `railway.worker.toml` sudah disiapkan:
+
+```toml
+# apps/api/railway.worker.toml
+[build]
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "node dist/worker.js"
+healthcheckPath = "/health"
+restartPolicyType = "ON_FAILURE"
+```
+
+> Catatan: Worker terpisah butuh health check sendiri. Tambahkan endpoint `/health` di `WorkerModule` kalau mau dipakai.
+
+### 10.6 Verifikasi Worker
+
+```bash
+# Cek log Railway filter "email"
+[email_job_completed] template=verify-email to=...
+[email_job_completed] template=organizer-approved to=...
+```
+
+Kalau log tidak muncul → cek `JOBS_ENABLED=true` dan `REDIS_URL` (harus `rediss://` TLS).
 
 ---
 
@@ -895,57 +1014,70 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ### 12.1 Frontend (Vercel) — `apps/web`
 
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `NEXT_PUBLIC_API_BASE_URL` | ✅ | Base URL API (tanpa /api/v1) | `https://api.ruangtumbuh.id` |
-| `NEXT_PUBLIC_ADMIN_HOST` | ✅ | Host admin untuk x-forwarded-host | `admin.ruangtumbuh.id` |
-| `NEXT_PUBLIC_ADMIN_ORIGIN` | ✅ | Origin admin untuk CSRF | `https://admin.ruangtumbuh.id` |
-| `NEXT_PUBLIC_WEB_ORIGIN` | ✅ | Origin web untuk CSRF | `https://ruangtumbuh.id` |
-| `ADMIN_HOST` | ✅ | Host admin (server-side) | `admin.ruangtumbuh.id` |
-| `WEB_URL` | ✅ | URL web utama | `https://ruangtumbuh.id` |
-| `API_INTERNAL_URL` | ✅ | Internal API URL untuk rewrite | `https://api.ruangtumbuh.id` |
-| `COOKIE_NAME_ADMIN` | ✅ | Cookie name admin | `rt_admin` |
-| `COOKIE_NAME_PUBLIC` | ✅ | Cookie name public | `rt_session` |
-| `NODE_ENV` | ✅ | Environment | `production` |
+Semua **Plain** (bukan Secret). Hanya 4 variabel yang benar-benar dipakai:
 
-### 12.2 Backend API (Railway) — `apps/api`
+| Variable | Required | Value (Produksi) | Description |
+|---|---|---|---|
+| `API_INTERNAL_URL` | ✅ | `https://ruang-tumbuh-production.up.railway.app` | Internal API URL untuk rewrite `/api/v1/*` |
+| `ADMIN_HOST` | ✅ | `admin.localhost` | Host admin (server-side), dummy karena belum ada domain admin |
+| `STORAGE_PUBLIC_BASE_URL` | ✅ | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/object/public/posters` | Base URL gambar poster untuk CSP & next/image |
+| `WEB_URL` | ✅ | `https://ruangtumbuh-id.vercel.app` | URL web utama, dipakai di email & redirect |
 
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `NODE_ENV` | ✅ | Environment | `production` |
-| `PORT` | ✅ | Port (Railway assign) | `3000` |
-| `LOG_LEVEL` | | Log level | `info` |
-| `DATABASE_URL` | ✅ | Neon PostgreSQL | `postgresql://...` |
-| `REDIS_URL` | ✅ | Upstash Redis | `rediss://...` |
-| `JWT_SECRET_PUBLIC` | ✅ | JWT secret public (32+ char) | `xxx` |
-| `JWT_SECRET_ADMIN` | ✅ | JWT secret admin (32+ char, berbeda) | `yyy` |
-| `COOKIE_NAME_PUBLIC` | ✅ | Cookie public | `rt_session` |
-| `COOKIE_NAME_ADMIN` | ✅ | Cookie admin | `rt_admin` |
-| `SESSION_TTL_PUBLIC_DAYS` | | Cookie TTL public | `7` |
-| `SESSION_TTL_ADMIN_HOURS` | | Cookie TTL admin | `8` |
-| `WEB_ORIGIN` | ✅ | CORS origin web | `https://ruangtumbuh.id` |
-| `ADMIN_ORIGIN` | ✅ | CORS origin admin | `https://admin.ruangtumbuh.id` |
-| `WEB_URL` | ✅ | Web URL | `https://ruangtumbuh.id` |
-| `ADMIN_HOST` | ✅ | Admin host untuk HostGuard | `admin.ruangtumbuh.id` |
-| `TRUSTED_PROXIES` | ✅ | Trusted proxy CIDR | `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12` |
-| `S3_ENDPOINT` | ✅ | R2 S3 endpoint | `https://<id>.r2.cloudflarestorage.com` |
-| `S3_REGION` | ✅ | R2 region | `auto` |
-| `S3_ACCESS_KEY_ID` | ✅ | R2 access key | `xxx` |
-| `S3_SECRET_ACCESS_KEY` | ✅ | R2 secret key | `yyy` |
-| `S3_BUCKET_POSTERS` | ✅ | Bucket poster | `ruang-tumbuh-posters` |
-| `S3_BUCKET_DOCS` | ✅ | Bucket dokumen | `ruang-tumbuh-docs` |
-| `S3_PUBLIC_BASE_URL` | ✅ | Public bucket URL | `https://pub-xxx.r2.dev` |
-| `RESEND_API_KEY` | ✅ | Resend API key | `re_xxx` |
-| `EMAIL_FROM` | ✅ | From email address | `noreply@mg.ruangtumbuh.id` |
-| `JOBS_ENABLED` | ✅ | Enable BullMQ worker | `true` |
+**JANGAN diisi** (biarkan kosong/hapus):
 
-### 12.3 Database Seeding — `packages/db`
+| Variable | Alasan |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | Kalau diisi → lintas origin → cookie HttpOnly tidak tersimpan |
+| `NEXT_PUBLIC_API_MOCKING` | Kalau `enabled` → pakai data MSW palsu |
+| `NEXT_PUBLIC_WEB_ORIGIN` | Kalau salah → `Origin` mismatch → 403 |
+| `NEXT_PUBLIC_ADMIN_ORIGIN` | Kalau salah → `Origin` mismatch → 403 |
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `SEED_ADMIN_EMAIL` | ✅ | Super admin email |
-| `SEED_ADMIN_PASSWORD` | ✅ | Super admin password (min 8 char) |
-| `SEED_ADMIN_NAME` | | Super admin name |
+> **Turborepo strict env**: Variabel di atas **wajib** terdaftar di `turbo.json` → `tasks.build.env` agar tersedia saat `next build`. Commit `a7232c3` sudah memperbaikinya.
+
+### 12.2 Backend API + Worker (Railway) — `apps/api`
+
+Semua **Secret** (kecuali `NODE_ENV`, `PORT`, `LOG_LEVEL`).
+
+| Variable | Required | Value (Produksi) | Description |
+|---|---|---|---|
+| `NODE_ENV` | ✅ | `production` | |
+| `PORT` | ✅ | `4000` | Railway inject otomatis |
+| `LOG_LEVEL` | | `info` | |
+| `WEB_URL` | ✅ | `https://ruangtumbuh-id.vercel.app` | URL web, dipakai di email verifikasi |
+| `WEB_ORIGIN` | ✅ | `https://ruangtumbuh-id.vercel.app` | Origin header untuk CORS/CSRF |
+| `ADMIN_ORIGIN` | ✅ | `https://admin.ruangtumbuh-id.vercel.app` | Dummy, agar public host tidak kena guard admin |
+| `ADMIN_HOST` | ✅ | `admin.localhost` | Host admin (server-side) |
+| `TRUSTED_PROXIES` | ✅ | `10.0.0.0/8,172.16.0.0/12` | CIDR Railway internal |
+| `DATABASE_URL` | ✅ | `postgresql://...@ep-holy-pond.../neondb?sslmode=require` | Neon pooled connection |
+| `DB_POOL_MAX` | | `20` | |
+| `REDIS_URL` | ✅ | `rediss://default:...@upstash.io:6379` | Upstash TLS (TCP untuk BullMQ) |
+| `JOBS_ENABLED` | ✅ | `true` | Worker jalan di container yang sama |
+| `JWT_SECRET_APP` | ✅ | *32+ byte random* | `openssl rand -base64 32` |
+| `JWT_SECRET_ADMIN` | ✅ | *32+ byte random* | **Harus beda** dari `JWT_SECRET_APP` (S-31, S-35) |
+| `JWT_EXPIRES_IN` | | `15m` | Access token |
+| `JWT_REFRESH_EXPIRES_IN` | | `7d` | Refresh token |
+| `COOKIE_NAME_PUBLIC` | ✅ | `rt_session` | |
+| `COOKIE_NAME_ADMIN` | ✅ | `rt_admin` | |
+| `S3_ENDPOINT` | ✅ | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/s3` | Supabase S3 API |
+| `S3_PRESIGN_ENDPOINT` | ✅ | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/s3` | Sama dengan atas |
+| `S3_REGION` | ✅ | `ap-southeast-1` | |
+| `S3_ACCESS_KEY_ID` | ✅ | *dari Supabase* | |
+| `S3_SECRET_ACCESS_KEY` | ✅ | *dari Supabase* | |
+| `S3_BUCKET_POSTERS` | ✅ | `posters` | |
+| `S3_BUCKET_LEGAL` | ✅ | `legal-document` | |
+| `STORAGE_PUBLIC_BASE_URL` | ✅ | `https://mpvhuxojgtmnaaycruct.supabase.co/storage/v1/object/public/posters` | Sudah termasuk bucket |
+| `EMAIL_PROVIDER` | ✅ | `brevo` | |
+| `BREVO_API_KEY` | ✅ | `xkeysib-...` | API key v3, **bukan** SMTP key |
+| `EMAIL_FROM` | ✅ | `Ruang Tumbuh <nama@gmail.com>` | Format `Nama <email>` |
+| `SMTP_URL` | ❌ | *(hapus)* | Tidak dipakai saat `EMAIL_PROVIDER=brevo` |
+
+### 12.3 Variabel yang WAJIB Sama di Vercel & Railway
+
+| Variable | Vercel | Railway | Catatan |
+|---|---|---|---|
+| `WEB_URL` | ✅ | ✅ | Harus identik |
+| `ADMIN_HOST` | ✅ | ✅ | Harus identik |
+| `STORAGE_PUBLIC_BASE_URL` | ✅ | ✅ | Harus identik |
 
 ---
 
@@ -1004,84 +1136,178 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ## 14. Troubleshooting
 
-### 14.1 API Returns 404 on Admin Routes
+### 14.1 Build Vercel Gagal: `DNS_HOSTNAME_RESOLVED_PRIVATE` / Rewrite ke localhost
 
-**Gejala**: `GET /api/v1/admin/auth/me` → 404
+**Gejala**: Deploy Vercel sukses, tapi halaman `/` atau `/events/...` menampilkan error 404/500, log build menunjukkan rewrite ke `http://127.0.0.1:4000`.
 
-**Penyebab**: `x-forwarded-host` tidak terbaca oleh HostGuard
-
-**Solusi**:
-1. Cek `TRUSTED_PROXIES` di Railway env → tambahkan CIDR Railway (`10.0.0.0/8,172.16.0.0/12`)
-2. Cek Cloudflare Proxy **ON** untuk `api` subdomain
-3. Cek `ADMIN_HOST` env sama persis dengan host request (`admin.ruangtumbuh.id`)
-
-### 14.2 CORS Error di Browser
-
-**Gejala**: `blocked by CORS policy`
-
-**Penyebab**: `Origin` header tidak match `WEB_ORIGIN`/`ADMIN_ORIGIN`
+**Penyebab**: `API_INTERNAL_URL` tidak terbaca saat build karena Turborepo 2 strict env mode — hanya variabel yang didaftar di `turbo.json` → `tasks.build.env` yang dilewatkan ke proses build.
 
 **Solusi**:
-1. Pastikan `WEB_ORIGIN=https://ruangtumbuh.id` (tanpa trailing slash)
-2. Pastikan `ADMIN_ORIGIN=https://admin.ruangtumbuh.id`
-3. Cek `Origin` header dikirim oleh frontend (`client.ts` sudah handle)
+1. Tambahkan ke `turbo.json`:
+```json
+{
+  "tasks": {
+    "build": {
+      "env": [
+        "API_INTERNAL_URL",
+        "STORAGE_PUBLIC_BASE_URL",
+        "WEB_URL",
+        "ADMIN_HOST"
+      ]
+    }
+  }
+}
+```
+2. Commit & push → Vercel auto-redeploy.
+3. Verifikasi: log build harus menampilkan `rewrite destination: https://ruang-tumbuh-production.up.railway.app/api/v1/:path*`.
 
-### 14.3 Cookie Tidak Tersimpan
+> Referensi commit: `a7232c3` (1 Des 2026).
 
-**Gejala**: Login sukses tapi redirect kembali ke login
+---
 
-**Penyebab**: Cookie `Secure`/`SameSite`/`Domain` mismatch
+### 14.2 Cookie `rt_session` Tidak Tersimpan di Browser
 
-**Solusi**:
-1. Pastikan `COOKIE_NAME_ADMIN`/`PUBLIC` sama di frontend & backend
-2. Pastikan `Domain=.ruangtumbuh.id` di `session.service.ts`
-3. Pastikan `SameSite=Lax` (bukan `Strict` untuk cross-subdomain)
+**Gejala**: Login `POST /api/v1/auth/login` → 200, response body benar, tapi browser **tidak menyimpan cookie**. Request berikutnya (mis. `GET /student/registrations`) tidak membawa cookie → 401/307 ke login.
 
-### 14.4 Email Masuk Spam
-
-**Gejala**: Email verifikasi tidak sampai inbox
-
-**Penyebab**: DKIM/SPF/DMARC tidak valid
-
-**Solusi**:
-1. Cek di [mxtoolbox.com](https://mxtoolbox.com) → `ruangtumbuh.id`
-2. Pastikan 4 record Resend sudah di Cloudflare (DNS Only, bukan Proxied)
-3. Tunggu propagasi DNS (max 24 jam)
-4. Test kirim ke [mail-tester.com](https://mail-tester.com)
-
-### 14.5 Upload File Gagal (Presigned URL)
-
-**Gejala**: PUT ke R2 return 403
-
-**Penyebab**: Token R2 salah scope / bucket private
+**Penyebab**:
+- `NEXT_PUBLIC_API_BASE_URL` diisi di Vercel → browser memanggil API langsung (lintas origin) → cookie `SameSite=Lax` tidak dikirim.
+- Atau `WEB_ORIGIN` di Railway ≠ origin request (mis. trailing slash, http vs https, subdomain beda).
 
 **Solusi**:
-1. Cek R2 API Token permission: **Object Read & Write** pada bucket `posters`
-2. Cek `S3_PUBLIC_BASE_URL` benar (custom domain public bucket)
-3. Cek expiry presigned URL (default 5 menit, jangan terlalu pendek)
+1. Hapus `NEXT_PUBLIC_API_BASE_URL` dari Vercel Environment Variables.
+2. Pastikan `WEB_ORIGIN` di Railway = `https://ruangtumbuh-id.vercel.app` **tanpa trailing slash**.
+3. Pastikan request dari browser mengirim header `Origin: https://ruangtumbuh-id.vercel.app` (sudah di-handle `apps/web/src/lib/api/client.ts`).
+4. Kalau pakai domain sendiri: `WEB_ORIGIN` harus **persis** origin yang dilihat API (skema + host + port).
 
-### 14.6 Database Migration Gagal di CI/CD
+---
 
-**Gejala**: `pnpm db:migrate` timeout / connection refused
+### 14.3 Email Tidak Terkirim / Timeout / Masuk Spam
 
-**Penyebab**: Neon cold start / connection limit
+#### 14.3.1 Timeout SMTP (Railway)
+
+**Gejala**: Log worker `[email_job_failed] ... connect ETIMEDOUT` / `Connection timeout` ke `smtp-relay.brevo.com:587`.
+
+**Penyebab**: Railway memblokir **semua port SMTP** (25, 465, 587, 2525) pada plan Free/Trial/Hobby.
+
+**Solusi**: Gunakan **Brevo HTTP API** (HTTPS ke `api.brevo.com`), bukan SMTP.
+- `EMAIL_PROVIDER=brevo`
+- `BREVO_API_KEY=xkeysib-...` (API key v3, awalan `xkeysib-`)
+- Hapus `SMTP_URL` dari env Railway.
+
+#### 14.3.2 Email Masuk Folder Spam
+
+**Gejala**: Email verifikasi sampai tapi di folder Spam/Junk Gmail.
+
+**Penyebab**: Brevo menulis ulang pengirim dari `nama@gmail.com` → `nama@<id>.brevosend.com` karena domain `gmail.com` tidak bisa diverifikasi. Tanpa SPF/DKIM/DMARC di domain sendiri, reputasi pengirim rendah.
+
+**Solusi Jangka Panjang**:
+1. Beli domain (mis. `ruangtumbuh.id`).
+2. Autentikasi domain di Brevo (tambahkan record SPF/DKIM/DMARC di Cloudflare DNS).
+3. Atau pindah ke Resend dengan `EMAIL_FROM=noreply@ruangtumbuh.id` (butuh domain diverifikasi).
+
+**Solusi Sekarang**: Instruksikan user cek folder Spam dengan pencarian `in:anywhere Ruang Tumbuh`.
+
+---
+
+### 14.4 `POST /api/v1/organizer/uploads/presign` → 404 / 401
+
+**Gejala**: 404 `Cannot POST /api/v1/uploads/presign` atau 401 `UNAUTHENTICATED`.
+
+**Penyebab & Solusi**:
+- 404: Endpoint sebenarnya `/api/v1/organizer/uploads/presign` (bukan `/api/v1/uploads/presign`). Controller di `@Controller("organizer/uploads")`.
+- 401: Cookie tidak terbawa. Gunakan `WebRequestSession` (PowerShell) atau pastikan browser mengirim cookie `rt_session` (SameSite=Lax, Secure, HttpOnly).
+
+---
+
+### 14.5 Gambar Poster Tidak Tampil di Halaman Publik
+
+**Gejala**: Halaman `/events/<id>` load 200, tapi `<img>` broken / tidak muncul.
+
+**Penyebab & Solusi**:
+1. CSP `img-src` tidak include domain Supabase → cek `next.config.ts` header CSP, pastikan `img-src` mengandung `https://mpvhuxojgtmnaaycruct.supabase.co`. **Build ulang** Vercel setelah ubah CSP.
+2. `STORAGE_PUBLIC_BASE_URL` salah / tidak include bucket → harus `https://<ref>.supabase.co/storage/v1/object/public/posters` (sudah termasuk nama bucket).
+3. Object Key di DB double prefix `posters/posters/...` → cek `storage.service.ts` apakah menambahkan bucket dua kali. Saat ini sudah benar.
+
+---
+
+### 14.6 `403 FORBIDDEN` saat POST dari Frontend
+
+**Gejala**: Semua `POST`/`PATCH`/`DELETE` dari browser → 403 `{ "code": "FORBIDDEN", "message": "Origin tidak diizinkan" }`.
+
+**Penyebab**: `Origin` header request tidak match `WEB_ORIGIN` (public) atau `ADMIN_ORIGIN` (admin) di Railway.
 
 **Solusi**:
-1. Tambah `pooler=true` di `DATABASE_URL` GitHub Actions
-2. Tambah retry logic di workflow
-3. Gunakan `DATABASE_URL_UNPOOLED` untuk migrasi (direct connection)
+1. Cek `WEB_ORIGIN` di Railway = `https://ruangtumbuh-id.vercel.app` (tanpa trailing slash).
+2. Cek `ADMIN_ORIGIN` di Railway = `https://admin.ruangtumbuh-id.vercel.app` (dummy, beda dari public).
+3. Pastikan browser mengirim header `Origin` yang benar (sudah di-handle `client.ts`).
+4. Kalau pakai domain sendiri: `WEB_ORIGIN` & `ADMIN_ORIGIN` harus **persis** origin yang dilihat API.
 
-### 14.7 Worker Tidak Memproses Job
+---
 
-**Gejala**: Email tidak terkirim, job stuck di `waiting`
+### 14.7 Database Migration Gagal / Schema Mismatch
 
-**Penyebab**: Worker tidak jalan / Redis connection gagal
+**Gejala**: `pnpm --filter @ruang-tumbuh/db db:migrate` gagal, atau API error kolom tidak ditemukan.
 
 **Solusi**:
-1. Cek Railway worker service logs
-2. Cek `REDIS_URL` sama di API & Worker
-3. Cek `JOBS_ENABLED=true` di env
-4. Cek BullMQ dashboard (kalau pakai `@bull-board`)
+1. Pastikan `DATABASE_URL` pakai **pooled connection** Neon (parameter `pooler=true`).
+2. Jalankan migrasi dari lokal dengan `DATABASE_URL` production: `pnpm --filter @ruang-tumbuh/db db:migrate`.
+3. Kalau sudah ada data production: backup dulu (`pg_dump`), lalu migrasi.
+4. Seed admin: `pnpm --filter @ruang-tumbuh/db db:seed` (butuh `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` di env).
+
+---
+
+### 14.8 Redis / BullMQ Connection Error
+
+**Gejala**: API start OK tapi worker log `ECONNREFUSED` / `TLS handshake failed` ke Redis.
+
+**Solusi**:
+- `REDIS_URL` harus pakai `rediss://` (TLS) untuk Upstash.
+- Format: `rediss://default:<password>@<host>:6379`
+- Jangan pakai `redis://` (non-TLS) — Upstash menolak koneksi non-TLS.
+- Upstash Free tier: max 200 koneksi, 10 MB storage, 10k request/hari — cukup untuk rate limit + email queue.
+
+---
+
+
+## 16. Riwayat Keputusan Provider
+
+Dokumen ini mencatat **kenapa** setiap provider dipilih/diganti, berdasarkan pengalaman nyata saat deploy (Nov–Des 2026). Bukan spesifikasi ideal, tapi catatan lapangan.
+
+| Layer | Pilihan Awal (v1.0) | Pilihan Final (v1.1) | Alasan Nyata |
+|---|---|---|---|
+| **Object Storage** | Cloudflare R2 | **Supabase Storage** | R2 butuh kartu kredit untuk diaktifkan. Supabase 1 GB gratis tanpa kartu, S3-compatible, presigned URL OK, CORS `*` default. |
+| **Email** | Resend → SMTP (Brevo/Mailpit) | **Brevo HTTP API** | Resend butuh domain diverifikasi. SMTP diblokir Railway (port 25/465/587/2525). Brevo HTTPS API tidak diblokir, 300 email/hari gratis, sender Gmail diverifikasi (tapi rewrite ke brevosend.com → Spam). |
+| **Domain** | `.id` + Cloudflare DNS | **`*.vercel.app`** (sementara) | Menunda biaya ~Rp 100k/tahun. Konsekuensi: tidak ada host admin, email lebih Spam. Vercel sufiks acak → rename manual di dashboard. |
+| **Worker** | Service terpisah Railway | **Satu container dengan API** | Kredit Railway $5/30 hari. Satu service lebih hemat. `railway.worker.toml` siap untuk split masa depan. |
+| **Redis** | Upstash REST only | **Upstash REST + TCP** | Rate limit/analytics pakai REST. BullMQ butuh TCP (`rediss://`). Keduanya dari database Upstash yang sama. |
+| **Build Vercel** | `next build` | **`turbo run build --filter=@ruang-tumbuh/web`** | `@ruang-tumbuh/shared` butuh `tsup` build dulu. Turborepo strict env → variabel build wajib di `turbo.json`. |
+| **Cookie** | Default | **`rt_session` / `rt_admin`** (HttpOnly, Secure, SameSite=Lax) | Dua host (public + admin) → dua cookie terpisah. Belum pakai `__Host-` prefix (S-06) karena domain `*.vercel.app` tidak memenuhi syarat. |
+| **Admin Host** | `admin.domain` | **`admin.localhost` (dummy)** | Tidak bisa buat subdomain di `*.vercel.app`. Guard admin butuh `ADMIN_HOST` & `ADMIN_ORIGIN` beda dari public → pakai dummy. |
+
+### Catatan Teknis Penting
+
+1. **`ADMIN_ORIGIN` dummy**: Di-set ke `https://admin.ruangtumbuh-id.vercel.app` (tidak exist) agar `OriginGuard` tidak pernah menganggap request dari `ruangtumbuh-id.vercel.app` sebagai admin. Kalau sama, admin guard akan tolak request public.
+
+2. **`NEXT_PUBLIC_API_BASE_URL` kosong**: Wajib. Kalau diisi, browser call API langsung → lintas origin → cookie `HttpOnly` tidak tersimpan. Proxy lewat Vercel rewrite (`/api/v1/*` → `API_INTERNAL_URL`) menjaga same-origin.
+
+3. **Turborepo strict env**: Variabel yang dibaca saat **build** (`API_INTERNAL_URL`, `STORAGE_PUBLIC_BASE_URL`, `WEB_URL`, `ADMIN_HOST`) **wajib** di `turbo.json` → `tasks.build.env`. Kalau tidak, `next build` melihat `undefined` → rewrite default ke localhost.
+
+4. **Supabase bucket CORS**: Saat boot, `StorageService.ensureBucketsAndCors()` coba `CreateBucket`/`PutBucketCors` via S3 API. Di Supabase ini gagal (warning `[bucket_create_warn]`) karena bucket sudah dibuat manual via dashboard dan public bucket sudah CORS `*`. **Bukan bug**, abaikan.
+
+5. **Magic bytes verification**: Backend verifikasi file upload via `HEAD` + ambil 16 byte pertama → cocokkan MIME type & magic bytes (PNG: `89 50 4E 47`, JPEG: `FF D8 FF`, PDF: `25 50 44 46`). Mencegah upload file berbahaya yang rename ekstensi.
+
+6. **Email queue after commit**: `EmailProducer` hanya `add` job **setelah** transaksi DB commit (pakai `@Transactional` + `afterCommit` hook). Jangan pernah kirim email di dalam transaksi — kalau rollback, email sudah terkirim.
+
+---
+
+### Checklist Saat Ganti Provider di Masa Depan
+
+| Jika Ganti | Yang Harus Diubah |
+|---|---|
+| **Storage** (mis. ke R2 kalau sudah punya kartu) | `S3_ENDPOINT`, `S3_PRESIGN_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_POSTERS`, `S3_BUCKET_LEGAL`, `STORAGE_PUBLIC_BASE_URL` (R2 custom domain), CORS bucket, `turbo.json` (STORAGE_PUBLIC_BASE_URL), `next.config.ts` CSP `img-src` |
+| **Email** (mis. ke Resend kalau sudah punya domain) | `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM=noreply@domain-anda`, hapus `BREVO_API_KEY`, `turbo.json` (jika ada env baru), Cloudflare DNS: DKIM/SPF/DMARC Resend |
+| **Domain** (beli `.id`) | Cloudflare DNS (3.3), `WEB_ORIGIN`, `WEB_URL`, `ADMIN_ORIGIN`, `ADMIN_HOST` di Railway & Vercel, `COOKIE_NAME_PUBLIC` → `__Host-rt_session` (S-06), CSP `frame-ancestors` untuk admin |
+| **Worker terpisah** | Railway new service, `railway.worker.toml`, `JOBS_ENABLED=false` di API service, health check `/health` di worker |
 
 ---
 
