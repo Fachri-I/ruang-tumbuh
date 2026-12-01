@@ -8,7 +8,7 @@ import type { DailySignups } from "@/lib/types/contracts";
 export async function getDailySignups(days: number): Promise<DailySignups> {
   const { data } = await apiFetch<DailySignups>(
     "/admin/analytics/daily-signups",
-    { query: { days } },
+    { query: { days }, admin: true },
   );
 
   return data;

@@ -81,6 +81,7 @@ export async function getAdminVerificationQueue(
     "/admin/verifications",
     {
       query: { status: query.status, page, pageSize },
+      admin: true,
     },
   );
 
@@ -101,6 +102,7 @@ export async function getAdminVerificationDetail(
 ): Promise<AdminVerificationDetail> {
   const { data } = await apiFetch<AdminVerificationDetail>(
     `/admin/verifications/${verificationId}`,
+    { admin: true },
   );
 
   return data;
@@ -117,7 +119,7 @@ export async function requestAdminPreviewUrl(
 ): Promise<AdminPreviewUrl> {
   const { data } = await apiFetch<AdminPreviewUrl>(
     `/admin/verifications/${verificationId}/documents/${documentId}/preview-url`,
-    { method: "POST" },
+    { method: "POST", admin: true },
   );
 
   return data;
@@ -134,7 +136,7 @@ export async function decideAdminVerification(
 ): Promise<AdminVerificationDetail> {
   const { data } = await apiFetch<AdminVerificationDetail>(
     `/admin/verifications/${verificationId}/decision`,
-    { method: "POST", body: input },
+    { method: "POST", body: input, admin: true },
   );
 
   return data;
