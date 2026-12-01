@@ -1,0 +1,12 @@
+# Railway Configuration untuk layanan WORKER (BullMQ) Ruang Tumbuh
+# Gunakan berkas ini sebagai "Config-as-code path" pada service worker yang
+# terpisah dari service HTTP, karena `railway.toml` root hanya menjalankan main.js.
+# Worker memproses antrean email dan job maintenance (lihat src/worker.ts).
+[build]
+builder = "dockerfile"
+dockerfilePath = "apps/api/Dockerfile"
+
+[deploy]
+startCommand = "node --enable-source-maps apps/api/dist/worker.js"
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 10
