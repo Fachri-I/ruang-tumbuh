@@ -1,29 +1,15 @@
-import {
-  Global,
-  Inject,
-  Injectable,
-  Module,
-  type OnApplicationShutdown,
-} from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 import { Redis } from "@upstash/redis";
 import { RateLimitService } from "./rate-limit.service.js";
-import { REDIS } from "./redis.types.js";
-
-@Injectable()
-class RedisCloser implements OnApplicationShutdown {
-  constructor(@Inject(REDIS) private readonly _client: Redis) {}
-
-  async onApplicationShutdown(): Promise<void> {
-    // Upstash REST client tidak perlu close (stateless HTTP)
-  }
-}
+import { REDIS, type RedisClient } from "./redis.types.js";
+import { UpstashRedisAdapter } from "./upstash-redis.adapter.js";
 
 @Global()
 @Module({
   providers: [
     {
       provide: REDIS,
-      useFactory: (): Redis => {
+      useFactory: (): RedisClient => {
         const restUrl = process.env.UPSTASH_REDIS_REST_URL;
         const restToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -37,13 +23,15 @@ class RedisCloser implements OnApplicationShutdown {
         const client = new Redis({
           url: restUrl,
           token: restToken,
+          // Nilai disimpan sebagai string mentah; pemanggil melakukan JSON.parse.
+          automaticDeserialization: false,
         });
 
+        // Klien REST bersifat stateless (HTTP), tidak perlu ditutup saat shutdown.
         console.log("[redis] Upstash REST client initialized");
-        return client;
+        return new UpstashRedisAdapter(client);
       },
     },
-    RedisCloser,
     RateLimitService,
   ],
   exports: [REDIS, RateLimitService],
