@@ -4,7 +4,12 @@ builder = "dockerfile"
 dockerfilePath = "apps/api/Dockerfile"
 
 [deploy]
-startCommand = "node --enable-source-maps apps/api/dist/main.js"
+# Satu container menjalankan dua proses selama tahap demo (hemat kredit):
+# main.js (HTTP + healthcheck) dan worker.js (antrean email + job maintenance).
+# Saat dipisah menjadi service worker tersendiri, kembalikan ke:
+#   node --enable-source-maps apps/api/dist/main.js
+# dan gunakan railway.worker.toml pada service worker.
+startCommand = "node --enable-source-maps apps/api/dist/worker.js & node --enable-source-maps apps/api/dist/main.js"
 healthcheckPath = "/api/v1/health"
 healthcheckTimeout = 100
 restartPolicyType = "on_failure"
