@@ -14,10 +14,11 @@ export interface AppConfig {
   sessionTtlPublicSeconds: number;
   sessionTtlAdminSeconds: number;
   webUrl: string;
-  emailProvider: "smtp" | "resend";
+  emailProvider: "smtp" | "resend" | "brevo";
   emailFrom: string;
   smtpUrl: string | null;
   resendApiKey: string | null;
+  brevoApiKey: string | null;
   s3Endpoint: string | null;
   s3PresignEndpoint?: string | null;
   s3Region: string;
@@ -86,10 +87,16 @@ export function createAppConfig(
       Number(env.SESSION_TTL_PUBLIC_DAYS ?? 7) * 24 * 60 * 60,
     sessionTtlAdminSeconds: Number(env.SESSION_TTL_ADMIN_HOURS ?? 8) * 60 * 60,
     webUrl: env.WEB_URL ?? "http://localhost:3000",
-    emailProvider: env.EMAIL_PROVIDER === "resend" ? "resend" : "smtp",
+    emailProvider:
+      env.EMAIL_PROVIDER === "resend"
+        ? "resend"
+        : env.EMAIL_PROVIDER === "brevo"
+          ? "brevo"
+          : "smtp",
     emailFrom: env.EMAIL_FROM ?? "Ruang Tumbuh <no-reply@ruangtumbuh.id>",
     smtpUrl: env.SMTP_URL ?? null,
     resendApiKey: env.RESEND_API_KEY || null,
+    brevoApiKey: env.BREVO_API_KEY || null,
     s3Endpoint: env.S3_ENDPOINT || null,
     s3PresignEndpoint: env.S3_PRESIGN_ENDPOINT || null,
     s3Region: env.S3_REGION ?? "us-east-1",

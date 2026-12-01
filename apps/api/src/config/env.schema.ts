@@ -48,10 +48,11 @@ export const EnvSchema = z
     STORAGE_PUBLIC_BASE_URL: z.string().optional(),
     UPLOAD_URL_TTL_SECONDS: z.coerce.number().int().positive().default(300),
 
-    EMAIL_PROVIDER: z.enum(["smtp", "resend"]).default("smtp"),
+    EMAIL_PROVIDER: z.enum(["smtp", "resend", "brevo"]).default("smtp"),
     EMAIL_FROM: z.string().default("Ruang Tumbuh <no-reply@ruangtumbuh.id>"),
     SMTP_URL: z.string().optional(),
     RESEND_API_KEY: z.string().optional(),
+    BREVO_API_KEY: z.string().optional(),
     SENTRY_DSN: z.string().optional(),
 
     // S-35: dokumentasi OpenAPI hanya untuk staging/development. Nilai eksplisit

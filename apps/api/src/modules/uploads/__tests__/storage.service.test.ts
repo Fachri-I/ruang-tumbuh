@@ -31,6 +31,7 @@ const CONFIG: AppConfig = {
   emailFrom: "Ruang Tumbuh <no-reply@ruangtumbuh.id>",
   smtpUrl: "smtp://localhost:1025",
   resendApiKey: null,
+  brevoApiKey: null,
   s3Endpoint: "http://localhost:9000",
   s3Region: "us-east-1",
   s3AccessKeyId: "minioadmin",
