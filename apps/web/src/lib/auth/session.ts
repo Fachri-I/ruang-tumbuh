@@ -6,11 +6,11 @@ import { getProxyEnv } from "@/lib/env";
 import { apiMockingEnabled } from "@/mocks/should-mock";
 
 /**
- * `GET /auth/me` (A-07) dan `GET /admin/auth/me` (A-37) menjawab `401
- * UNAUTHENTICATED` bila cookie tidak ada/kedaluwarsa dan `403 FORBIDDEN` bila
- * jenis akun tidak diizinkan pada host tersebut (mis. token mahasiswa di rute
- * admin). Bagi layout guard keduanya berarti "tidak ada sesi yang sah", bukan
- * kegagalan server; galat lain tetap dilempar agar `error.tsx` menampilkannya.
+- `GET /auth/me` (A-07) dan `GET /admin/auth/me` (A-37) menjawab `401
+- UNAUTHENTICATED` bila cookie tidak ada/kedaluwarsa dan `403 FORBIDDEN` bila
+- jenis akun tidak diizinkan pada host tersebut (mis. token mahasiswa di rute
+- admin). Bagi layout guard keduanya berarti "tidak ada sesi yang sah", bukan
+- kegagalan server; galat lain tetap dilempar agar `error.tsx` menampilkannya.
  */
 export async function resolveSession(
   loader: () => Promise<Account>,
@@ -49,11 +49,9 @@ export async function getSession(): Promise<Account | null> {
 
 /** Sesi host admin; `admin: true` mengirim `x-forwarded-host` host admin. */
 export async function getAdminSession(): Promise<Account | null> {
-  if (apiMockingEnabled && process.env.NODE_ENV !== "test") {
-    const cookieStore = await cookies();
-    if (!cookieStore.has(getProxyEnv().COOKIE_NAME_ADMIN)) {
-      return null;
-    }
+  const cookieStore = await cookies();
+  if (!cookieStore.has(getProxyEnv().COOKIE_NAME_ADMIN)) {
+    return null;
   }
 
   return resolveSession(async () => {
