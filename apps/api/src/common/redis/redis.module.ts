@@ -5,7 +5,7 @@ import {
   Module,
   type OnApplicationShutdown,
 } from "@nestjs/common";
-import { Redis } from "ioredis";
+import { Redis } from "@upstash/redis";
 import { RateLimitService } from "./rate-limit.service.js";
 import { REDIS } from "./redis.types.js";
 
@@ -14,7 +14,7 @@ class RedisCloser implements OnApplicationShutdown {
   constructor(@Inject(REDIS) private readonly client: Redis) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await this.client.quit().catch(() => this.client.disconnect());
+    // Upstash REST client tidak perlu close (stateless HTTP)
   }
 }
 
@@ -24,37 +24,22 @@ class RedisCloser implements OnApplicationShutdown {
     {
       provide: REDIS,
       useFactory: (): Redis => {
-        let loggedError = false;
-        const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
-        
-        // Parse URL untuk detect TLS
-        const isTLS = redisUrl.startsWith("rediss://");
-        
-        const client = new Redis(redisUrl, {
-          // Login gagal tertutup saat Redis mati: jangan menahan perintah
-          // tanpa batas dan jangan mengantre saat koneksi belum siap (S-03).
-          maxRetriesPerRequest: 1,
-          enableOfflineQueue: false,
-          retryStrategy: (attempt: number) => Math.min(attempt * 200, 2_000),
-          // TLS config untuk Upstash/serverless Redis
-          ...(isTLS && {
-            tls: {
-              rejectUnauthorized: false, // Upstash menggunakan self-signed cert
-            },
-          }),
+        const restUrl = process.env.UPSTASH_REDIS_REST_URL;
+        const restToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+        if (!restUrl || !restToken) {
+          console.error(
+            "[redis] UPSTASH_REDIS_REST_URL dan UPSTASH_REDIS_REST_TOKEN harus diset",
+          );
+          throw new Error("Missing Upstash Redis REST credentials");
+        }
+
+        const client = new Redis({
+          url: restUrl,
+          token: restToken,
         });
 
-        client.on("error", (error: Error) => {
-          if (!loggedError) {
-            loggedError = true;
-            console.error(`[redis] Koneksi gagal: ${error.message}`);
-          }
-        });
-
-        client.on("connect", () => {
-          console.log("[redis] Koneksi berhasil");
-        });
-
+        console.log("[redis] Upstash REST client initialized");
         return client;
       },
     },

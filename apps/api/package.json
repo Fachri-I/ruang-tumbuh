@@ -27,6 +27,7 @@
     "@ruang-tumbuh/db": "workspace:*",
     "@ruang-tumbuh/email-templates": "workspace:*",
     "@ruang-tumbuh/shared": "workspace:*",
+    "@upstash/redis": "^1.41.1",
     "argon2": "^0.45.2",
     "bullmq": "^6.7.1",
     "dotenv": "^16.4.7",
