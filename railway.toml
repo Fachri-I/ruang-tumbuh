@@ -1,0 +1,11 @@
+# Railway Configuration for Ruang Tumbuh API
+[build]
+builder = "dockerfile"
+dockerfilePath = "apps/api/Dockerfile"
+
+[deploy]
+startCommand = "node --enable-source-maps apps/api/dist/main.js"
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 10
