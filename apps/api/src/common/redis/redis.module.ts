@@ -25,22 +25,34 @@ class RedisCloser implements OnApplicationShutdown {
       provide: REDIS,
       useFactory: (): Redis => {
         let loggedError = false;
-        const client = new Redis(
-          process.env.REDIS_URL ?? "redis://localhost:6379",
-          {
-            // Login gagal tertutup saat Redis mati: jangan menahan perintah
-            // tanpa batas dan jangan mengantre saat koneksi belum siap (S-03).
-            maxRetriesPerRequest: 1,
-            enableOfflineQueue: false,
-            retryStrategy: (attempt: number) => Math.min(attempt * 200, 2_000),
-          },
-        );
+        const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
+        
+        // Parse URL untuk detect TLS
+        const isTLS = redisUrl.startsWith("rediss://");
+        
+        const client = new Redis(redisUrl, {
+          // Login gagal tertutup saat Redis mati: jangan menahan perintah
+          // tanpa batas dan jangan mengantre saat koneksi belum siap (S-03).
+          maxRetriesPerRequest: 1,
+          enableOfflineQueue: false,
+          retryStrategy: (attempt: number) => Math.min(attempt * 200, 2_000),
+          // TLS config untuk Upstash/serverless Redis
+          ...(isTLS && {
+            tls: {
+              rejectUnauthorized: false, // Upstash menggunakan self-signed cert
+            },
+          }),
+        });
 
         client.on("error", (error: Error) => {
           if (!loggedError) {
             loggedError = true;
             console.error(`[redis] Koneksi gagal: ${error.message}`);
           }
+        });
+
+        client.on("connect", () => {
+          console.log("[redis] Koneksi berhasil");
         });
 
         return client;
