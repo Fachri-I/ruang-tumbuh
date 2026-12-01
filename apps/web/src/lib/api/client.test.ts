@@ -1,5 +1,5 @@
 import { HttpResponse, http } from "msw";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { apiFetch, apiUrl } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { server } from "@/mocks/server";
@@ -120,5 +120,39 @@ describe("apiFetch", () => {
       code: "INTERNAL_ERROR",
       message: "Respons server tidak dapat dibaca.",
     });
+  });
+
+  it("mengirim x-rt-host dan x-forwarded-host dari hostname browser pada domain admin non-prefix", async () => {
+    vi.stubGlobal("window", {
+      location: new URL("https://ruangtumbuh-admin.web.id/login"),
+    });
+
+    let receivedHeaders: Record<string, string | null> | null = null;
+
+    server.use(
+      http.post("*/api/v1/admin/auth/login", ({ request }) => {
+        receivedHeaders = {
+          rtHost: request.headers.get("x-rt-host"),
+          forwardedHost: request.headers.get("x-forwarded-host"),
+        };
+
+        return HttpResponse.json({ data: { account: { id: "admin-1" } } });
+      }),
+    );
+
+    try {
+      await apiFetch("/admin/auth/login", {
+        method: "POST",
+        body: { email: "admin@ruangtumbuh.id", password: "secret" },
+        admin: true,
+      });
+
+      expect(receivedHeaders).toEqual({
+        rtHost: "ruangtumbuh-admin.web.id",
+        forwardedHost: "ruangtumbuh-admin.web.id",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

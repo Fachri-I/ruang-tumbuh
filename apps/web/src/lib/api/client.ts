@@ -35,12 +35,16 @@ function apiBaseUrl(): string {
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 }
 
-/** Host admin untuk header x-forwarded-host (client-side). */
+function isLocalLoopback(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+/** Host admin untuk header x-forwarded-host / x-rt-host (client-side). */
 function adminHostHeader(): string {
   if (process.env.NEXT_PUBLIC_ADMIN_HOST) {
     return process.env.NEXT_PUBLIC_ADMIN_HOST;
   }
-  if (typeof window !== "undefined" && window.location.hostname.startsWith("admin.")) {
+  if (typeof window !== "undefined" && !isLocalLoopback(window.location.hostname)) {
     return window.location.hostname;
   }
   return "admin.localhost";
@@ -52,7 +56,7 @@ function adminOriginHeader(): string {
     return process.env.NEXT_PUBLIC_ADMIN_ORIGIN;
   }
   if (typeof window !== "undefined") {
-    if (window.location.hostname.startsWith("admin.")) {
+    if (!isLocalLoopback(window.location.hostname)) {
       return window.location.origin;
     }
     const port = window.location.port ? `:${window.location.port}` : "";
@@ -116,7 +120,13 @@ export async function apiFetch<T>(
         : { Origin: originHeader() }
       : {}),
     // HostGuard butuh x-forwarded-host untuk route admin (A-35, A-37)
-    ...(options.admin ? { "x-forwarded-host": adminHostHeader() } : {}),
+    // x-rt-host dedicated header untuk Railway/production (Railway menulis ulang x-forwarded-host)
+    ...(options.admin
+      ? {
+          "x-forwarded-host": adminHostHeader(),
+          "x-rt-host": adminHostHeader(),
+        }
+      : {}),
     ...options.headers,
   };
 

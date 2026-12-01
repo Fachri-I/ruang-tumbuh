@@ -115,14 +115,30 @@ export function createAppConfig(
   };
 }
 
+function normalizeHost(host: string): string {
+  // Only parse as URL if it contains "://" (actual scheme delimiter)
+  // Strings like "host:port" or "ADMIN.localhost:4000" are bare host:port, not URLs
+  if (host.includes("://")) {
+    try {
+      const url = new URL(host);
+      return url.hostname.toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+    } catch {
+      // Fall through to bare host parsing
+    }
+  }
+  // Treat as bare hostname (with optional port)
+  return host.split(":")[0]?.toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "") ?? "";
+}
+
 /**
- * Menentukan jenis host dari nama host request. Port dan kapitalisasi
- * diabaikan agar perilaku sama di balik proxy.
+ * Menentukan jenis host dari nama host request. Port, kapitalisasi,
+ * scheme, dan path diabaikan agar toleran terhadap konfigurasi.
  */
 export function resolveHostKind(
   hostname: string | undefined,
   config: AppConfig,
 ): HostKind {
-  const normalized = (hostname ?? "").split(":")[0]?.toLowerCase() ?? "";
-  return normalized === config.adminHost ? "admin" : "public";
+  const normalizedRequest = normalizeHost(hostname ?? "");
+  const normalizedAdmin = normalizeHost(config.adminHost);
+  return normalizedRequest === normalizedAdmin ? "admin" : "public";
 }

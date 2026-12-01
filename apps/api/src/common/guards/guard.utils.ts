@@ -4,6 +4,13 @@ import type { Reflector } from "@nestjs/core";
 import { DomainError } from "../errors/domain-error.js";
 import { IS_PUBLIC_KEY } from "../decorators/auth.decorators.js";
 
+/**
+ * Dedicated header for admin host identification that reverse proxies
+ * (Railway, Cloudflare, Vercel) do not rewrite. Used alongside
+ * x-forwarded-host for compatibility with local/dev loopback proxy.
+ */
+export const ADMIN_HOST_HEADER = "x-rt-host";
+
 export const API_PREFIX = "/api/v1";
 
 export function isPublicRoute(
@@ -51,18 +58,29 @@ export function emailNotVerified(): DomainError {
 }
 
 /**
- * Mengekstrak nama host dari request. Memprioritaskan header `x-forwarded-host`
- * saat berada di balik proxy (Next.js rewrite).
+ * Mengekstrak nama host dari request. Memprioritaskan header `x-rt-host`
+ * (dedicated, tidak ditulis ulang proxy) lalu `x-forwarded-host`.
+ * Port dan trailing dot dibuang agar cocok dengan `ADMIN_HOST`.
  */
 export function extractRequestHostname(request: {
   hostname?: string;
   headers?: Record<string, unknown>;
 }): string | undefined {
+  // Prefer dedicated header that reverse proxies do not rewrite
+  const rtHost = request.headers?.[ADMIN_HOST_HEADER];
+  if (typeof rtHost === "string" && rtHost.trim()) {
+    return rtHost.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  }
+
   const forwarded = request.headers?.["x-forwarded-host"];
   if (typeof forwarded === "string" && forwarded.trim()) {
-    return forwarded.split(",")[0]?.trim();
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) {
+      return first.toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+    }
   }
-  return request.hostname;
+
+  return request.hostname?.toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
 }
 
 export function organizerNotApproved(): DomainError {

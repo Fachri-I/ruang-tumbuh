@@ -63,6 +63,7 @@ let cachedProxy: ProxyEnv | null = null;
 export function getProxyEnv(): ProxyEnv {
   cachedProxy ??= ProxyEnvSchema.parse({
     ADMIN_HOST: process.env.ADMIN_HOST,
+    ADMIN_ORIGIN: process.env.ADMIN_ORIGIN,
     COOKIE_NAME_PUBLIC: process.env.COOKIE_NAME_PUBLIC,
     COOKIE_NAME_ADMIN: process.env.COOKIE_NAME_ADMIN,
     MAINTENANCE_MODE: process.env.MAINTENANCE_MODE,

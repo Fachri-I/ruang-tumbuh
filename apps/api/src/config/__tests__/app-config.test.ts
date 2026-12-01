@@ -97,4 +97,23 @@ describe("resolveHostKind", () => {
     expect(resolveHostKind("localhost:3000", config)).toBe("public");
     expect(resolveHostKind(undefined, config)).toBe("public");
   });
+
+  it("toleran terhadap ADMIN_HOST berupa URL penuh (mis. kesalahan konfigurasi)", () => {
+    const configWithUrl = createAppConfig({
+      ...VALID_ENV,
+      ADMIN_HOST: "https://admin.ruangtumbuh.id",
+    });
+    expect(resolveHostKind("admin.ruangtumbuh.id", configWithUrl)).toBe("admin");
+    expect(resolveHostKind("admin.ruangtumbuh.id:443", configWithUrl)).toBe("admin");
+    expect(resolveHostKind("https://admin.ruangtumbuh.id/", configWithUrl)).toBe("admin");
+  });
+
+  it("toleran terhadap ADMIN_HOST berupa URL dengan port/path", () => {
+    const configWithUrl = createAppConfig({
+      ...VALID_ENV,
+      ADMIN_HOST: "http://admin.localhost:3000/admin",
+    });
+    expect(resolveHostKind("admin.localhost", configWithUrl)).toBe("admin");
+    expect(resolveHostKind("admin.localhost:3000", configWithUrl)).toBe("admin");
+  });
 });

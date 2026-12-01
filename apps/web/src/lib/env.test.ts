@@ -1,13 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getServerEnv, resetServerEnvCache } from "@/lib/env";
+import {
+  getServerEnv,
+  getProxyEnv,
+  resetServerEnvCache,
+  resetProxyEnvCache,
+} from "@/lib/env";
 
 beforeEach(() => {
   resetServerEnvCache();
+  resetProxyEnvCache();
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
   resetServerEnvCache();
+  resetProxyEnvCache();
 });
 
 describe("getServerEnv", () => {
@@ -20,7 +27,7 @@ describe("getServerEnv", () => {
       NODE_ENV: "test",
       API_INTERNAL_URL: "http://localhost:4000",
       ADMIN_HOST: "admin.localhost",
-      WEB_URL: "http://localhost:3001",
+      WEB_URL: "http://localhost:3002",
     });
   });
 
@@ -40,5 +47,35 @@ describe("getServerEnv", () => {
     vi.stubEnv("API_INTERNAL_URL", "bukan-url");
 
     expect(() => getServerEnv()).toThrow();
+  });
+});
+
+describe("getProxyEnv", () => {
+  it("memakai nilai bawaan pengembangan saat env tidak diisi", () => {
+    vi.stubEnv("ADMIN_HOST", undefined);
+    vi.stubEnv("COOKIE_NAME_PUBLIC", undefined);
+    vi.stubEnv("COOKIE_NAME_ADMIN", undefined);
+    vi.stubEnv("MAINTENANCE_MODE", undefined);
+
+    expect(getProxyEnv()).toEqual({
+      ADMIN_HOST: "admin.localhost",
+      ADMIN_ORIGIN: undefined,
+      COOKIE_NAME_PUBLIC: "rt_session",
+      COOKIE_NAME_ADMIN: "rt_admin",
+      MAINTENANCE_MODE: false,
+    });
+  });
+
+  it("membaca ADMIN_ORIGIN dari env", () => {
+    vi.stubEnv("ADMIN_ORIGIN", "https://admin.ruangtumbuh.test");
+    vi.stubEnv("ADMIN_HOST", "admin.ruangtumbuh.test");
+
+    expect(getProxyEnv().ADMIN_ORIGIN).toBe("https://admin.ruangtumbuh.test");
+  });
+
+  it("menolak ADMIN_ORIGIN yang bukan URL", () => {
+    vi.stubEnv("ADMIN_ORIGIN", "bukan-url");
+
+    expect(() => getProxyEnv()).toThrow();
   });
 });

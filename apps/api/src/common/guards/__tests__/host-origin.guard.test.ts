@@ -51,7 +51,7 @@ describe("HostGuard", () => {
     );
   });
 
-  it("mengizinkan /admin/* di host admin", () => {
+  it("mengizinkan /admin/* di host admin (via hostname)", () => {
     expect(
       guard.canActivate(
         createContext({
@@ -59,6 +59,61 @@ describe("HostGuard", () => {
           url: "/api/v1/admin/verifications",
           method: "GET",
           headers: {},
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("mengizinkan /admin/* di host admin (via x-rt-host header)", () => {
+    expect(
+      guard.canActivate(
+        createContext({
+          hostname: "ruang-tumbuh-production.up.railway.app",
+          url: "/api/v1/admin/verifications",
+          method: "GET",
+          headers: { "x-rt-host": "admin.localhost" },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("mengizinkan /admin/* di host admin (via x-rt-host dengan port)", () => {
+    expect(
+      guard.canActivate(
+        createContext({
+          hostname: "ruang-tumbuh-production.up.railway.app",
+          url: "/api/v1/admin/verifications",
+          method: "GET",
+          headers: { "x-rt-host": "admin.localhost:3000" },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("mengizinkan /admin/* di host admin (via x-forwarded-host fallback)", () => {
+    expect(
+      guard.canActivate(
+        createContext({
+          hostname: "ruang-tumbuh-production.up.railway.app",
+          url: "/api/v1/admin/verifications",
+          method: "GET",
+          headers: { "x-forwarded-host": "admin.localhost" },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("x-rt-host lebih diprioritaskan dari x-forwarded-host", () => {
+    expect(
+      guard.canActivate(
+        createContext({
+          hostname: "ruang-tumbuh-production.up.railway.app",
+          url: "/api/v1/admin/verifications",
+          method: "GET",
+          headers: {
+            "x-rt-host": "admin.localhost",
+            "x-forwarded-host": "wrong.host",
+          },
         }),
       ),
     ).toBe(true);

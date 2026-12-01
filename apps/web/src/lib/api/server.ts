@@ -36,7 +36,10 @@ export async function serverFetch<T>(
   }
 
   if (options.admin) {
+    // x-forwarded-host for local/dev loopback proxy compatibility
     headers["x-forwarded-host"] = env.ADMIN_HOST;
+    // x-rt-host for Railway/production (Railway rewrites x-forwarded-host)
+    headers["x-rt-host"] = env.ADMIN_HOST;
     // OriginGuard requires Origin header for all admin requests (CSRF protection S-02)
     // Use admin origin, not web URL
     const adminOrigin = proxyEnv.ADMIN_ORIGIN ?? `http://${env.ADMIN_HOST}:3002`;
