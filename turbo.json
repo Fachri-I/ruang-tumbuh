@@ -3,7 +3,24 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "API_INTERNAL_URL",
+        "ADMIN_HOST",
+        "ADMIN_ORIGIN",
+        "WEB_URL",
+        "STORAGE_PUBLIC_BASE_URL",
+        "CSP_REPORT_URI",
+        "COOKIE_NAME_PUBLIC",
+        "COOKIE_NAME_ADMIN",
+        "MAINTENANCE_MODE",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_API_MOCKING",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_WEB_ORIGIN",
+        "NEXT_PUBLIC_ADMIN_HOST",
+        "NEXT_PUBLIC_ADMIN_ORIGIN"
+      ]
     },
     "lint": {
       "dependsOn": ["^build"]
