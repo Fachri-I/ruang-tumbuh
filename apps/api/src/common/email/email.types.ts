@@ -164,6 +164,8 @@ function parseRedisUrl(url: string): RedisOptions {
     username: parsed.username || undefined,
     password: parsed.password || undefined,
     db: db ? Number(db) : 0,
+    // Dual-stack IPv4/IPv6 untuk hostname internal Railway (`*.railway.internal`).
+    family: 0,
     tls: parsed.protocol === "rediss:" ? {} : undefined,
   };
 }
